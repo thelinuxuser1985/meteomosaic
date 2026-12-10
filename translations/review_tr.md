@@ -1,0 +1,137 @@
+# Translation review: Turkish (tr)
+
+Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+
+| Key | English original | Current translation | Where it appears | Your correction |
+|---|---|---|---|---|
+| `c_general` | General | Genel | settings tab title | |
+| `today` | Today | Bugün | forecast day name | |
+| `tomorrow` | Tomorrow | Yarın | forecast day name | |
+| `feels` | feels like | hissedilen | “feels like −5°” | |
+| `wind` | Wind | Rüzgâr |  | |
+| `gusts` | gusts | hamle | wind gusts, e.g. “gusts 9 m/s” | |
+| `pressure` | Pressure | Basınç |  | |
+| `humidity` | Humidity | Nem |  | |
+| `precip` | Precipitation | Yağış |  | |
+| `none` | none | yok | no precipitation | |
+| `forecast` | 7-day forecast | 7 günlük tahmin | button: expands the 7-day forecast | |
+| `collapse` | Collapse | Daralt | button: collapses the forecast | |
+| `source` | Source: rp5 | Kaynak: rp5 | link to the data source | |
+| `updated` | Updated | Güncellendi | “Updated 5 min ago” | |
+| `now` | just now | az önce | “Updated just now” | |
+| `ago_min` | {n} min ago | {n} dk önce | {n} is replaced by a number — keep it | |
+| `ago_h` | {n} h ago | {n} sa önce | {n} is replaced by a number — keep it | |
+| `ago_d` | {n} d ago | {n} gün önce | {n} is replaced by a number — keep it | |
+| `refresh` | Refresh now | Şimdi güncelle | tooltip of the refresh button | |
+| `updating` | Updating… | Güncelleniyor… |  | |
+| `nodata` | No data yet | Henüz veri yok |  | |
+| `nodata_hint` | Run: systemctl --user start truecast.service | Çalıştırın: systemctl --user start truecast.service | contains a command — do NOT translate the command | |
+| `stale` | Could not refresh, showing saved data ({age}) | Güncellenemedi, kayıtlı veriler gösteriliyor ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `city_failed` | City not changed | Şehir değiştirilmedi | error message | |
+| `c_city` | City: | Şehir: | settings: dropdown label | |
+| `c_link` | rp5 link: | rp5 bağlantısı: | settings: text field label | |
+| `c_check` | Check | Denetle |  | |
+| `c_checking` | Checking… | Denetleniyor… |  | |
+| `c_found` | Found | Bulundu |  | |
+| `c_unsuitable` | Not suitable | Uygun değil |  | |
+| `c_cant` | Could not check (is ~/.local/bin/truecast installed?) | Denetlenemedi (~/.local/bin/truecast kurulu mu?) |  | |
+| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | rp5’teki dünyanın herhangi bir şehri olur: “Ülkeye göre seç…” ile seçin. Bulamadınız mı? Şehri tarayıcıda rp5’te arayın (aramaları yalnızca orada çalışır), sayfasını açın ve adresi buraya yapıştırın. Sayfa numarası da olur. | settings: help text under the city selector | |
+| `b_browse` | Choose by country… | Ülkeye göre seç… | button | |
+| `b_country` | — country — | — ülke — |  | |
+| `b_region` | — region / district — | — bölge / ilçe — |  | |
+| `b_loading` | Loading list… | Liste yükleniyor… |  | |
+| `b_error` | Could not load the list | Liste yüklenemedi |  | |
+| `c_custom` | Other (by link) | Diğer (bağlantıyla) | last item of the city list | |
+| `c_language` | Language: | Dil: |  | |
+| `c_auto` | Auto (system) | Otomatik (sistem) | language/unit choice “follow the system” | |
+| `c_units` | Units | Birimler |  | |
+| `c_temp` | Temperature: | Sıcaklık: |  | |
+| `c_windu` | Wind speed: | Rüzgâr hızı: |  | |
+| `c_pressu` | Pressure: | Basınç: |  | |
+| `al_official` | Weather warning | Hava durumu uyarısı |  | |
+| `al_wind` | Strong wind, up to {v} | Kuvvetli rüzgâr, {v} değerine kadar |  | |
+| `al_heat` | Extreme heat, up to {v} | Aşırı sıcak, {v} değerine kadar |  | |
+| `al_frost` | Severe frost, down to {v} | Sert don, {v} değerine kadar |  | |
+| `al_up` | Sharp warming by {v} | {v} ani ısınma |  | |
+| `al_down` | Sharp cooling by {v} | {v} ani soğuma |  | |
+| `al_rain` | Heavy rain expected | Şiddetli yağmur bekleniyor |  | |
+| `al_snow` | Heavy snow expected | Yoğun kar bekleniyor |  | |
+| `al_quake` | Earthquake M{m}, {km} km away | Deprem M{m}, {km} km uzakta |  | |
+| `al_details` | Details | Ayrıntılar |  | |
+| `ev_wind` | Wind | Rüzgâr |  | |
+| `ev_snow` | Snow / ice | Kar / buzlanma |  | |
+| `ev_thunder` | Thunderstorms | Gök gürültülü sağanak |  | |
+| `ev_fog` | Fog | Sis |  | |
+| `ev_heat` | Heat | Sıcak hava |  | |
+| `ev_cold` | Cold | Soğuk hava |  | |
+| `ev_coastal` | Coastal event | Kıyı olayları |  | |
+| `ev_fire` | Fire danger | Yangın tehlikesi |  | |
+| `ev_avalanche` | Avalanches | Çığ |  | |
+| `ev_rain` | Rain | Yağmur |  | |
+| `ev_flood` | Flooding | Sel |  | |
+| `ev_rainflood` | Rain and flooding | Yağmur ve sel |  | |
+| `lvl1` | yellow | sarı |  | |
+| `lvl2` | orange | turuncu |  | |
+| `lvl3` | red | kırmızı |  | |
+| `al_from_to` | from {a} to {b} | {a} – {b} |  | |
+| `al_from` | from {a} | {a} itibarıyla |  | |
+| `al_until` | until {b} | bitiş: {b} |  | |
+| `al_nolang` | no text in English | Türkçe metin yok |  | |
+| `al_tomorrow` | tomorrow | yarın |  | |
+| `c_source` | Weather source | Hava durumu kaynağı |  | |
+| `c_src_rp5` | rp5 — weather stations and rp5 forecast | rp5 — hava istasyonları ve rp5 tahmini |  | |
+| `c_src_om` | Open-Meteo — weather models, worldwide | Open-Meteo — hava modelleri, tüm dünya |  | |
+| `c_om_hint` | With Open-Meteo, your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com about once an hour; a search sends the typed text to geocoding-api.open-meteo.com. Nothing else is sent. Weather data by Open-Meteo.com (CC BY 4.0). | Open-Meteo ile şehrin koordinatları (~1 km’ye yuvarlanmış) ve IP adresiniz yaklaşık saatte bir api.open-meteo.com adresine gönderilir; aramada yazılan metin geocoding-api.open-meteo.com adresine gider. Başka hiçbir şey gönderilmez. Hava verileri: Open-Meteo.com (CC BY 4.0). |  | |
+| `c_om_place` | Place | Yer |  | |
+| `c_om_ph` | City name | Şehir adı |  | |
+| `c_om_find` | Search | Ara |  | |
+| `c_om_pick` | Choose a place ({n} found) | Bir yer seçin ({n} bulundu) |  | |
+| `c_om_none` | Nothing found | Hiçbir şey bulunamadı |  | |
+| `c_om_now` | Selected | Seçili |  | |
+| `src_om` | Source: Open-Meteo | Kaynak: Open-Meteo |  | |
+| `om_fb` | Show Open-Meteo weather | Open-Meteo hava durumunu göster |  | |
+| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 yanıt vermiyor. Open-Meteo’ya geçebilirsiniz: şehrin koordinatları (~1 km’ye yuvarlanmış) api.open-meteo.com adresine gönderilir. |  | |
+| `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | Doğruluk kontrolü yalnızca rp5 kaynağıyla çalışır: Open-Meteo’nun karşılaştırma için hava istasyonu yoktur. |  | |
+| `al_src_fc` | rp5 forecast | rp5 tahmini |  | |
+| `c_alerts` | Alerts | Uyarılar | settings: side menu item (short) | |
+| `c_al_official` | Official weather warnings | Resmî hava durumu uyarıları |  | |
+| `c_al_quake` | Earthquakes nearby (USGS) | Yakındaki depremler (USGS) |  | |
+| `c_al_forecast` | Sharp changes by the rp5 forecast | rp5 tahminine göre ani değişimler |  | |
+| `c_al_notify` | Desktop notifications for new alerts | Yeni uyarılar için masaüstü bildirimleri |  | |
+| `al_us_need` | Official US alerts (NWS) cannot be shown without sending your city’s coordinates (rounded to ~1 km) to api.weather.gov, a US government server. Nothing is sent unless you allow it. | ABD resmî uyarıları (NWS), şehrinizin koordinatları (~1 km’ye yuvarlanmış) ABD hükümetine ait api.weather.gov sunucusuna gönderilmeden gösterilemez. İzniniz olmadan hiçbir şey gönderilmez. |  | |
+| `al_us_allow` | Allow | İzin ver |  | |
+| `c_al_precise` | United States: official NWS alerts by city coordinates | ABD: şehir koordinatlarına göre resmî NWS uyarıları |  | |
+| `c_al_precise_hint` | US cities only. The National Weather Service gives alerts for a point, so your city’s coordinates (rounded to about 1 km) and your IP address are sent to api.weather.gov. Nothing else is sent. If this is off, official alerts for US cities are not shown (earthquakes and rp5-forecast alerts still work). | Yalnızca ABD şehirleri için. Ulusal Hava Servisi uyarıları bir nokta için verir; bu yüzden şehrin koordinatları (~1 km’ye yuvarlanmış) ve IP adresiniz api.weather.gov’a gönderilir, başka bir şey gönderilmez. Kapalıysa ABD şehirleri için resmî uyarılar gösterilmez (depremler ve rp5 tahminine göre uyarılar çalışmaya devam eder). |  | |
+| `v_tip` | rp5 accuracy, 30 days: ±{e} | rp5 doğruluğu, 30 gün: ±{e} | tooltip line; {e} = average forecast error, e.g. “1.4°” — keep it | |
+| `v_tip_pr` | precipitation {p} % | yağış %{p} | {p} = percent — keep it | |
+| `v_collect` | Forecast accuracy: collecting data, {n} of {m} days | Tahmin doğruluğu: veri toplanıyor, {n}/{m} gün | {n}, {m} = numbers of days — keep them | |
+| `c_verify` | Forecast accuracy | Tahmin doğruluğu | settings: side menu item and section title (short) | |
+| `c_v_on` | Check the forecast against the weather station | Tahmini meteoroloji istasyonuyla karşılaştır |  | |
+| `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Günde bir kez yarın ve öbür gün için tahmin kaydedilir, sonra rp5 istasyonunun ölçtükleriyle karşılaştırılır. Her şey bu bilgisayarda kalır. Bilgisayarın kapalı olduğu günler atlanır; yağış yalnızca gözlem saatlerinde kontrol edilir. |  | |
+| `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Hava modelleriyle karşılaştır (ECMWF, ICON, GFS) |  | |
+| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Günde bir kez şehrin koordinatları (~1 km’ye yuvarlanmış) ve IP adresiniz api.open-meteo.com’a gönderilir. Kapalıyken hiçbir şey gönderilmez. Hava verileri: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_d1` | tomorrow | yarın için | row label: forecast made for tomorrow | |
+| `c_v_d2` | in 2 days | 2 gün sonrası | row label: forecast made 2 days ahead | |
+| `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | hata ±{e}, sapma {b}, {t} içinde: %{h} | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
+| `c_v_pr` | precipitation right: {p} % of {n} d | yağış doğru: %{p} ({n} gün) | {p} = percent, {n} = number of days — keep them | |
+| `c_v_best` | Most accurate for tomorrow: {s} | Yarın için en doğru: {s} | {s} = source name (rp5, ECMWF, ICON, GFS) — keep it | |
+| `c_v_note` | Reference: the rp5 weather station (it may stand outside the city). Figures appear after {m} days of data. | Referans: rp5 meteoroloji istasyonu (şehir dışında olabilir). Rakamlar {m} günlük veriden sonra görünür. | {m} = number of days — keep it | |
+| `c_p_alerts` | Alerts | Uyarılar | settings: side menu item — at most ~10 letters, one word | |
+| `c_p_city` | City | Şehir | settings: side menu item (short) | |
+| `c_p_units` | Language and units | Dil ve birimler | settings: side menu item (short) | |
+| `no_city` | City not chosen yet | Henüz şehir seçilmedi | popup/tooltip after installation, before a city is chosen | |
+| `no_city_btn` | Choose city… | Şehir seç… | button: opens the settings | |
+| `c_travel` | Travel: | Seyahat: | settings: section label | |
+| `c_autoloc` | Choose the city automatically by IP address | Şehri IP adresine göre otomatik seç |  | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | Ağ değiştiğinde (veya 6 saatte bir) IP adresiniz free.freeipapi.com’a gönderilir, o da şehri döndürür; widget şehri rp5’te bulur. Servis istek kayıtları tutar. Doğruluk şehir düzeyindedir: mobil internetle operatörün şehri görünebilir. Açıkken elle seçilen şehir değiştirilir. | keep the host name unchanged | |
+| `loc_by_ip` | By IP: {p} | IP’ye göre: {p} | popup line, {p} = city name — keep it | |
+| `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | “{n}” (IP’ye göre) rp5’te bulunamadı, seçilen şehir gösteriliyor | popup line, {n} = city name from the IP service — keep it | |
+| `u_ms` | m/s | m/sn |  | |
+| `u_kmh` | km/h | km/sa |  | |
+| `u_mph` | mph | mil/sa |  | |
+| `u_kn` | knots | knot |  | |
+| `u_bft` | Beaufort | Beaufort | wind unit: Beaufort scale | |
+| `u_mmhg` | mmHg | mmHg |  | |
+| `u_hpa` | hPa | hPa |  | |
+| `u_inhg` | inHg | inHg |  | |

@@ -1,0 +1,137 @@
+# Translation review: Belarusian (be)
+
+Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+
+| Key | English original | Current translation | Where it appears | Your correction |
+|---|---|---|---|---|
+| `c_general` | General | Асноўныя | settings tab title | |
+| `today` | Today | Сёння | forecast day name | |
+| `tomorrow` | Tomorrow | Заўтра | forecast day name | |
+| `feels` | feels like | адчуваецца як | “feels like −5°” | |
+| `wind` | Wind | Вецер |  | |
+| `gusts` | gusts | парывы | wind gusts, e.g. “gusts 9 m/s” | |
+| `pressure` | Pressure | Ціск |  | |
+| `humidity` | Humidity | Вільготнасць |  | |
+| `precip` | Precipitation | Ападкі |  | |
+| `none` | none | няма | no precipitation | |
+| `forecast` | 7-day forecast | Прагноз на 7 дзён | button: expands the 7-day forecast | |
+| `collapse` | Collapse | Згарнуць | button: collapses the forecast | |
+| `source` | Source: rp5 | Крыніца: rp5 | link to the data source | |
+| `updated` | Updated | Абноўлена | “Updated 5 min ago” | |
+| `now` | just now | толькі што | “Updated just now” | |
+| `ago_min` | {n} min ago | {n} хв таму | {n} is replaced by a number — keep it | |
+| `ago_h` | {n} h ago | {n} гадз таму | {n} is replaced by a number — keep it | |
+| `ago_d` | {n} d ago | {n} дн таму | {n} is replaced by a number — keep it | |
+| `refresh` | Refresh now | Абнавіць зараз | tooltip of the refresh button | |
+| `updating` | Updating… | Абнаўленне… |  | |
+| `nodata` | No data yet | Даных пакуль няма |  | |
+| `nodata_hint` | Run: systemctl --user start truecast.service | Запусціце: systemctl --user start truecast.service | contains a command — do NOT translate the command | |
+| `stale` | Could not refresh, showing saved data ({age}) | Не ўдалося абнавіць даныя, паказаны захаваныя ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `city_failed` | City not changed | Горад не зменены | error message | |
+| `c_city` | City: | Горад: | settings: dropdown label | |
+| `c_link` | rp5 link: | Спасылка на rp5: | settings: text field label | |
+| `c_check` | Check | Праверыць |  | |
+| `c_checking` | Checking… | Правяраю… |  | |
+| `c_found` | Found | Знойдзена |  | |
+| `c_unsuitable` | Not suitable | Не падыходзіць |  | |
+| `c_cant` | Could not check (is ~/.local/bin/truecast installed?) | Не ўдалося праверыць (ці ўсталяваны ~/.local/bin/truecast?) |  | |
+| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Падыдзе любы горад свету з rp5: абярыце яго кнопкай «Выбраць па краінах…». Не знайшлі? Знайдзіце горад на rp5 у браўзеры (пошук там працуе толькі ў браўзеры), адкрыйце яго старонку і ўстаўце адрас сюды. Падыдзе і проста нумар старонкі. | settings: help text under the city selector | |
+| `b_browse` | Choose by country… | Выбраць па краінах… | button | |
+| `b_country` | — country — | — краіна — |  | |
+| `b_region` | — region / district — | — рэгіён / раён — |  | |
+| `b_loading` | Loading list… | Загружаю спіс… |  | |
+| `b_error` | Could not load the list | Не ўдалося загрузіць спіс |  | |
+| `c_custom` | Other (by link) | Іншы (па спасылцы) | last item of the city list | |
+| `c_language` | Language: | Мова: |  | |
+| `c_auto` | Auto (system) | Аўто (як у сістэме) | language/unit choice “follow the system” | |
+| `c_units` | Units | Адзінкі |  | |
+| `c_temp` | Temperature: | Тэмпература: |  | |
+| `c_windu` | Wind speed: | Хуткасць ветру: |  | |
+| `c_pressu` | Pressure: | Ціск: |  | |
+| `al_official` | Weather warning | Папярэджанне пра надвор’е |  | |
+| `al_wind` | Strong wind, up to {v} | Моцны вецер, да {v} |  | |
+| `al_heat` | Extreme heat, up to {v} | Моцная спёка, да {v} |  | |
+| `al_frost` | Severe frost, down to {v} | Моцны мароз, да {v} |  | |
+| `al_up` | Sharp warming by {v} | Рэзкае пацяпленне на {v} |  | |
+| `al_down` | Sharp cooling by {v} | Рэзкае пахаладанне на {v} |  | |
+| `al_rain` | Heavy rain expected | Чакаецца моцны дождж |  | |
+| `al_snow` | Heavy snow expected | Чакаецца моцны снег |  | |
+| `al_quake` | Earthquake M{m}, {km} km away | Землятрус M{m}, у {km} км |  | |
+| `al_details` | Details | Падрабязней |  | |
+| `ev_wind` | Wind | Вецер |  | |
+| `ev_snow` | Snow / ice | Снег / галалёд |  | |
+| `ev_thunder` | Thunderstorms | Навальніцы |  | |
+| `ev_fog` | Fog | Туман |  | |
+| `ev_heat` | Heat | Спёка |  | |
+| `ev_cold` | Cold | Холад |  | |
+| `ev_coastal` | Coastal event | Шторм на ўзбярэжжы |  | |
+| `ev_fire` | Fire danger | Пажарная небяспека |  | |
+| `ev_avalanche` | Avalanches | Лавіны |  | |
+| `ev_rain` | Rain | Дождж |  | |
+| `ev_flood` | Flooding | Паводка |  | |
+| `ev_rainflood` | Rain and flooding | Дождж і паводка |  | |
+| `lvl1` | yellow | жоўты |  | |
+| `lvl2` | orange | аранжавы |  | |
+| `lvl3` | red | чырвоны |  | |
+| `al_from_to` | from {a} to {b} | з {a} да {b} |  | |
+| `al_from` | from {a} | з {a} |  | |
+| `al_until` | until {b} | да {b} |  | |
+| `al_nolang` | no text in English | няма тэксту па-беларуску |  | |
+| `al_tomorrow` | tomorrow | заўтра |  | |
+| `c_source` | Weather source | Крыніца надвор’я |  | |
+| `c_src_rp5` | rp5 — weather stations and rp5 forecast | rp5 — метэастанцыі і прагноз rp5 |  | |
+| `c_src_om` | Open-Meteo — weather models, worldwide | Open-Meteo — мадэлі надвор’я, увесь свет |  | |
+| `c_om_hint` | With Open-Meteo, your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com about once an hour; a search sends the typed text to geocoding-api.open-meteo.com. Nothing else is sent. Weather data by Open-Meteo.com (CC BY 4.0). | З Open-Meteo каардынаты горада (з акругленнем да ~1 км) і ваш IP-адрас адпраўляюцца на api.open-meteo.com прыкладна раз на гадзіну; пры пошуку ўведзены тэкст ідзе на geocoding-api.open-meteo.com. Болей нічога не адпраўляецца. Даныя пра надвор’е: Open-Meteo.com (CC BY 4.0). |  | |
+| `c_om_place` | Place | Месца |  | |
+| `c_om_ph` | City name | Назва горада |  | |
+| `c_om_find` | Search | Знайсці |  | |
+| `c_om_pick` | Choose a place ({n} found) | Выберыце месца (знойдзена: {n}) |  | |
+| `c_om_none` | Nothing found | Нічога не знойдзена |  | |
+| `c_om_now` | Selected | Выбрана |  | |
+| `src_om` | Source: Open-Meteo | Крыніца: Open-Meteo |  | |
+| `om_fb` | Show Open-Meteo weather | Паказаць надвор’е Open-Meteo |  | |
+| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 не адказвае. Можна пераключыцца на Open-Meteo: каардынаты горада (з акругленнем да ~1 км) будуць адпраўлены на api.open-meteo.com. |  | |
+| `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | Праверка дакладнасці працуе толькі з крыніцай rp5: у Open-Meteo няма метэастанцыі для параўнання. |  | |
+| `al_src_fc` | rp5 forecast | прагноз rp5 |  | |
+| `c_alerts` | Alerts | Папярэджанні | settings: side menu item (short) | |
+| `c_al_official` | Official weather warnings | Афіцыйныя штармавыя папярэджанні |  | |
+| `c_al_quake` | Earthquakes nearby (USGS) | Землятрусы побач (USGS) |  | |
+| `c_al_forecast` | Sharp changes by the rp5 forecast | Рэзкія змены паводле прагнозу rp5 |  | |
+| `c_al_notify` | Desktop notifications for new alerts | Апавяшчэнні на працоўным стале пра новыя папярэджанні |  | |
+| `al_us_need` | Official US alerts (NWS) cannot be shown without sending your city’s coordinates (rounded to ~1 km) to api.weather.gov, a US government server. Nothing is sent unless you allow it. | Афіцыйныя папярэджанні ЗША (NWS) нельга паказаць без адпраўкі каардынат вашага горада (з акругленнем да ~1 км) на api.weather.gov — сервер урада ЗША. Без вашага дазволу нічога не адпраўляецца. |  | |
+| `al_us_allow` | Allow | Дазволіць |  | |
+| `c_al_precise` | United States: official NWS alerts by city coordinates | ЗША: афіцыйныя папярэджанні NWS па каардынатах горада |  | |
+| `c_al_precise_hint` | US cities only. The National Weather Service gives alerts for a point, so your city’s coordinates (rounded to about 1 km) and your IP address are sent to api.weather.gov. Nothing else is sent. If this is off, official alerts for US cities are not shown (earthquakes and rp5-forecast alerts still work). | Толькі для гарадоў ЗША. Нацыянальная метэаслужба выдае папярэджанні для кропкі, таму на api.weather.gov ідуць каардынаты горада (з акругленнем да ~1 км) і ваш IP-адрас, болей нічога. Калі выключана, афіцыйныя папярэджанні для гарадоў ЗША не паказваюцца (землятрусы і папярэджанні паводле прагнозу rp5 працуюць). |  | |
+| `v_tip` | rp5 accuracy, 30 days: ±{e} | Дакладнасць rp5 за 30 дз.: ±{e} | tooltip line; {e} = average forecast error, e.g. “1.4°” — keep it | |
+| `v_tip_pr` | precipitation {p} % | ападкі {p} % | {p} = percent — keep it | |
+| `v_collect` | Forecast accuracy: collecting data, {n} of {m} days | Дакладнасць прагнозу: збіраю даныя, {n} з {m} дз. | {n}, {m} = numbers of days — keep them | |
+| `c_verify` | Forecast accuracy | Дакладнасць прагнозу | settings: side menu item and section title (short) | |
+| `c_v_on` | Check the forecast against the weather station | Правяраць прагноз па метэастанцыі |  | |
+| `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Раз на суткі прагноз на заўтра і паслязаўтра захоўваецца, а потым параўноўваецца з тым, што вымерала метэастанцыя rp5. Усё захоўваецца на гэтым камп’ютары. Дні, калі камп’ютар выключаны, прапускаюцца; ападкі правяраюцца толькі ў тэрміны назіранняў. |  | |
+| `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Параўноўваць з надвор’евымі мадэлямі (ECMWF, ICON, GFS) |  | |
+| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Раз на суткі каардынаты горада (з акругленнем да ~1 км) і ваш IP-адрас адпраўляюцца на api.open-meteo.com. Пакуль выключана, нічога не адпраўляецца. Даныя пра надвор’е: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_d1` | tomorrow | на заўтра | row label: forecast made for tomorrow | |
+| `c_v_d2` | in 2 days | на 2 дні | row label: forecast made 2 days ahead | |
+| `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | памылка ±{e}, зрух {b}, у межах {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
+| `c_v_pr` | precipitation right: {p} % of {n} d | ападкі правільна: {p} % з {n} дз. | {p} = percent, {n} = number of days — keep them | |
+| `c_v_best` | Most accurate for tomorrow: {s} | Найдакладнейшы на заўтра: {s} | {s} = source name (rp5, ECMWF, ICON, GFS) — keep it | |
+| `c_v_note` | Reference: the rp5 weather station (it may stand outside the city). Figures appear after {m} days of data. | Эталон — метэастанцыя rp5 (можа стаяць за горадам). Лічбы з’явяцца, калі набярэцца {m} дз. даных. | {m} = number of days — keep it | |
+| `c_p_alerts` | Alerts | Абвесткі | settings: side menu item — at most ~10 letters, one word | |
+| `c_p_city` | City | Горад | settings: side menu item (short) | |
+| `c_p_units` | Language and units | Мова і адзінкі | settings: side menu item (short) | |
+| `no_city` | City not chosen yet | Горад яшчэ не выбраны | popup/tooltip after installation, before a city is chosen | |
+| `no_city_btn` | Choose city… | Выбраць горад… | button: opens the settings | |
+| `c_travel` | Travel: | Падарожжы: | settings: section label | |
+| `c_autoloc` | Choose the city automatically by IP address | Вызначаць горад аўтаматычна па IP-адрасе |  | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | Пры змене сеткі (або раз на 6 г) ваш IP-адрас адпраўляецца на free.freeipapi.com, ён вяртае горад, а віджэт знаходзіць яго на rp5. Сэрвіс вядзе журнал запытаў. Дакладнасць — да горада: праз мабільны інтэрнэт можа паказаць горад аператара. Пакуль уключана, выбраны ўручную горад замяняецца. | keep the host name unchanged | |
+| `loc_by_ip` | By IP: {p} | Па IP: {p} | popup line, {p} = city name — keep it | |
+| `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | «{n}» (па IP) не знойдзены на rp5, паказаны выбраны горад | popup line, {n} = city name from the IP service — keep it | |
+| `u_ms` | m/s | м/с |  | |
+| `u_kmh` | km/h | км/гадз |  | |
+| `u_mph` | mph | міль/гадз |  | |
+| `u_kn` | knots | вузлы |  | |
+| `u_bft` | Beaufort | балы Бофарта | wind unit: Beaufort scale | |
+| `u_mmhg` | mmHg | мм рт. сл. |  | |
+| `u_hpa` | hPa | гПа |  | |
+| `u_inhg` | inHg | цалі рт. сл. |  | |

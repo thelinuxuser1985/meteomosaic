@@ -1,0 +1,137 @@
+# Translation review: Romanian (ro)
+
+Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+
+| Key | English original | Current translation | Where it appears | Your correction |
+|---|---|---|---|---|
+| `c_general` | General | General | settings tab title | |
+| `today` | Today | Astăzi | forecast day name | |
+| `tomorrow` | Tomorrow | Mâine | forecast day name | |
+| `feels` | feels like | se simte ca | “feels like −5°” | |
+| `wind` | Wind | Vânt |  | |
+| `gusts` | gusts | rafale | wind gusts, e.g. “gusts 9 m/s” | |
+| `pressure` | Pressure | Presiune |  | |
+| `humidity` | Humidity | Umiditate |  | |
+| `precip` | Precipitation | Precipitații |  | |
+| `none` | none | fără | no precipitation | |
+| `forecast` | 7-day forecast | Prognoza pe 7 zile | button: expands the 7-day forecast | |
+| `collapse` | Collapse | Restrânge | button: collapses the forecast | |
+| `source` | Source: rp5 | Sursa: rp5 | link to the data source | |
+| `updated` | Updated | Actualizat | “Updated 5 min ago” | |
+| `now` | just now | chiar acum | “Updated just now” | |
+| `ago_min` | {n} min ago | acum {n} min | {n} is replaced by a number — keep it | |
+| `ago_h` | {n} h ago | acum {n} h | {n} is replaced by a number — keep it | |
+| `ago_d` | {n} d ago | acum {n} zile | {n} is replaced by a number — keep it | |
+| `refresh` | Refresh now | Actualizează acum | tooltip of the refresh button | |
+| `updating` | Updating… | Se actualizează… |  | |
+| `nodata` | No data yet | Încă nu sunt date |  | |
+| `nodata_hint` | Run: systemctl --user start truecast.service | Rulați: systemctl --user start truecast.service | contains a command — do NOT translate the command | |
+| `stale` | Could not refresh, showing saved data ({age}) | Nu s-a putut actualiza, se afișează datele salvate ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `city_failed` | City not changed | Orașul nu a fost schimbat | error message | |
+| `c_city` | City: | Oraș: | settings: dropdown label | |
+| `c_link` | rp5 link: | Link rp5: | settings: text field label | |
+| `c_check` | Check | Verifică |  | |
+| `c_checking` | Checking… | Se verifică… |  | |
+| `c_found` | Found | Găsit |  | |
+| `c_unsuitable` | Not suitable | Nu se potrivește |  | |
+| `c_cant` | Could not check (is ~/.local/bin/truecast installed?) | Nu s-a putut verifica (este instalat ~/.local/bin/truecast?) |  | |
+| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Merge orice oraș din lume de pe rp5: alegeți-l cu butonul „Alege după țară…”. Nu l-ați găsit? Căutați-l pe rp5 în browser (căutarea lor funcționează doar acolo), deschideți pagina orașului și lipiți aici adresa. Merge și doar numărul paginii. | settings: help text under the city selector | |
+| `b_browse` | Choose by country… | Alege după țară… | button | |
+| `b_country` | — country — | — țară — |  | |
+| `b_region` | — region / district — | — regiune / raion — |  | |
+| `b_loading` | Loading list… | Se încarcă lista… |  | |
+| `b_error` | Could not load the list | Nu s-a putut încărca lista |  | |
+| `c_custom` | Other (by link) | Altul (după link) | last item of the city list | |
+| `c_language` | Language: | Limba: |  | |
+| `c_auto` | Auto (system) | Automat (sistem) | language/unit choice “follow the system” | |
+| `c_units` | Units | Unități |  | |
+| `c_temp` | Temperature: | Temperatura: |  | |
+| `c_windu` | Wind speed: | Viteza vântului: |  | |
+| `c_pressu` | Pressure: | Presiunea: |  | |
+| `al_official` | Weather warning | Avertizare meteo |  | |
+| `al_wind` | Strong wind, up to {v} | Vânt puternic, până la {v} |  | |
+| `al_heat` | Extreme heat, up to {v} | Caniculă, până la {v} |  | |
+| `al_frost` | Severe frost, down to {v} | Ger puternic, până la {v} |  | |
+| `al_up` | Sharp warming by {v} | Încălzire bruscă cu {v} |  | |
+| `al_down` | Sharp cooling by {v} | Răcire bruscă cu {v} |  | |
+| `al_rain` | Heavy rain expected | Ploaie torențială așteptată |  | |
+| `al_snow` | Heavy snow expected | Ninsoare abundentă așteptată |  | |
+| `al_quake` | Earthquake M{m}, {km} km away | Cutremur M{m}, la {km} km |  | |
+| `al_details` | Details | Detalii |  | |
+| `ev_wind` | Wind | Vânt |  | |
+| `ev_snow` | Snow / ice | Ninsoare / polei |  | |
+| `ev_thunder` | Thunderstorms | Furtuni |  | |
+| `ev_fog` | Fog | Ceață |  | |
+| `ev_heat` | Heat | Caniculă |  | |
+| `ev_cold` | Cold | Ger |  | |
+| `ev_coastal` | Coastal event | Fenomene costiere |  | |
+| `ev_fire` | Fire danger | Pericol de incendiu |  | |
+| `ev_avalanche` | Avalanches | Avalanșe |  | |
+| `ev_rain` | Rain | Ploaie |  | |
+| `ev_flood` | Flooding | Inundații |  | |
+| `ev_rainflood` | Rain and flooding | Ploaie și inundații |  | |
+| `lvl1` | yellow | galben |  | |
+| `lvl2` | orange | portocaliu |  | |
+| `lvl3` | red | roșu |  | |
+| `al_from_to` | from {a} to {b} | de la {a} până la {b} |  | |
+| `al_from` | from {a} | de la {a} |  | |
+| `al_until` | until {b} | până la {b} |  | |
+| `al_nolang` | no text in English | nu există text în română |  | |
+| `al_tomorrow` | tomorrow | mâine |  | |
+| `c_source` | Weather source | Sursa vremii |  | |
+| `c_src_rp5` | rp5 — weather stations and rp5 forecast | rp5 — stații meteo și prognoza rp5 |  | |
+| `c_src_om` | Open-Meteo — weather models, worldwide | Open-Meteo — modele meteo, în toată lumea |  | |
+| `c_om_hint` | With Open-Meteo, your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com about once an hour; a search sends the typed text to geocoding-api.open-meteo.com. Nothing else is sent. Weather data by Open-Meteo.com (CC BY 4.0). | Cu Open-Meteo, coordonatele orașului (rotunjite la ~1 km) și adresa IP sunt trimise către api.open-meteo.com aproximativ o dată pe oră; la căutare, textul introdus este trimis către geocoding-api.open-meteo.com. Nimic altceva nu se trimite. Date meteo: Open-Meteo.com (CC BY 4.0). |  | |
+| `c_om_place` | Place | Loc |  | |
+| `c_om_ph` | City name | Numele orașului |  | |
+| `c_om_find` | Search | Caută |  | |
+| `c_om_pick` | Choose a place ({n} found) | Alegeți locul (găsite: {n}) |  | |
+| `c_om_none` | Nothing found | Nu s-a găsit nimic |  | |
+| `c_om_now` | Selected | Selectat |  | |
+| `src_om` | Source: Open-Meteo | Sursa: Open-Meteo |  | |
+| `om_fb` | Show Open-Meteo weather | Arată vremea Open-Meteo |  | |
+| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 nu răspunde. Puteți trece la Open-Meteo: coordonatele orașului (rotunjite la ~1 km) vor fi trimise către api.open-meteo.com. |  | |
+| `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | Verificarea preciziei funcționează doar cu sursa rp5: Open-Meteo nu are o stație meteo pentru comparație. |  | |
+| `al_src_fc` | rp5 forecast | prognoza rp5 |  | |
+| `c_alerts` | Alerts | Alerte | settings: side menu item (short) | |
+| `c_al_official` | Official weather warnings | Avertizări meteo oficiale |  | |
+| `c_al_quake` | Earthquakes nearby (USGS) | Cutremure în apropiere (USGS) |  | |
+| `c_al_forecast` | Sharp changes by the rp5 forecast | Schimbări bruște după prognoza rp5 |  | |
+| `c_al_notify` | Desktop notifications for new alerts | Notificări pe desktop pentru alerte noi |  | |
+| `al_us_need` | Official US alerts (NWS) cannot be shown without sending your city’s coordinates (rounded to ~1 km) to api.weather.gov, a US government server. Nothing is sent unless you allow it. | Avertizările oficiale din SUA (NWS) nu pot fi afișate fără trimiterea coordonatelor orașului dvs. (rotunjite la ~1 km) către api.weather.gov, un server al guvernului SUA. Nimic nu se trimite fără acordul dvs. |  | |
+| `al_us_allow` | Allow | Permite |  | |
+| `c_al_precise` | United States: official NWS alerts by city coordinates | SUA: avertizări oficiale NWS după coordonatele orașului |  | |
+| `c_al_precise_hint` | US cities only. The National Weather Service gives alerts for a point, so your city’s coordinates (rounded to about 1 km) and your IP address are sent to api.weather.gov. Nothing else is sent. If this is off, official alerts for US cities are not shown (earthquakes and rp5-forecast alerts still work). | Doar pentru orașe din SUA. Serviciul Național de Meteorologie oferă avertizări pentru un punct, deci coordonatele orașului (rotunjite la ~1 km) și adresa IP sunt trimise către api.weather.gov, nimic altceva. Dacă e dezactivat, avertizările oficiale pentru orașele din SUA nu se afișează (cutremurele și alertele din prognoza rp5 funcționează). |  | |
+| `v_tip` | rp5 accuracy, 30 days: ±{e} | Precizia rp5, 30 zile: ±{e} | tooltip line; {e} = average forecast error, e.g. “1.4°” — keep it | |
+| `v_tip_pr` | precipitation {p} % | precipitații {p} % | {p} = percent — keep it | |
+| `v_collect` | Forecast accuracy: collecting data, {n} of {m} days | Precizia prognozei: colectez date, {n} din {m} zile | {n}, {m} = numbers of days — keep them | |
+| `c_verify` | Forecast accuracy | Precizia prognozei | settings: side menu item and section title (short) | |
+| `c_v_on` | Check the forecast against the weather station | Verifică prognoza cu stația meteo |  | |
+| `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | O dată pe zi, prognoza pentru mâine și poimâine este salvată și comparată apoi cu ce a măsurat stația meteo rp5. Totul rămâne pe acest computer. Zilele în care computerul e oprit sunt omise; precipitațiile sunt verificate doar la orele de observație. |  | |
+| `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Compară cu modelele meteo (ECMWF, ICON, GFS) |  | |
+| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | O dată pe zi, coordonatele orașului (rotunjite la ~1 km) și adresa IP sunt trimise către api.open-meteo.com. Cât timp e dezactivat, nu se trimite nimic. Date meteo: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_d1` | tomorrow | pentru mâine | row label: forecast made for tomorrow | |
+| `c_v_d2` | in 2 days | peste 2 zile | row label: forecast made 2 days ahead | |
+| `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | eroare ±{e}, abatere {b}, în {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
+| `c_v_pr` | precipitation right: {p} % of {n} d | precipitații corect: {p} % din {n} zile | {p} = percent, {n} = number of days — keep them | |
+| `c_v_best` | Most accurate for tomorrow: {s} | Cel mai precis pentru mâine: {s} | {s} = source name (rp5, ECMWF, ICON, GFS) — keep it | |
+| `c_v_note` | Reference: the rp5 weather station (it may stand outside the city). Figures appear after {m} days of data. | Referința: stația meteo rp5 (poate fi în afara orașului). Cifrele apar după {m} zile de date. | {m} = number of days — keep it | |
+| `c_p_alerts` | Alerts | Alerte | settings: side menu item — at most ~10 letters, one word | |
+| `c_p_city` | City | Oraș | settings: side menu item (short) | |
+| `c_p_units` | Language and units | Limbă și unități | settings: side menu item (short) | |
+| `no_city` | City not chosen yet | Orașul nu a fost ales încă | popup/tooltip after installation, before a city is chosen | |
+| `no_city_btn` | Choose city… | Alege orașul… | button: opens the settings | |
+| `c_travel` | Travel: | Călătorii: | settings: section label | |
+| `c_autoloc` | Choose the city automatically by IP address | Alege orașul automat după adresa IP |  | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | La schimbarea rețelei (sau o dată la 6 ore) adresa IP este trimisă către free.freeipapi.com, care întoarce orașul; widgetul îl caută apoi pe rp5. Serviciul păstrează jurnale ale cererilor. Precizia este la nivel de oraș: prin internet mobil poate arăta orașul operatorului. Cât timp e activat, orașul ales manual este înlocuit. | keep the host name unchanged | |
+| `loc_by_ip` | By IP: {p} | După IP: {p} | popup line, {p} = city name — keep it | |
+| `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | „{n}” (după IP) nu a fost găsit pe rp5, se arată orașul ales | popup line, {n} = city name from the IP service — keep it | |
+| `u_ms` | m/s | m/s |  | |
+| `u_kmh` | km/h | km/h |  | |
+| `u_mph` | mph | mile/h |  | |
+| `u_kn` | knots | noduri |  | |
+| `u_bft` | Beaufort | Beaufort | wind unit: Beaufort scale | |
+| `u_mmhg` | mmHg | mmHg |  | |
+| `u_hpa` | hPa | hPa |  | |
+| `u_inhg` | inHg | inHg |  | |

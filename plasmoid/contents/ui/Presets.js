@@ -1,0 +1,43 @@
+.pragma library
+
+// Районные центры Молдовы (номера страниц rp5.md). ru — для русского, украинского и белорусского,
+// en — латиницей для остальных. Любой другой город задаётся ссылкой в настройках.
+// Файл создаёт tools/gen_presets.py.
+var CITIES = [
+    {"ru": "Бельцы", "en": "Bălți", "city": "https://rp5.md/9852"},
+    {"ru": "Бендеры", "en": "Bender", "city": "https://rp5.md/10065"},
+    {"ru": "Бессарабка", "en": "Basarabeasca", "city": "https://rp5.md/13884"},
+    {"ru": "Бричаны", "en": "Briceni", "city": "https://rp5.md/13630"},
+    {"ru": "Вулканешты", "en": "Vulcănești", "city": "https://rp5.md/13631"},
+    {"ru": "Глодяны", "en": "Glodeni", "city": "https://rp5.md/13867"},
+    {"ru": "Дондюшаны", "en": "Dondușeni", "city": "https://rp5.md/13696"},
+    {"ru": "Дрокия", "en": "Drochia", "city": "https://rp5.md/98861"},
+    {"ru": "Дубоссары", "en": "Dubăsari", "city": "https://rp5.md/13633"},
+    {"ru": "Единцы", "en": "Edineț", "city": "https://rp5.md/13634"},
+    {"ru": "Кагул", "en": "Cahul", "city": "https://rp5.md/13635"},
+    {"ru": "Калараш", "en": "Călărași", "city": "https://rp5.md/98653"},
+    {"ru": "Каменка", "en": "Camenca", "city": "https://rp5.md/98666"},
+    {"ru": "Кантемир", "en": "Cantemir", "city": "https://rp5.md/98655"},
+    {"ru": "Каушаны", "en": "Căușeni", "city": "https://rp5.md/13636"},
+    {"ru": "Кишинёв", "en": "Chișinău", "city": "https://rp5.md/9854"},
+    {"ru": "Комрат", "en": "Comrat", "city": "https://rp5.md/9855"},
+    {"ru": "Криуляны", "en": "Criuleni", "city": "https://rp5.md/98656"},
+    {"ru": "Леова", "en": "Leova", "city": "https://rp5.md/13638"},
+    {"ru": "Окница", "en": "Ocnița", "city": "https://rp5.md/46110"},
+    {"ru": "Оргеев", "en": "Orhei", "city": "https://rp5.md/13639"},
+    {"ru": "Резина", "en": "Rezina", "city": "https://rp5.md/98650"},
+    {"ru": "Рыбница", "en": "Rîbnița", "city": "https://rp5.md/13640"},
+    {"ru": "Рышканы", "en": "Rîșcani", "city": "https://rp5.md/13641"},
+    {"ru": "Сороки", "en": "Soroca", "city": "https://rp5.md/13643"},
+    {"ru": "Страшены", "en": "Strășeni", "city": "https://rp5.md/98663"},
+    {"ru": "Сынжерей", "en": "Sîngerei", "city": "https://rp5.md/98668"},
+    {"ru": "Тараклия", "en": "Taraclia", "city": "https://rp5.md/179199"},
+    {"ru": "Теленешты", "en": "Telenești", "city": "https://rp5.md/98651"},
+    {"ru": "Тирасполь", "en": "Tiraspol", "city": "https://rp5.md/10064"},
+    {"ru": "Унгены", "en": "Ungheni", "city": "https://rp5.md/13645"},
+    {"ru": "Фалешты", "en": "Fălești", "city": "https://rp5.md/98648"},
+    {"ru": "Хынчешты", "en": "Hîncești", "city": "https://rp5.md/98670"},
+    {"ru": "Чадыр-Лунга", "en": "Ceadîr-Lunga", "city": "https://rp5.md/13646"},
+    {"ru": "Чимишлия", "en": "Cimișlia", "city": "https://rp5.md/13647"},
+    {"ru": "Яловены", "en": "Ialoveni", "city": "https://rp5.md/98669"}
+]

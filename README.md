@@ -1,0 +1,122 @@
+# Truecast — a weather forecast you can check (KDE Plasma 6 widget)
+
+Weather on your Plasma panel: now, hourly and for the week ahead, based on real weather stations
+(data from [rp5](https://rp5.md)). What sets it apart: **Truecast checks itself** — every day it compares its 1- and
+2-day forecasts with what the station actually measured and shows how accurate it has been over the last 30 days.
+Optionally it adds the ECMWF, ICON and GFS models to the check, so you can see which one works best where you live.
+
+Погодный виджет для KDE Plasma 6, который сам проверяет точность своего прогноза (русское описание ниже).
+
+Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
+
+* Panel: icon + temperature (under the icon on a vertical panel).
+* Click: current weather; one button expands a 7-day forecast. The popup always fits its content.
+* **12 languages** (the ones rp5 has): ru, uk, be, ro, en, de, es, fr, pt, tr, ar, zh. Follows the system language,
+  or choose one in the settings. Texts such as "Overcast" come from rp5 itself in that language.
+* Units: °C/°F, m/s · km/h · mph · knots · Beaufort, mmHg · hPa · inHg. "Auto" picks by your locale.
+* City: there is no default city — after installation the widget asks you to choose one, and nothing is downloaded until
+  you do. **Choose by country** starts from your country (taken from the system locale, no IP lookup) → region → city;
+  or paste the address of **any rp5 city page** (rp5's own search only works in a browser, so it can't be used from a
+  widget). The "Check" button verifies the link. With a Moldovan locale there is also a quick list of district centres.
+* **Second weather source — Open-Meteo** (settings → City → Weather source): for places where rp5 has no station or
+  forecast, or if rp5 is unreachable. Search any place in the world by name (Open-Meteo geocoder, in the widget's language);
+  the forecast comes from the best weather model for the region (`best_match`), in the city's own time zone, refreshed once
+  an hour. Pressure is shown at station level, as on rp5. The accuracy check needs a station, so it works with rp5 only.
+  If rp5 keeps failing, the popup offers a button to show Open-Meteo weather for the same place.
+* **Travel mode** (off by default): the city is chosen automatically by your IP address — when the network changes or
+  every 6 hours — and looked up in rp5's lists (by name; the nearest main place of the region if the town is not listed).
+* Hourly strip for the next 24 hours (scroll with the mouse wheel); Arabic is shown right-to-left.
+* **Alerts** (each source can be switched off in the settings): official weather warnings of your country
+  (MeteoAlarm in Europe, other countries via the WMO Alert Hub catalog), earthquakes near you (USGS: M4.0+ within 300 km,
+  M6.0+ within 1000 km), and sharp changes found in the rp5 forecast (strong wind, big temperature swing, heat, frost,
+  heavy rain/snow). Shown as compact lines in the popup (type, level colour, time; click for the full text), a coloured
+  bar under the hours they cover, a small dot on the panel icon and, optionally, a KDE notification (once per alert).
+* If rp5 is unreachable or the page layout changes, the widget keeps showing the last saved data with a warning.
+
+## How it works
+
+`truecast` (Python, one request every 30 min via a systemd **user** timer, gzip, no retries) parses the page and writes
+`~/.cache/truecast/data.json`; the widget only reads that file. Settings of the script: `~/.config/truecast/config.json`.
+Parsing is language-independent (CSS classes, not words).
+
+## Privacy: what is sent where
+
+* **rp5** (the domains in `RP5_DOMAINS`): the city page, every 30 minutes. For alerts, once per city, the English page of the same city.
+* **Alerts** (only when the source is enabled): public feeds are downloaded whole and filtered **on your computer**;
+  your city's coordinates are not sent. Hosts: `feeds.meteoalarm.org` (the feed is named after your country),
+  `earthquake.usgs.gov`, `severeweather.wmo.int` (feed catalog) and the alert feed of your country's weather service.
+  MeteoAlarm: the smaller of your country's two feeds (Atom or JSON; sizes are compared once a week with HEAD requests)
+  and, for Atom, the full text of the warnings that match your area. While the weather is calm the feed is checked
+  once an hour (feeds over 300 KB every 2 hours); while a MeteoAlarm warning is active or the forecast shows dangerous
+  weather in the next 48 hours, with every update (feeds over 1 MB once an hour). A country without a MeteoAlarm feed
+  is asked again once a day.
+  Germany: the warning feed of Deutscher Wetterdienst (`www.dwd.de`, ~20 KB, nothing when unchanged; texts in German).
+  For a German rp5 city the town name (not coordinates) is looked up once at `geocoding-api.open-meteo.com` to find its district.
+* **United States only, and only if you allow it** (settings checkbox or the button in the popup): official NWS alerts are
+  available per point, so the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.weather.gov`.
+  Without the permission nothing is sent and official US alerts are not shown.
+* **Forecast accuracy check with weather models, only if you allow it** (off by default; settings → Forecast accuracy, or `truecast --verify-models 1`):
+  once a day the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.open-meteo.com` to save
+  the ECMWF, ICON and GFS forecasts next to the rp5 forecast and compare them with the station. Weather data by
+  [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+* **Open-Meteo as the weather source, only if you choose it** (settings → City → Weather source, or the button shown when
+  rp5 does not respond): about once an hour the city's coordinates (rounded to ~1 km) and your IP address are sent to
+  `api.open-meteo.com`; when you search for a place, the typed text is sent to `geocoding-api.open-meteo.com`.
+  Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use.
+* **Travel mode, only if you turn it on** (settings → City): your IP address is sent to `free.freeipapi.com`, which
+  returns the city (the service keeps request logs). At most every 6 hours or after a network change; coordinates are
+  not sent anywhere. While it is on, a city chosen by hand is replaced by the detected one.
+* Nothing else leaves your machine; there are no accounts, keys or analytics.
+
+## Install
+
+Needs Plasma 6, `python3`, `python-beautifulsoup4` (`python-lxml` optional), systemd user session.
+
+    ./install.sh        # user-level, no sudo
+    ./uninstall.sh
+
+Then: right-click panel → *Add Widgets* → "Truecast". Restart the shell if it does not show up:
+`systemctl --user restart plasma-plasmashell`.
+
+## Notes
+
+* This is a scraper of a public web page, not an official API; it may break when rp5 changes its markup.
+  Please keep the request rate low (the default is 2 requests per hour) and respect rp5's terms of use.
+* Alerts for the forecast-based source use fixed thresholds (wind ≥ 15 m/s or gusts ≥ 20 m/s, day-to-day change of the
+  mean temperature ≥ 8 °C, ≥ 35 °C, ≤ −20 °C, heavy rain/snow). Official alerts are matched to your city by names, so they
+  are best-effort outside MeteoAlarm countries; this is not a replacement for official emergency channels.
+* **Time zone.** With rp5, the hourly strip, "today" and the forecast-based alerts use the clock of your computer. If the city you
+  follow is in another time zone, these may be shifted by the difference. With Open-Meteo the hours are in the city's time.
+* **Forecast accuracy** (tooltip line and settings → Forecast accuracy; `truecast --verify-report`; `~/.cache/truecast/verify.json`): the forecasts for +24 and
+  +48 h are compared with the rp5 weather station (which may stand outside the city) over the last 30 days; figures appear
+  after 7 days of data. Days when the computer was off are skipped. Precipitation is judged from the station's reports at
+  observation times only, so a short shower between them can be missed. History: `~/.local/share/truecast/verify/`.
+* After a failed request the script waits 10, 20, 40, then 60 minutes before asking rp5 again, so a broken page or a
+  block does not turn into a flood of requests.
+* **Translations.** UI texts other than ru/en are machine-made. If something in your language sounds wrong, please open an
+  issue or send a fix (`translations/review_<lang>.md` lists every string with its English original); corrections are
+  credited to their authors in the project.
+* License: GPL-3.0-or-later.
+
+## По-русски
+
+Truecast показывает погоду на панели Plasma: сейчас, по часам и на неделю, по данным метеостанций (rp5).
+Главное отличие — виджет каждый день сравнивает свой прогноз на завтра и послезавтра с замером станции и показывает
+точность за 30 дней; по желанию — и моделей ECMWF, ICON, GFS. Проект независимый, не связан с rp5 и Open-Meteo.
+
+Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → Truecast. Настройки: ПКМ по виджету →
+«Настроить»: город (список, выбор по странам или ссылка на страницу rp5 / номер страницы), язык, единицы, предупреждения.
+Данные обновляются раз в 30 минут таймером systemd пользователя; при сбое показываются последние сохранённые.
+
+Предупреждения: официальные (MeteoAlarm в Европе, для других стран каталог Alert Hub ВМО), землетрясения (USGS) и резкие
+изменения по прогнозу rp5; каждый источник отключается в настройках. Ленты скачиваются целиком и отбираются на вашем
+компьютере, координаты города не отправляются. Единственное исключение — США, только с вашего согласия (запрос в NWS с
+координатами города, округлёнными до ~1 км). Подробности — в разделе Privacy выше.
+
+Второй источник погоды — Open-Meteo (настройки → Город → Источник погоды): для мест, где у rp5 нет станции или прогноза,
+и на случай недоступности rp5. Место ищется по названию (геокодер Open-Meteo), прогноз — лучшая модель для региона, по
+времени города, раз в час. Выбор этого источника — согласие на отправку координат города (~1 км) и IP-адреса на
+api.open-meteo.com. Проверка точности работает только с rp5 (у Open-Meteo нет станции).
+
+Переводы на языки кроме русского и английского сделаны машиной. Если что-то звучит неправильно, сообщите (issue или правка):
+исправление будет внесено с указанием автора перевода.

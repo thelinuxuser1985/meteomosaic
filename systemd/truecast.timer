@@ -1,0 +1,11 @@
+[Unit]
+Description=Truecast: refresh every 30 minutes
+
+[Timer]
+OnBootSec=1min
+OnCalendar=*:0/30
+RandomizedDelaySec=60
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

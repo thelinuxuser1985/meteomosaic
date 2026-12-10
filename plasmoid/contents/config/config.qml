@@ -1,0 +1,19 @@
+import QtQuick
+import org.kde.plasma.configuration
+import "../ui/Strings.js" as S
+
+// Настройки разбиты на страницы бокового меню (подписи — на языке системы).
+ConfigModel {
+    id: model
+    readonly property string lang: S.siteLang(Qt.locale().name)
+    ConfigCategory {
+        name: S.tr(model.lang, "c_p_main")
+        icon: "configure"
+        source: "configCity.qml"
+    }
+    ConfigCategory {
+        name: S.tr(model.lang, "c_p_alv")
+        icon: "dialog-warning"
+        source: "configAlerts.qml"
+    }
+}

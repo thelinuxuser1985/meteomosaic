@@ -1,0 +1,137 @@
+# Translation review: Chinese (Simplified) (cn)
+
+Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+
+| Key | English original | Current translation | Where it appears | Your correction |
+|---|---|---|---|---|
+| `c_general` | General | 常规 | settings tab title | |
+| `today` | Today | 今天 | forecast day name | |
+| `tomorrow` | Tomorrow | 明天 | forecast day name | |
+| `feels` | feels like | 体感 | “feels like −5°” | |
+| `wind` | Wind | 风 |  | |
+| `gusts` | gusts | 阵风 | wind gusts, e.g. “gusts 9 m/s” | |
+| `pressure` | Pressure | 气压 |  | |
+| `humidity` | Humidity | 湿度 |  | |
+| `precip` | Precipitation | 降水 |  | |
+| `none` | none | 无 | no precipitation | |
+| `forecast` | 7-day forecast | 7 天预报 | button: expands the 7-day forecast | |
+| `collapse` | Collapse | 收起 | button: collapses the forecast | |
+| `source` | Source: rp5 | 来源：rp5 | link to the data source | |
+| `updated` | Updated | 更新于 | “Updated 5 min ago” | |
+| `now` | just now | 刚刚 | “Updated just now” | |
+| `ago_min` | {n} min ago | {n} 分钟前 | {n} is replaced by a number — keep it | |
+| `ago_h` | {n} h ago | {n} 小时前 | {n} is replaced by a number — keep it | |
+| `ago_d` | {n} d ago | {n} 天前 | {n} is replaced by a number — keep it | |
+| `refresh` | Refresh now | 立即刷新 | tooltip of the refresh button | |
+| `updating` | Updating… | 正在更新… |  | |
+| `nodata` | No data yet | 暂无数据 |  | |
+| `nodata_hint` | Run: systemctl --user start truecast.service | 请运行：systemctl --user start truecast.service | contains a command — do NOT translate the command | |
+| `stale` | Could not refresh, showing saved data ({age}) | 无法更新，显示已保存的数据（{age}） | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `city_failed` | City not changed | 城市未更改 | error message | |
+| `c_city` | City: | 城市： | settings: dropdown label | |
+| `c_link` | rp5 link: | rp5 链接： | settings: text field label | |
+| `c_check` | Check | 检查 |  | |
+| `c_checking` | Checking… | 正在检查… |  | |
+| `c_found` | Found | 已找到 |  | |
+| `c_unsuitable` | Not suitable | 不适用 |  | |
+| `c_cant` | Could not check (is ~/.local/bin/truecast installed?) | 无法检查（是否已安装 ~/.local/bin/truecast？） |  | |
+| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | rp5 上全球任何城市都可以：点击“按国家选择…”选取。没找到？请在浏览器中到 rp5 查找（该站搜索仅在浏览器中可用），打开城市页面并把网址粘贴到这里。页面编号也可以。 | settings: help text under the city selector | |
+| `b_browse` | Choose by country… | 按国家选择… | button | |
+| `b_country` | — country — | — 国家 — |  | |
+| `b_region` | — region / district — | — 地区 / 区县 — |  | |
+| `b_loading` | Loading list… | 正在加载列表… |  | |
+| `b_error` | Could not load the list | 无法加载列表 |  | |
+| `c_custom` | Other (by link) | 其他（通过链接） | last item of the city list | |
+| `c_language` | Language: | 语言： |  | |
+| `c_auto` | Auto (system) | 自动（跟随系统） | language/unit choice “follow the system” | |
+| `c_units` | Units | 单位 |  | |
+| `c_temp` | Temperature: | 温度： |  | |
+| `c_windu` | Wind speed: | 风速： |  | |
+| `c_pressu` | Pressure: | 气压： |  | |
+| `al_official` | Weather warning | 天气预警 |  | |
+| `al_wind` | Strong wind, up to {v} | 大风，最高 {v} |  | |
+| `al_heat` | Extreme heat, up to {v} | 酷热，最高 {v} |  | |
+| `al_frost` | Severe frost, down to {v} | 严寒，最低 {v} |  | |
+| `al_up` | Sharp warming by {v} | 气温骤升 {v} |  | |
+| `al_down` | Sharp cooling by {v} | 气温骤降 {v} |  | |
+| `al_rain` | Heavy rain expected | 预计有大雨 |  | |
+| `al_snow` | Heavy snow expected | 预计有大雪 |  | |
+| `al_quake` | Earthquake M{m}, {km} km away | 地震 M{m}，距离 {km} 公里 |  | |
+| `al_details` | Details | 详情 |  | |
+| `ev_wind` | Wind | 大风 |  | |
+| `ev_snow` | Snow / ice | 雪 / 冰冻 |  | |
+| `ev_thunder` | Thunderstorms | 雷暴 |  | |
+| `ev_fog` | Fog | 大雾 |  | |
+| `ev_heat` | Heat | 高温 |  | |
+| `ev_cold` | Cold | 低温 |  | |
+| `ev_coastal` | Coastal event | 沿海灾害 |  | |
+| `ev_fire` | Fire danger | 火险 |  | |
+| `ev_avalanche` | Avalanches | 雪崩 |  | |
+| `ev_rain` | Rain | 降雨 |  | |
+| `ev_flood` | Flooding | 洪水 |  | |
+| `ev_rainflood` | Rain and flooding | 降雨和洪水 |  | |
+| `lvl1` | yellow | 黄色 |  | |
+| `lvl2` | orange | 橙色 |  | |
+| `lvl3` | red | 红色 |  | |
+| `al_from_to` | from {a} to {b} | {a} 至 {b} |  | |
+| `al_from` | from {a} | {a} 起 |  | |
+| `al_until` | until {b} | 至 {b} |  | |
+| `al_nolang` | no text in English | 无中文文本 |  | |
+| `al_tomorrow` | tomorrow | 明天 |  | |
+| `c_source` | Weather source | 天气来源 |  | |
+| `c_src_rp5` | rp5 — weather stations and rp5 forecast | rp5 — 气象站和 rp5 预报 |  | |
+| `c_src_om` | Open-Meteo — weather models, worldwide | Open-Meteo — 天气模型，覆盖全球 |  | |
+| `c_om_hint` | With Open-Meteo, your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com about once an hour; a search sends the typed text to geocoding-api.open-meteo.com. Nothing else is sent. Weather data by Open-Meteo.com (CC BY 4.0). | 使用 Open-Meteo 时，城市坐标（精确到约 1 公里）和您的 IP 地址大约每小时发送一次到 api.open-meteo.com；搜索时，输入的文字会发送到 geocoding-api.open-meteo.com。不会发送其他任何内容。天气数据：Open-Meteo.com（CC BY 4.0）。 |  | |
+| `c_om_place` | Place | 地点 |  | |
+| `c_om_ph` | City name | 城市名称 |  | |
+| `c_om_find` | Search | 搜索 |  | |
+| `c_om_pick` | Choose a place ({n} found) | 选择地点（找到 {n} 个） |  | |
+| `c_om_none` | Nothing found | 未找到 |  | |
+| `c_om_now` | Selected | 已选择 |  | |
+| `src_om` | Source: Open-Meteo | 来源：Open-Meteo |  | |
+| `om_fb` | Show Open-Meteo weather | 显示 Open-Meteo 天气 |  | |
+| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 无响应。可以切换到 Open-Meteo：城市坐标（精确到约 1 公里）将发送到 api.open-meteo.com。 |  | |
+| `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | 准确性检查仅适用于 rp5 来源：Open-Meteo 没有可供比较的气象站。 |  | |
+| `al_src_fc` | rp5 forecast | rp5 预报 |  | |
+| `c_alerts` | Alerts | 预警 | settings: side menu item (short) | |
+| `c_al_official` | Official weather warnings | 官方天气预警 |  | |
+| `c_al_quake` | Earthquakes nearby (USGS) | 附近地震（USGS） |  | |
+| `c_al_forecast` | Sharp changes by the rp5 forecast | 按 rp5 预报的急剧变化 |  | |
+| `c_al_notify` | Desktop notifications for new alerts | 新预警的桌面通知 |  | |
+| `al_us_need` | Official US alerts (NWS) cannot be shown without sending your city’s coordinates (rounded to ~1 km) to api.weather.gov, a US government server. Nothing is sent unless you allow it. | 不把您所在城市的坐标（精确到约 1 公里）发送到美国政府服务器 api.weather.gov，就无法显示美国官方预警（NWS）。未经您允许不会发送任何内容。 |  | |
+| `al_us_allow` | Allow | 允许 |  | |
+| `c_al_precise` | United States: official NWS alerts by city coordinates | 美国：按城市坐标获取 NWS 官方预警 |  | |
+| `c_al_precise_hint` | US cities only. The National Weather Service gives alerts for a point, so your city’s coordinates (rounded to about 1 km) and your IP address are sent to api.weather.gov. Nothing else is sent. If this is off, official alerts for US cities are not shown (earthquakes and rp5-forecast alerts still work). | 仅适用于美国城市。美国国家气象局按位置发布预警，因此会把城市坐标（精确到约 1 公里）和您的 IP 地址发送到 api.weather.gov，不发送其他内容。关闭时不显示美国城市的官方预警（地震和按 rp5 预报的提醒仍然可用）。 |  | |
+| `v_tip` | rp5 accuracy, 30 days: ±{e} | rp5 准确度（30 天）：±{e} | tooltip line; {e} = average forecast error, e.g. “1.4°” — keep it | |
+| `v_tip_pr` | precipitation {p} % | 降水 {p} % | {p} = percent — keep it | |
+| `v_collect` | Forecast accuracy: collecting data, {n} of {m} days | 预报准确度：正在收集数据，{n}/{m} 天 | {n}, {m} = numbers of days — keep them | |
+| `c_verify` | Forecast accuracy | 预报准确度 | settings: side menu item and section title (short) | |
+| `c_v_on` | Check the forecast against the weather station | 用气象站核对预报 |  | |
+| `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | 每天保存一次明天和后天的预报，之后与 rp5 气象站的实测值比较。所有数据都保存在这台电脑上。电脑关机的日子会被跳过；降水只在观测时次核对。 |  | |
+| `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | 与天气模式比较（ECMWF、ICON、GFS） |  | |
+| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | 每天一次把城市坐标（精确到约 1 公里）和您的 IP 地址发送到 api.open-meteo.com。关闭时不发送任何内容。天气数据来自 Open-Meteo.com（CC BY 4.0）。 | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_d1` | tomorrow | 明天 | row label: forecast made for tomorrow | |
+| `c_v_d2` | in 2 days | 两天后 | row label: forecast made 2 days ahead | |
+| `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | 误差 ±{e}，偏差 {b}，{t} 以内：{h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
+| `c_v_pr` | precipitation right: {p} % of {n} d | 降水正确：{p} %（{n} 天） | {p} = percent, {n} = number of days — keep them | |
+| `c_v_best` | Most accurate for tomorrow: {s} | 明天最准：{s} | {s} = source name (rp5, ECMWF, ICON, GFS) — keep it | |
+| `c_v_note` | Reference: the rp5 weather station (it may stand outside the city). Figures appear after {m} days of data. | 参照：rp5 气象站（可能位于城外）。积累 {m} 天数据后显示数字。 | {m} = number of days — keep it | |
+| `c_p_alerts` | Alerts | 预警 | settings: side menu item — at most ~10 letters, one word | |
+| `c_p_city` | City | 城市 | settings: side menu item (short) | |
+| `c_p_units` | Language and units | 语言和单位 | settings: side menu item (short) | |
+| `no_city` | City not chosen yet | 尚未选择城市 | popup/tooltip after installation, before a city is chosen | |
+| `no_city_btn` | Choose city… | 选择城市… | button: opens the settings | |
+| `c_travel` | Travel: | 旅行： | settings: section label | |
+| `c_autoloc` | Choose the city automatically by IP address | 按 IP 地址自动选择城市 |  | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | 网络变化时（或每 6 小时一次）会把您的 IP 地址发送到 free.freeipapi.com，由它返回城市名，小部件再在 rp5 上查找。该服务会保留请求日志。精度为城市级：使用移动网络时可能显示运营商所在城市。启用期间，手动选择的城市会被替换。 | keep the host name unchanged | |
+| `loc_by_ip` | By IP: {p} | 按 IP：{p} | popup line, {p} = city name — keep it | |
+| `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | 在 rp5 上未找到“{n}”（按 IP），显示所选城市 | popup line, {n} = city name from the IP service — keep it | |
+| `u_ms` | m/s | 米/秒 |  | |
+| `u_kmh` | km/h | 公里/时 |  | |
+| `u_mph` | mph | 英里/时 |  | |
+| `u_kn` | knots | 节 |  | |
+| `u_bft` | Beaufort | 蒲福风级 | wind unit: Beaufort scale | |
+| `u_mmhg` | mmHg | 毫米汞柱 |  | |
+| `u_hpa` | hPa | 百帕 |  | |
+| `u_inhg` | inHg | 英寸汞柱 |  | |

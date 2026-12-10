@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="cityUrl" type="String">
+      <label>rp5 city page (address or page number); empty until the user chooses a city</label>
+      <default></default>
+    </entry>
+    <entry name="language" type="String">
+      <label>Interface and data language (auto = system)</label>
+      <default>auto</default>
+    </entry>
+    <entry name="tempUnit" type="String">
+      <label>Temperature unit: auto, c, f</label>
+      <default>auto</default>
+    </entry>
+    <entry name="windUnit" type="String">
+      <label>Wind unit: auto, ms, kmh, mph, kn, bft</label>
+      <default>auto</default>
+    </entry>
+    <entry name="pressUnit" type="String">
+      <label>Pressure unit: auto, mmhg, hpa, inhg</label>
+      <default>auto</default>
+    </entry>
+    <entry name="dimMode" type="String">
+      <label>Desktop look: off, hover (dim unless the pointer is over it), always</label>
+      <default>off</default>
+    </entry>
+    <entry name="dimTransp" type="Int">
+      <label>Dimmed look: transparency, percent (0-80)</label>
+      <default>35</default>
+    </entry>
+    <entry name="dimDesat" type="Int">
+      <label>Dimmed look: color fade, percent (0-100)</label>
+      <default>85</default>
+    </entry>
+    <entry name="showHourly" type="Bool">
+      <label>Show the hourly forecast strip in the widget window</label>
+      <default>true</default>
+    </entry>
+    <entry name="hourStep" type="Int">
+      <label>Hourly forecast strip: step between cells in hours (1, 2, 3, 6)</label>
+      <default>1</default>
+    </entry>
+    <entry name="alertOfficial" type="Bool">
+      <label>Official weather warnings (MeteoAlarm)</label>
+      <default>true</default>
+    </entry>
+    <entry name="alertQuake" type="Bool">
+      <label>Earthquakes nearby (USGS)</label>
+      <default>true</default>
+    </entry>
+    <entry name="alertForecast" type="Bool">
+      <label>Sharp changes by the rp5 forecast</label>
+      <default>true</default>
+    </entry>
+    <entry name="alertNotify" type="Bool">
+      <label>Desktop notifications for new alerts</label>
+      <default>true</default>
+    </entry>
+    <entry name="alertPrecise" type="Bool">
+      <label>US only: allow sending city coordinates to api.weather.gov for official NWS alerts</label>
+      <default>false</default>
+    </entry>
+    <entry name="autoLocation" type="Bool">
+      <label>Travel: choose the city by IP address (free.freeipapi.com sees your IP)</label>
+      <default>false</default>
+    </entry>
+    <entry name="verifyEnabled" type="Bool">
+      <label>Check the forecast against the weather station (history stays on this computer)</label>
+      <default>true</default>
+    </entry>
+    <entry name="verifyModels" type="Bool">
+      <label>Compare with weather models via Open-Meteo (sends city coordinates once a day)</label>
+      <default>false</default>
+    </entry>
+    <entry name="alertsSeen" type="String">
+      <label>Identifiers of alerts already notified (JSON list)</label>
+      <default>[]</default>
+    </entry>
+  </group>
+</kcfg>

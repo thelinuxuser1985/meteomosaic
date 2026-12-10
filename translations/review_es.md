@@ -1,0 +1,137 @@
+# Translation review: Spanish (es)
+
+Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+
+| Key | English original | Current translation | Where it appears | Your correction |
+|---|---|---|---|---|
+| `c_general` | General | General | settings tab title | |
+| `today` | Today | Hoy | forecast day name | |
+| `tomorrow` | Tomorrow | Mañana | forecast day name | |
+| `feels` | feels like | sensación térmica | “feels like −5°” | |
+| `wind` | Wind | Viento |  | |
+| `gusts` | gusts | ráfagas | wind gusts, e.g. “gusts 9 m/s” | |
+| `pressure` | Pressure | Presión |  | |
+| `humidity` | Humidity | Humedad |  | |
+| `precip` | Precipitation | Precipitación |  | |
+| `none` | none | ninguna | no precipitation | |
+| `forecast` | 7-day forecast | Pronóstico a 7 días | button: expands the 7-day forecast | |
+| `collapse` | Collapse | Contraer | button: collapses the forecast | |
+| `source` | Source: rp5 | Fuente: rp5 | link to the data source | |
+| `updated` | Updated | Actualizado | “Updated 5 min ago” | |
+| `now` | just now | ahora mismo | “Updated just now” | |
+| `ago_min` | {n} min ago | hace {n} min | {n} is replaced by a number — keep it | |
+| `ago_h` | {n} h ago | hace {n} h | {n} is replaced by a number — keep it | |
+| `ago_d` | {n} d ago | hace {n} d | {n} is replaced by a number — keep it | |
+| `refresh` | Refresh now | Actualizar ahora | tooltip of the refresh button | |
+| `updating` | Updating… | Actualizando… |  | |
+| `nodata` | No data yet | Aún no hay datos |  | |
+| `nodata_hint` | Run: systemctl --user start truecast.service | Ejecute: systemctl --user start truecast.service | contains a command — do NOT translate the command | |
+| `stale` | Could not refresh, showing saved data ({age}) | No se pudo actualizar, se muestran datos guardados ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `city_failed` | City not changed | Ciudad no cambiada | error message | |
+| `c_city` | City: | Ciudad: | settings: dropdown label | |
+| `c_link` | rp5 link: | Enlace de rp5: | settings: text field label | |
+| `c_check` | Check | Comprobar |  | |
+| `c_checking` | Checking… | Comprobando… |  | |
+| `c_found` | Found | Encontrada |  | |
+| `c_unsuitable` | Not suitable | No válido |  | |
+| `c_cant` | Could not check (is ~/.local/bin/truecast installed?) | No se pudo comprobar (¿está instalado ~/.local/bin/truecast?) |  | |
+| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Sirve cualquier ciudad del mundo de rp5: elíjala con «Elegir por país…». ¿No la encuentra? Búsquela en rp5 desde el navegador (su buscador solo funciona allí), abra la página de la ciudad y pegue aquí la dirección. También sirve el número de página. | settings: help text under the city selector | |
+| `b_browse` | Choose by country… | Elegir por país… | button | |
+| `b_country` | — country — | — país — |  | |
+| `b_region` | — region / district — | — región / distrito — |  | |
+| `b_loading` | Loading list… | Cargando la lista… |  | |
+| `b_error` | Could not load the list | No se pudo cargar la lista |  | |
+| `c_custom` | Other (by link) | Otra (por enlace) | last item of the city list | |
+| `c_language` | Language: | Idioma: |  | |
+| `c_auto` | Auto (system) | Automático (sistema) | language/unit choice “follow the system” | |
+| `c_units` | Units | Unidades |  | |
+| `c_temp` | Temperature: | Temperatura: |  | |
+| `c_windu` | Wind speed: | Velocidad del viento: |  | |
+| `c_pressu` | Pressure: | Presión: |  | |
+| `al_official` | Weather warning | Aviso meteorológico |  | |
+| `al_wind` | Strong wind, up to {v} | Viento fuerte, hasta {v} |  | |
+| `al_heat` | Extreme heat, up to {v} | Calor extremo, hasta {v} |  | |
+| `al_frost` | Severe frost, down to {v} | Helada intensa, hasta {v} |  | |
+| `al_up` | Sharp warming by {v} | Calentamiento brusco de {v} |  | |
+| `al_down` | Sharp cooling by {v} | Enfriamiento brusco de {v} |  | |
+| `al_rain` | Heavy rain expected | Se espera lluvia intensa |  | |
+| `al_snow` | Heavy snow expected | Se espera nevada intensa |  | |
+| `al_quake` | Earthquake M{m}, {km} km away | Terremoto M{m}, a {km} km |  | |
+| `al_details` | Details | Detalles |  | |
+| `ev_wind` | Wind | Viento |  | |
+| `ev_snow` | Snow / ice | Nieve / hielo |  | |
+| `ev_thunder` | Thunderstorms | Tormentas |  | |
+| `ev_fog` | Fog | Niebla |  | |
+| `ev_heat` | Heat | Calor |  | |
+| `ev_cold` | Cold | Frío |  | |
+| `ev_coastal` | Coastal event | Fenómenos costeros |  | |
+| `ev_fire` | Fire danger | Riesgo de incendio |  | |
+| `ev_avalanche` | Avalanches | Aludes |  | |
+| `ev_rain` | Rain | Lluvia |  | |
+| `ev_flood` | Flooding | Inundaciones |  | |
+| `ev_rainflood` | Rain and flooding | Lluvia e inundaciones |  | |
+| `lvl1` | yellow | amarillo |  | |
+| `lvl2` | orange | naranja |  | |
+| `lvl3` | red | rojo |  | |
+| `al_from_to` | from {a} to {b} | de {a} a {b} |  | |
+| `al_from` | from {a} | desde {a} |  | |
+| `al_until` | until {b} | hasta {b} |  | |
+| `al_nolang` | no text in English | sin texto en español |  | |
+| `al_tomorrow` | tomorrow | mañana |  | |
+| `c_source` | Weather source | Fuente del tiempo |  | |
+| `c_src_rp5` | rp5 — weather stations and rp5 forecast | rp5 — estaciones meteorológicas y pronóstico de rp5 |  | |
+| `c_src_om` | Open-Meteo — weather models, worldwide | Open-Meteo — modelos meteorológicos, todo el mundo |  | |
+| `c_om_hint` | With Open-Meteo, your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com about once an hour; a search sends the typed text to geocoding-api.open-meteo.com. Nothing else is sent. Weather data by Open-Meteo.com (CC BY 4.0). | Con Open-Meteo, las coordenadas de la ciudad (redondeadas a ~1 km) y su dirección IP se envían a api.open-meteo.com aproximadamente una vez por hora; al buscar, el texto escrito se envía a geocoding-api.open-meteo.com. No se envía nada más. Datos meteorológicos: Open-Meteo.com (CC BY 4.0). |  | |
+| `c_om_place` | Place | Lugar |  | |
+| `c_om_ph` | City name | Nombre de la ciudad |  | |
+| `c_om_find` | Search | Buscar |  | |
+| `c_om_pick` | Choose a place ({n} found) | Elija un lugar ({n} encontrados) |  | |
+| `c_om_none` | Nothing found | No se encontró nada |  | |
+| `c_om_now` | Selected | Seleccionado |  | |
+| `src_om` | Source: Open-Meteo | Fuente: Open-Meteo |  | |
+| `om_fb` | Show Open-Meteo weather | Mostrar el tiempo de Open-Meteo |  | |
+| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 no responde. Puede cambiar a Open-Meteo: las coordenadas de la ciudad (redondeadas a ~1 km) se enviarán a api.open-meteo.com. |  | |
+| `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | La comprobación de precisión solo funciona con la fuente rp5: Open-Meteo no tiene una estación meteorológica para comparar. |  | |
+| `al_src_fc` | rp5 forecast | pronóstico rp5 |  | |
+| `c_alerts` | Alerts | Alertas | settings: side menu item (short) | |
+| `c_al_official` | Official weather warnings | Avisos meteorológicos oficiales |  | |
+| `c_al_quake` | Earthquakes nearby (USGS) | Terremotos cercanos (USGS) |  | |
+| `c_al_forecast` | Sharp changes by the rp5 forecast | Cambios bruscos según el pronóstico de rp5 |  | |
+| `c_al_notify` | Desktop notifications for new alerts | Notificaciones de escritorio para alertas nuevas |  | |
+| `al_us_need` | Official US alerts (NWS) cannot be shown without sending your city’s coordinates (rounded to ~1 km) to api.weather.gov, a US government server. Nothing is sent unless you allow it. | Los avisos oficiales de EE. UU. (NWS) no pueden mostrarse sin enviar las coordenadas de su ciudad (redondeadas a ~1 km) a api.weather.gov, un servidor del gobierno de EE. UU. No se envía nada sin su permiso. |  | |
+| `al_us_allow` | Allow | Permitir |  | |
+| `c_al_precise` | United States: official NWS alerts by city coordinates | EE. UU.: avisos oficiales de NWS por coordenadas de la ciudad |  | |
+| `c_al_precise_hint` | US cities only. The National Weather Service gives alerts for a point, so your city’s coordinates (rounded to about 1 km) and your IP address are sent to api.weather.gov. Nothing else is sent. If this is off, official alerts for US cities are not shown (earthquakes and rp5-forecast alerts still work). | Solo para ciudades de EE. UU. El Servicio Meteorológico Nacional emite avisos para un punto, por lo que se envían a api.weather.gov las coordenadas de la ciudad (redondeadas a ~1 km) y su dirección IP, nada más. Si está desactivado, no se muestran avisos oficiales para ciudades de EE. UU. (los terremotos y los avisos por el pronóstico de rp5 siguen funcionando). |  | |
+| `v_tip` | rp5 accuracy, 30 days: ±{e} | Precisión de rp5, 30 días: ±{e} | tooltip line; {e} = average forecast error, e.g. “1.4°” — keep it | |
+| `v_tip_pr` | precipitation {p} % | precipitación {p} % | {p} = percent — keep it | |
+| `v_collect` | Forecast accuracy: collecting data, {n} of {m} days | Precisión del pronóstico: recogiendo datos, {n} de {m} días | {n}, {m} = numbers of days — keep them | |
+| `c_verify` | Forecast accuracy | Precisión del pronóstico | settings: side menu item and section title (short) | |
+| `c_v_on` | Check the forecast against the weather station | Comprobar el pronóstico con la estación meteorológica |  | |
+| `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Una vez al día se guarda el pronóstico para mañana y pasado mañana y después se compara con lo que midió la estación de rp5. Todo queda en este ordenador. Los días con el ordenador apagado se omiten; la precipitación solo se comprueba en las horas de observación. |  | |
+| `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Comparar con modelos meteorológicos (ECMWF, ICON, GFS) |  | |
+| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Una vez al día se envían a api.open-meteo.com las coordenadas de la ciudad (redondeadas a ~1 km) y su dirección IP. Mientras esté desactivado, no se envía nada. Datos meteorológicos de Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_d1` | tomorrow | para mañana | row label: forecast made for tomorrow | |
+| `c_v_d2` | in 2 days | a 2 días | row label: forecast made 2 days ahead | |
+| `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | error ±{e}, sesgo {b}, dentro de {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
+| `c_v_pr` | precipitation right: {p} % of {n} d | precipitación acertada: {p} % de {n} d | {p} = percent, {n} = number of days — keep them | |
+| `c_v_best` | Most accurate for tomorrow: {s} | El más preciso para mañana: {s} | {s} = source name (rp5, ECMWF, ICON, GFS) — keep it | |
+| `c_v_note` | Reference: the rp5 weather station (it may stand outside the city). Figures appear after {m} days of data. | Referencia: la estación de rp5 (puede estar fuera de la ciudad). Las cifras aparecen tras {m} días de datos. | {m} = number of days — keep it | |
+| `c_p_alerts` | Alerts | Alertas | settings: side menu item — at most ~10 letters, one word | |
+| `c_p_city` | City | Ciudad | settings: side menu item (short) | |
+| `c_p_units` | Language and units | Idioma y unidades | settings: side menu item (short) | |
+| `no_city` | City not chosen yet | Aún no ha elegido ciudad | popup/tooltip after installation, before a city is chosen | |
+| `no_city_btn` | Choose city… | Elegir ciudad… | button: opens the settings | |
+| `c_travel` | Travel: | Viajes: | settings: section label | |
+| `c_autoloc` | Choose the city automatically by IP address | Elegir la ciudad automáticamente por la dirección IP |  | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | Al cambiar de red (o cada 6 horas) su dirección IP se envía a free.freeipapi.com, que devuelve la ciudad; el widget la busca en rp5. El servicio guarda registros de las solicitudes. Precisión a nivel de ciudad: con internet móvil puede mostrar la ciudad del operador. Mientras esté activado, la ciudad elegida a mano se sustituye. | keep the host name unchanged | |
+| `loc_by_ip` | By IP: {p} | Por IP: {p} | popup line, {p} = city name — keep it | |
+| `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | «{n}» (por IP) no encontrada en rp5; se muestra la ciudad elegida | popup line, {n} = city name from the IP service — keep it | |
+| `u_ms` | m/s | m/s |  | |
+| `u_kmh` | km/h | km/h |  | |
+| `u_mph` | mph | mph |  | |
+| `u_kn` | knots | nudos |  | |
+| `u_bft` | Beaufort | Beaufort | wind unit: Beaufort scale | |
+| `u_mmhg` | mmHg | mmHg |  | |
+| `u_hpa` | hPa | hPa |  | |
+| `u_inhg` | inHg | inHg |  | |
