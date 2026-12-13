@@ -39,6 +39,11 @@ KCM.SimpleKCM {
     readonly property var autoU: S.autoUnits(lang, Qt.locale().name)
     function auto(now) { return tr("c_auto_short") + " (" + now + ")" }
 
+    // языки по алфавиту их названий: латиница, кириллица, арабский, китайский — это порядок кодов символов
+    readonly property var sortedLangs: S.SITE_LANGS.slice().sort(function (a, b) {
+        return S.LANG_NAMES[a] < S.LANG_NAMES[b] ? -1 : 1
+    })
+
     property int seq: 0
     function shellQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
 
@@ -458,7 +463,7 @@ KCM.SimpleKCM {
         ValueCombo {
             Kirigami.FormData.label: page.tr("c_language")
             items: [{ value: "auto", text: page.auto(S.LANG_NAMES[S.siteLang(Qt.locale().name)]) }].concat(
-                S.SITE_LANGS.map(function (l) { return { value: l, text: S.LANG_NAMES[l] } }))
+                page.sortedLangs.map(function (l) { return { value: l, text: S.LANG_NAMES[l] } }))
             value: page.cfg_language
             onPicked: v => page.cfg_language = v
         }
