@@ -24,6 +24,30 @@
       <label>Pressure unit: auto, mmhg, hpa, inhg</label>
       <default>auto</default>
     </entry>
+    <entry name="panelShow" type="String">
+      <label>Panel: both (icon and temperature), temp, icon</label>
+      <default>both</default>
+    </entry>
+    <entry name="panelFontAuto" type="Bool">
+      <label>Panel: use the system font for the temperature</label>
+      <default>true</default>
+    </entry>
+    <entry name="panelFontFamily" type="String">
+      <label>Panel font family (empty = system)</label>
+      <default></default>
+    </entry>
+    <entry name="panelFontSize" type="Int">
+      <label>Panel font size, points</label>
+      <default>14</default>
+    </entry>
+    <entry name="panelFontWeight" type="Int">
+      <label>Panel font weight (100-900)</label>
+      <default>700</default>
+    </entry>
+    <entry name="panelFontItalic" type="Bool">
+      <label>Panel font italic</label>
+      <default>false</default>
+    </entry>
     <entry name="dimMode" type="String">
       <label>Desktop look: off, hover (dim unless the pointer is over it), always</label>
       <default>off</default>

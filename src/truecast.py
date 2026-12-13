@@ -966,6 +966,7 @@ def build(html_text, now, city, lang, final_url):
 
     hourly = hourly_cols  # таблица начинается с текущего часа города
     current = parse_current(soup, hourly)
+    current["wind_deg"] = dir_to_deg(current.get("wind_dir"), lang)
     place, region = parse_place(soup)
     coords = parse_coords(html_text)
 
@@ -983,6 +984,8 @@ def build(html_text, now, city, lang, final_url):
         s = summarize_day(d, by_day[d])
         if s:
             days.append(s)
+    for x in days:
+        x["wind_deg"] = dir_to_deg(x.get("wind_dir"), lang)
     if len(days) < 3:
         raise ParseError("too few forecast days: %d" % len(days))
 
@@ -994,6 +997,7 @@ def build(html_text, now, city, lang, final_url):
             "date": c["date"].isoformat(), "hour": c["hour"], "temp": c["temp"],
             "icon": icon_for(c.get("cn"), c.get("ptype"), c.get("pint", 0), is_night(c["hour"])),
             "precip": c.get("precip", ""), "wind": c.get("wind"),
+            "wind_dir": c.get("dir", ""), "wind_deg": dir_to_deg(c.get("dir"), lang),
         })
 
     verify = {
@@ -1035,7 +1039,7 @@ OM_GEO_URL = "https://geocoding-api.open-meteo.com/v1/"
 OM_FC_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
              "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,"
              "surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation"
-             "&hourly=temperature_2m,weather_code,wind_speed_10m,is_day,precipitation"
+             "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day,precipitation"
              "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,"
              "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant"
              "&wind_speed_unit=ms&timezone=auto&forecast_days=7&forecast_hours=48")
@@ -1142,6 +1146,18 @@ def wind_dir(deg, lang):
     if deg is None:
         return ""
     return (WIND_DIRS.get(lang) or WIND_DIRS["en"])[int((float(deg) % 360 + 22.5) // 45) % 8]
+
+
+def dir_to_deg(text, lang):
+    """Подпись направления ветра (откуда дует) на языке виджета → градусы 0–315; не распознано — None.
+    Язык важен: «С» в русском — север, в украинском — восток."""
+    key = (text or "").replace(" ", "").replace("-", "").replace("–", "").upper()
+    if not key:
+        return None
+    for i, n in enumerate(WIND_DIRS.get(lang) or WIND_DIRS["en"]):
+        if n.replace(" ", "").replace("-", "").upper() == key:
+            return i * 45
+    return None
 
 
 def wmo_icon(code, night, ptype=None, pint=None):
@@ -1263,6 +1279,7 @@ def om_build(feed, now, om, lang):
         "humidity": _r(cur.get("relative_humidity_2m")),
         "wind": _r(cur.get("wind_speed_10m")), "gust": _r(cur.get("wind_gusts_10m")),
         "wind_dir": wind_dir(cur.get("wind_direction_10m"), lang),
+        "wind_deg": cur.get("wind_direction_10m"),
         "pressure": _r(press * HPA_TO_MMHG) if press is not None else None,
         "description": desc, "phenomena": precip_now,
         "icon": wmo_icon(code, night),
@@ -1281,7 +1298,9 @@ def om_build(feed, now, om, lang):
         hw = WMO.get(c) or ("", None, 0, 0)
         strip.append({"date": t[:10], "hour": int(t[11:13]), "temp": _r(temp),
                       "icon": wmo_icon(c, col(hr, "is_day", i) == 0),
-                      "precip": wmo_text(c, lang) if hw[1] else "", "wind": _r(col(hr, "wind_speed_10m", i))})
+                      "precip": wmo_text(c, lang) if hw[1] else "", "wind": _r(col(hr, "wind_speed_10m", i)),
+                      "wind_dir": wind_dir(col(hr, "wind_direction_10m", i), lang),
+                      "wind_deg": col(hr, "wind_direction_10m", i)})
         if len(strip) >= 25:
             break
 
@@ -1306,6 +1325,7 @@ def om_build(feed, now, om, lang):
             "ptype": ptype, "pint": pint,
             "wind_max": _r(col(dl, "wind_speed_10m_max", i)), "gust_max": _r(col(dl, "wind_gusts_10m_max", i)),
             "wind_dir": wind_dir(col(dl, "wind_direction_10m_dominant", i), lang),
+            "wind_deg": col(dl, "wind_direction_10m_dominant", i),
             "pressure": None, "humidity": None,
         })
     if len(days) < 3:

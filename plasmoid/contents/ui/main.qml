@@ -90,6 +90,19 @@ PlasmoidItem {
         return d.toLocaleDateString(Qt.locale(S.LOCALES[lang]), "ddd, d MMM")
     }
 
+    // заголовок строки дня: «Сегодня» / «Завтра» / день недели; ниже — дата (всегда две короткие строки, ничего не обрезается)
+    function dayTitle(iso) {
+        var t = new Date()
+        if (iso === isoDate(t)) return tr("today")
+        t.setDate(t.getDate() + 1)
+        if (iso === isoDate(t)) return tr("tomorrow")
+        var w = new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.LOCALES[lang]), "dddd")  // полное название
+        return w.charAt(0).toUpperCase() + w.slice(1)
+    }
+    function dayDate(iso) {
+        return new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.LOCALES[lang]), "d MMM")
+    }
+
     function ageText(ts) {
         if (!ts) return ""
         var m = Math.round((Date.now() / 1000 - ts) / 60)
@@ -438,8 +451,20 @@ PlasmoidItem {
         hoverEnabled: true
         onClicked: root.expanded = !root.expanded
 
-        Layout.minimumWidth: vertical ? 0 : iconSize + tempLabel.implicitWidth + Kirigami.Units.smallSpacing * 3
-        Layout.minimumHeight: vertical ? iconSize + tempLabel.implicitHeight + Kirigami.Units.smallSpacing : 0
+        // что показывать в панели и каким шрифтом (настройки «Вид в панели»)
+        readonly property bool showIcon: Plasmoid.configuration.panelShow !== "temp"
+        readonly property bool showTemp: Plasmoid.configuration.panelShow !== "icon"
+        readonly property bool customFont: !Plasmoid.configuration.panelFontAuto
+        // пункты → пиксели; в горизонтальной панели крупный шрифт ограничен её высотой (как у часов)
+        readonly property int customPx: {
+            var px = Math.round(Plasmoid.configuration.panelFontSize * 96 / 72)
+            return Math.max(8, vertical || thickness <= 0 ? px : Math.min(px, Math.round(thickness * 0.8)))
+        }
+
+        Layout.minimumWidth: vertical ? 0 : (showIcon ? iconSize : 0) + (showTemp ? tempLabel.implicitWidth : 0)
+                                            + Kirigami.Units.smallSpacing * (showIcon && showTemp ? 3 : 2)
+        Layout.minimumHeight: vertical ? (showIcon ? iconSize : 0) + (showTemp ? tempLabel.implicitHeight : 0)
+                                         + Kirigami.Units.smallSpacing : 0
         Layout.preferredWidth: Layout.minimumWidth
         Layout.preferredHeight: Layout.minimumHeight
 
@@ -463,23 +488,34 @@ PlasmoidItem {
             rowSpacing: 0
             columnSpacing: Kirigami.Units.smallSpacing
             Kirigami.Icon {
+                visible: compact.showIcon
                 source: root.hasData ? root.weather.current.icon : "weather-none-available"
+                opacity: !compact.showTemp && root.stale ? 0.6 : 1
                 Layout.preferredWidth: compact.iconSize
                 Layout.preferredHeight: compact.iconSize
-                Layout.alignment: compact.vertical ? Qt.AlignHCenter | Qt.AlignBottom : Qt.AlignVCenter | Qt.AlignRight
+                Layout.alignment: !compact.showTemp ? Qt.AlignCenter
+                    : compact.vertical ? Qt.AlignHCenter | Qt.AlignBottom : Qt.AlignVCenter | Qt.AlignRight
             }
             PlasmaComponents.Label {
                 textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
                 id: tempLabel
+                visible: compact.showTemp
                 text: root.hasData ? S.temp(root.weather.current.temp, root.units.temp) : "—"
-                font.bold: true
+                font: compact.customFont
+                    ? Qt.font({ family: Plasmoid.configuration.panelFontFamily || Kirigami.Theme.defaultFont.family,
+                                weight: Plasmoid.configuration.panelFontWeight,
+                                italic: Plasmoid.configuration.panelFontItalic,
+                                pixelSize: compact.customPx })
+                    : Qt.font({ family: Kirigami.Theme.defaultFont.family, bold: true,
+                                pointSize: Kirigami.Theme.defaultFont.pointSize })
                 opacity: root.stale ? 0.6 : 1
                 // в узкой вертикальной панели ужимаем шрифт, чтобы температура помещалась
                 fontSizeMode: compact.vertical ? Text.HorizontalFit : Text.FixedSize
                 minimumPixelSize: 8
                 horizontalAlignment: Text.AlignHCenter
                 Layout.fillWidth: compact.vertical
-                Layout.alignment: compact.vertical ? Qt.AlignHCenter | Qt.AlignTop : Qt.AlignVCenter | Qt.AlignLeft
+                Layout.alignment: !compact.showIcon ? Qt.AlignCenter
+                    : compact.vertical ? Qt.AlignHCenter | Qt.AlignTop : Qt.AlignVCenter | Qt.AlignLeft
             }
         }
     }
@@ -811,11 +847,13 @@ PlasmoidItem {
             }
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.minimumWidth: 0
                 spacing: 0
                 PlasmaComponents.Label {
                     textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
                     Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
+                    wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignRight
                     text: root.hasData ? root.weather.current.description : ""
                 }
@@ -831,49 +869,80 @@ PlasmoidItem {
             }
         }
 
-        // ветер / давление / влажность / осадки: две пары «подпись — значение» в строке
+        // подробности: плитки 2×2 «значок — значение — подпись» (ветер, влажность, давление, осадки);
+        // длинный текст переносится внутри плитки и не раздвигает окно
         GridLayout {
+            id: details
             Layout.fillWidth: true
+            Layout.preferredWidth: 1
             visible: root.hasData
-            columns: 4
-            columnSpacing: Kirigami.Units.largeSpacing
-            rowSpacing: 2
-            PlasmaComponents.Label { text: root.tr("wind"); opacity: 0.7; Layout.alignment: Qt.AlignTop }
-            PlasmaComponents.Label {
-                textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+            columns: 2
+            columnSpacing: Kirigami.Units.largeSpacing * 2
+            rowSpacing: Kirigami.Units.largeSpacing
+            readonly property var cur: root.hasData ? root.weather.current : ({})
+            readonly property bool hasDeg: typeof cur.wind_deg === "number"
+            readonly property var dew: S.dewPoint(cur.temp, cur.humidity)
+            readonly property string windFull:
+                (cur.wind_dir ? cur.wind_dir + ", " : "") + S.wind(cur.wind, root.units.wind, root.lang)
+                + (cur.gust ? ", " + root.tr("gusts") + " " + S.wind(cur.gust, root.units.wind, root.lang) : "")
+
+            // ветер: стрелка направления; полный текст — в подсказке
+            DetailTile {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                wrapMode: Text.WordWrap
-                text: root.hasData
-                      ? ((root.weather.current.wind_dir ? root.weather.current.wind_dir + ", " : "")
-                         + S.wind(root.weather.current.wind, root.units.wind, root.lang)
-                         + (root.weather.current.gust ? ", " + root.tr("gusts") + " " + S.wind(root.weather.current.gust, root.units.wind, root.lang) : ""))
-                      : ""
+                Layout.alignment: Qt.AlignTop
+                value: (details.hasDeg || !details.cur.wind_dir ? "" : details.cur.wind_dir + ", ")
+                       + S.wind(details.cur.wind, root.units.wind, root.lang)
+                caption: root.tr("wind") + (details.cur.gust ? " · " + root.tr("gusts") + " "
+                         + S.wind(details.cur.gust, root.units.wind, root.lang) : "")
+                Item {
+                    anchors.fill: parent
+                    WindArrow { anchors.centerIn: parent; visible: details.hasDeg
+                                deg: details.hasDeg ? details.cur.wind_deg : 0 }
+                    PlasmaComponents.Label { anchors.centerIn: parent; visible: !details.hasDeg; text: "≋"; textFormat: Text.PlainText }
+                }
+                HoverHandler { id: windTileHover }
+                QQC2.ToolTip.visible: windTileHover.hovered && details.windFull !== ""
+                QQC2.ToolTip.delay: 300
+                QQC2.ToolTip.text: details.windFull
             }
-            PlasmaComponents.Label { text: root.tr("pressure"); opacity: 0.7; Layout.alignment: Qt.AlignTop }
-            PlasmaComponents.Label {
-                textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+            // влажность: капля, заполненная по проценту; в подписи — точка росы
+            DetailTile {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                wrapMode: Text.WordWrap
-                text: root.hasData ? S.pressure(root.weather.current.pressure, root.units.press, root.lang) : ""
+                Layout.alignment: Qt.AlignTop
+                value: details.cur.humidity !== null && details.cur.humidity !== undefined ? details.cur.humidity + " %" : "—"
+                caption: root.tr("humidity") + (details.dew !== null ? " · " + root.tr("dew") + " "
+                         + S.temp(details.dew, root.units.temp) : "")
+                HumidityDrop {
+                    anchors.fill: parent
+                    percent: typeof details.cur.humidity === "number" ? details.cur.humidity : 0
+                }
             }
-            PlasmaComponents.Label { text: root.tr("humidity"); opacity: 0.7; Layout.alignment: Qt.AlignTop }
-            PlasmaComponents.Label {
-                textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+            // давление: барометр со стрелкой
+            DetailTile {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                text: root.hasData && root.weather.current.humidity !== null ? root.weather.current.humidity + " %" : "—"
+                Layout.alignment: Qt.AlignTop
+                value: S.pressure(details.cur.pressure, root.units.press, root.lang)
+                caption: root.tr("pressure")
+                PressureGauge {
+                    anchors.fill: parent
+                    mmhg: typeof details.cur.pressure === "number" ? details.cur.pressure : 760
+                }
             }
-            PlasmaComponents.Label { text: root.tr("precip"); opacity: 0.7; Layout.alignment: Qt.AlignTop }
-            PlasmaComponents.Label {
-                textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+            // осадки и явления
+            DetailTile {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                wrapMode: Text.WordWrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                text: root.hasData && root.weather.current.phenomena ? root.weather.current.phenomena : root.tr("none")
+                Layout.alignment: Qt.AlignTop
+                value: details.cur.phenomena ? details.cur.phenomena : root.tr("none")
+                caption: root.tr("precip")
+                Kirigami.Icon {
+                    anchors.fill: parent
+                    source: "weather-showers-scattered-symbolic"
+                    opacity: details.cur.phenomena ? 1 : 0.45
+                }
             }
         }
 
@@ -900,7 +969,7 @@ PlasmoidItem {
                 }).filter(function (x, i) { return i % step === 0 })
                   .map(function (x) {  // newDay: первая ячейка или смена даты — подписываем днём
                       var r = { date: x.date, hour: x.hour, temp: x.temp, icon: x.icon, precip: x.precip,
-                                wind: x.wind, newDay: x.date !== prev }
+                                wind: x.wind, wind_dir: x.wind_dir, wind_deg: x.wind_deg, newDay: x.date !== prev }
                       prev = x.date
                       return r
                   })
@@ -951,13 +1020,34 @@ PlasmoidItem {
                     text: S.temp(modelData.temp, root.units.temp)
                     font.bold: true
                 }
-                PlasmaComponents.Label {
-                    textFormat: Text.PlainText
+                // ветер в ленте: стрелка направления (нет направления — значок «≋»); подробности — в подсказке
+                Item {
+                    id: windMark
+                    readonly property bool known: modelData.wind !== null && modelData.wind !== undefined
+                    readonly property bool hasDeg: typeof modelData.wind_deg === "number"
                     Layout.alignment: Qt.AlignHCenter
-                    text: modelData.wind !== null && modelData.wind !== undefined
-                          ? S.wind(modelData.wind, root.units.wind, root.lang) : ""
-                    opacity: 0.6
-                    font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9
+                    visible: known
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                    opacity: windHover.hovered ? 1 : 0.8
+                    WindArrow {
+                        anchors.centerIn: parent
+                        visible: windMark.hasDeg
+                        deg: windMark.hasDeg ? modelData.wind_deg : 0
+                    }
+                    PlasmaComponents.Label {
+                        anchors.centerIn: parent
+                        visible: !windMark.hasDeg
+                        textFormat: Text.PlainText
+                        text: "≋"
+                    }
+                    HoverHandler { id: windHover; cursorShape: Qt.PointingHandCursor }
+                    QQC2.ToolTip.visible: windHover.hovered && windMark.known
+                    QQC2.ToolTip.delay: 200
+                    QQC2.ToolTip.text: !windMark.known ? "" :
+                        root.tr("wind") + ": " + (modelData.wind_dir ? modelData.wind_dir + ", " : "")
+                        + S.wind(modelData.wind, root.units.wind, root.lang)
+                        + (root.units.wind === "ms" ? "" : " (" + S.wind(modelData.wind, "ms", root.lang) + ")")
                 }
                 // полоски предупреждений: час закрашен, если предупреждение действует в этот час
                 Repeater {
@@ -1030,14 +1120,44 @@ PlasmoidItem {
             readonly property int rows: fullRep.adaptive ? Math.max(0, Math.floor(height / fullRep.dayRowH + 0.001)) : 7
             clip: true
             interactive: false
-            model: root.hasData
+            // показываемые дни; общий диапазон температур нужен, чтобы полоски дней были сопоставимы между строками
+            readonly property var shown: root.hasData
                    ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(new Date()) }).slice(0, rows)
                    : []
+            readonly property real tLo: shown.length ? Math.min.apply(null, shown.map(function (d) { return d.tmin })) : 0
+            readonly property real tHi: shown.length ? Math.max.apply(null, shown.map(function (d) { return d.tmax })) : 1
+            readonly property bool wide: width >= Kirigami.Units.gridUnit * 24   // влажность — только если хватает ширины
+            // цвет по температуре (°C): мороз — синий, около нуля — голубой, тепло — зелёный/жёлтый, жара — оранжевый/красный
+            function tempColor(t) {
+                var st = [[-15, 0.62], [0, 0.56], [8, 0.40], [15, 0.17], [25, 0.08], [35, 0.0]]
+                var h = st[0][1]
+                if (t >= st[st.length - 1][0]) h = st[st.length - 1][1]
+                else for (var i = 1; i < st.length; i++) {
+                    if (t < st[i][0]) {
+                        if (t > st[i - 1][0]) h = st[i - 1][1] + (st[i][1] - st[i - 1][1]) * (t - st[i - 1][0]) / (st[i][0] - st[i - 1][0])
+                        else h = st[i - 1][1]
+                        break
+                    }
+                }
+                return Qt.hsla(h, 0.72, 0.55, 1)
+            }
+            model: shown
             delegate: RowLayout {
+                id: dayRow
                 width: ListView.view.width
+                // описание дня — во всплывающей подсказке, формулировки дословно как у источника
+                HoverHandler { id: dayHover }
+                // подсказка у курсора (а не по центру широкой строки)
+                QQC2.ToolTip {
+                    visible: dayHover.hovered && text !== ""
+                    delay: 400
+                    x: dayHover.point.position.x + Kirigami.Units.largeSpacing
+                    y: dayHover.point.position.y + Kirigami.Units.gridUnit
+                    text: modelData.precip !== "" ? modelData.precip : modelData.cloud
+                }
                 // на рабочем столе строки чуть растягиваются, чтобы список заполнял всю высоту
                 height: fullRep.adaptive && ListView.view.rows > 0 ? ListView.view.height / ListView.view.rows : fullRep.dayRowH
-                spacing: Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.smallSpacing * 2   // одинаковые промежутки между всеми столбцами
                 Kirigami.Icon {
                     source: modelData.icon
                     Layout.preferredWidth: Kirigami.Units.iconSizes.medium
@@ -1045,36 +1165,130 @@ PlasmoidItem {
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 6.5
+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 4
                     spacing: 0
                     PlasmaComponents.Label {
-                        textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                        text: root.dayLabel(modelData.date)
+                        textFormat: Text.PlainText
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        text: root.dayTitle(modelData.date)
                         font.bold: index === 0
                     }
                     PlasmaComponents.Label {
-                        textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         opacity: 0.7
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
-                        text: (modelData.precip !== "" ? modelData.precip : modelData.cloud)
-                              + (modelData.wind_max !== null ? ", " + (modelData.wind_dir ? modelData.wind_dir + " " : "")
-                                                               + S.wind(modelData.wind_max, root.units.wind, root.lang) : "")
+                        text: root.dayDate(modelData.date)
+                    }
+                }
+                // ветер дня: столбец фиксированной ширины — стрелка и скорость стоят на одних и тех же местах во всех строках
+                RowLayout {
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3.4
+                    Layout.minimumWidth: Layout.preferredWidth
+                    Layout.maximumWidth: Layout.preferredWidth
+                    spacing: Kirigami.Units.smallSpacing
+                    Item {
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                        WindArrow {
+                            anchors.centerIn: parent
+                            visible: modelData.wind_max !== null && typeof modelData.wind_deg === "number"
+                            deg: typeof modelData.wind_deg === "number" ? modelData.wind_deg : 0
+                            opacity: 0.9
+                        }
+                    }
+                    PlasmaComponents.Label {
+                        textFormat: Text.PlainText
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        elide: Text.ElideRight
+                        opacity: 0.8
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
+                        visible: modelData.wind_max !== null
+                        text: (typeof modelData.wind_deg === "number" || !modelData.wind_dir ? "" : modelData.wind_dir + " ")
+                              + S.wind(modelData.wind_max, root.units.wind, root.lang)
+                    }
+                }
+                // влажность дня: капля и процент (если хватает ширины), фиксированные места
+                RowLayout {
+                    visible: daysView.wide
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3
+                    Layout.minimumWidth: Layout.preferredWidth
+                    Layout.maximumWidth: Layout.preferredWidth
+                    spacing: Kirigami.Units.smallSpacing
+                    Item {
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                        HumidityDrop {
+                            anchors.fill: parent
+                            visible: typeof modelData.humidity === "number"
+                            percent: typeof modelData.humidity === "number" ? modelData.humidity : 0
+                        }
+                    }
+                    PlasmaComponents.Label {
+                        textFormat: Text.PlainText
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        visible: typeof modelData.humidity === "number"
+                        text: modelData.humidity + " %"
+                        opacity: 0.8
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize
+                    }
+                }
+                // температура дня: минимум — полоска диапазона на общей шкале недели — максимум
+                PlasmaComponents.Label {
+                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+                    text: S.temp(modelData.tmin, root.units.temp)
+                    font.pointSize: Kirigami.Theme.defaultFont.pointSize
+                    opacity: 0.6
+                    horizontalAlignment: Text.AlignRight
+                    font.features: { "tnum": 1 }
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 1.9
+                    Layout.minimumWidth: Layout.preferredWidth
+                    Layout.alignment: Qt.AlignVCenter
+                }
+                Item {
+                    id: rangeBar
+                    readonly property real span: Math.max(1, daysView.tHi - daysView.tLo)
+                    readonly property real x0: (modelData.tmin - daysView.tLo) / span
+                    readonly property real x1: (modelData.tmax - daysView.tLo) / span
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2
+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 1.2
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 4
+                    Layout.preferredHeight: Kirigami.Units.gridUnit
+                    Rectangle {   // дорожка
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width; height: 4; radius: 2
+                        color: Kirigami.Theme.textColor; opacity: 0.12
+                    }
+                    Rectangle {   // диапазон дня, цвет от холодного к тёплому
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Math.min(rangeBar.x0 * parent.width, parent.width - width)
+                        width: Math.max(8, (rangeBar.x1 - rangeBar.x0) * parent.width)
+                        height: 4; radius: 2
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: daysView.tempColor(modelData.tmin) }
+                            GradientStop { position: 1; color: daysView.tempColor(modelData.tmax) }
+                        }
                     }
                 }
                 PlasmaComponents.Label {
                     textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
                     text: S.temp(modelData.tmax, root.units.temp)
+                    font.pointSize: Kirigami.Theme.defaultFont.pointSize
                     font.bold: true
                     horizontalAlignment: Text.AlignRight
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.4
-                }
-                PlasmaComponents.Label {
-                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                    text: S.temp(modelData.tmin, root.units.temp)
-                    opacity: 0.6
-                    horizontalAlignment: Text.AlignRight
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.4
+                    font.features: { "tnum": 1 }   // цифры одной ширины — столбец ровный
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 1.9
+                    Layout.minimumWidth: Layout.preferredWidth
+                    Layout.alignment: Qt.AlignVCenter
                 }
             }
         }

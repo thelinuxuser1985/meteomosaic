@@ -28,7 +28,7 @@ function effectiveLang(setting, localeName) {
 var T = {
     en: {
         c_general: "General",
-        today: "Today", tomorrow: "Tomorrow", feels: "feels like", wind: "Wind", gusts: "gusts",
+        today: "Today", tomorrow: "Tomorrow", feels: "feels like", wind: "Wind", gusts: "gusts", dew: "Dew point",
         pressure: "Pressure", humidity: "Humidity", precip: "Precipitation", none: "none",
         forecast: "7-day forecast", collapse: "Collapse", source: "Source: rp5", updated: "Updated",
         now: "just now", ago_min: "{n} min ago", ago_h: "{n} h ago", ago_d: "{n} d ago",
@@ -41,6 +41,7 @@ var T = {
         c_custom: "Other (by link)", c_language: "Language:", c_auto: "Auto (system)", c_units: "Units",
         c_dim: "Desktop look:", c_dim_off: "Normal", c_dim_always: "Always dimmed",
         c_p_main: "General", c_p_alv: "Alerts and accuracy", c_sec_look: "Widget look",
+        c_sec_panel: "Panel look", c_pshow: "Show:", c_pshow_both: "Icon and temperature", c_pshow_temp: "Temperature only", c_pshow_icon: "Icon only", c_font: "Font:", c_font_manual: "Manual", c_font_choose: "Choose font…",
         c_dim_tr: "Dimmed transparency:", c_dim_sat: "Color fade:",
         c_dim_hover: "Dimmed unless the pointer is over it",
         c_hshow: "Show hourly forecast",
@@ -60,7 +61,7 @@ var T = {
     },
     ru: {
         c_general: "Основные",
-        today: "Сегодня", tomorrow: "Завтра", feels: "ощущается как", wind: "Ветер", gusts: "порывы",
+        today: "Сегодня", tomorrow: "Завтра", feels: "ощущается как", wind: "Ветер", gusts: "порывы", dew: "Точка росы",
         pressure: "Давление", humidity: "Влажность", precip: "Осадки", none: "нет",
         forecast: "Прогноз на 7 дней", collapse: "Свернуть", source: "Источник: rp5", updated: "Обновлено",
         now: "только что", ago_min: "{n} мин назад", ago_h: "{n} ч назад", ago_d: "{n} дн назад",
@@ -73,6 +74,7 @@ var T = {
         c_custom: "Другой (по ссылке)", c_language: "Язык:", c_auto: "Авто (как в системе)", c_units: "Единицы",
         c_dim: "Вид на рабочем столе:", c_dim_off: "Обычный", c_dim_always: "Всегда приглушён",
         c_p_main: "Основные", c_p_alv: "Оповещения и точность", c_sec_look: "Вид виджета",
+        c_sec_panel: "Вид в панели", c_pshow: "Показывать:", c_pshow_both: "Значок и температуру", c_pshow_temp: "Только температуру", c_pshow_icon: "Только значок", c_font: "Шрифт:", c_font_manual: "Вручную", c_font_choose: "Выбрать шрифт…",
         c_dim_tr: "Прозрачность в приглушённом виде:", c_dim_sat: "Обесцвечивание:",
         c_dim_hover: "Приглушён, пока не наведён курсор",
         c_hshow: "Показывать почасовой прогноз",
@@ -88,11 +90,11 @@ var T = {
         c_p_alerts: "Оповещения", c_p_city: "Город", c_p_units: "Язык и единицы",
         no_city: "Город ещё не выбран", no_city_btn: "Выбрать город…",
         c_travel: "Поездки:", c_autoloc: "Определять город автоматически по IP-адресу", c_autoloc_hint: "При смене сети (или раз в 6 ч) ваш IP-адрес уходит на free.freeipapi.com, он возвращает город, а виджет находит его на rp5. Сервис ведёт журнал запросов. Точность — до города: через мобильный интернет может показать город оператора. Пока включено, выбранный вручную город заменяется.", loc_by_ip: "По IP: {p}", loc_nf: "«{n}» (по IP) не найден на rp5, показан выбранный город",
-        u_ms: "м/с", u_kmh: "км/ч", u_mph: "миль/ч", u_kn: "узлы", u_bft: "баллы Бофорта", u_mmhg: "мм рт. ст.", u_hpa: "гПа", u_inhg: "дюймы рт. ст."
+        u_ms: "м/с", u_kmh: "км/ч", u_mph: "миль/ч", u_kn: "узлы", u_bft: "б. Бофорта", u_mmhg: "мм рт. ст.", u_hpa: "гПа", u_inhg: "дюймы рт. ст."
     },
     ua: {
         c_general: "Основні",
-        today: "Сьогодні", tomorrow: "Завтра", feels: "відчувається як", wind: "Вітер", gusts: "пориви",
+        today: "Сьогодні", tomorrow: "Завтра", feels: "відчувається як", wind: "Вітер", gusts: "пориви", dew: "Точка роси",
         pressure: "Тиск", humidity: "Вологість", precip: "Опади", none: "немає",
         forecast: "Прогноз на 7 днів", collapse: "Згорнути", source: "Джерело: rp5", updated: "Оновлено",
         now: "щойно", ago_min: "{n} хв тому", ago_h: "{n} год тому", ago_d: "{n} дн тому",
@@ -105,6 +107,7 @@ var T = {
         c_custom: "Інше (за посиланням)", c_language: "Мова:", c_auto: "Авто (як у системі)", c_units: "Одиниці",
         c_dim: "Вигляд на робочому столі:", c_dim_off: "Звичайний", c_dim_always: "Завжди приглушений",
         c_p_main: "Основні", c_p_alv: "Сповіщення й точність", c_sec_look: "Вигляд віджета",
+        c_sec_panel: "Вигляд на панелі", c_pshow: "Показувати:", c_pshow_both: "Значок і температуру", c_pshow_temp: "Лише температуру", c_pshow_icon: "Лише значок", c_font: "Шрифт:", c_font_manual: "Вручну", c_font_choose: "Вибрати шрифт…",
         c_dim_tr: "Прозорість у приглушеному вигляді:", c_dim_sat: "Знебарвлення:",
         c_dim_hover: "Приглушений, доки не наведено курсор",
         c_hshow: "Показувати погодинний прогноз",
@@ -120,11 +123,11 @@ var T = {
         c_p_alerts: "Сповіщення", c_p_city: "Місто", c_p_units: "Мова та одиниці",
         no_city: "Місто ще не вибрано", no_city_btn: "Вибрати місто…",
         c_travel: "Подорожі:", c_autoloc: "Визначати місто автоматично за IP-адресою", c_autoloc_hint: "Під час зміни мережі (або раз на 6 год) ваша IP-адреса надсилається на free.freeipapi.com, він повертає місто, а віджет знаходить його на rp5. Сервіс веде журнал запитів. Точність — до міста: через мобільний інтернет може показати місто оператора. Поки увімкнено, вибране вручну місто замінюється.", loc_by_ip: "За IP: {p}", loc_nf: "«{n}» (за IP) не знайдено на rp5, показано вибране місто",
-        u_ms: "м/с", u_kmh: "км/год", u_mph: "миль/год", u_kn: "вузли", u_bft: "бали Бофорта", u_mmhg: "мм рт. ст.", u_hpa: "гПа", u_inhg: "дюйми рт. ст."
+        u_ms: "м/с", u_kmh: "км/год", u_mph: "миль/год", u_kn: "вузли", u_bft: "б. Бофорта", u_mmhg: "мм рт. ст.", u_hpa: "гПа", u_inhg: "дюйми рт. ст."
     },
     be: {
         c_general: "Асноўныя",
-        today: "Сёння", tomorrow: "Заўтра", feels: "адчуваецца як", wind: "Вецер", gusts: "парывы",
+        today: "Сёння", tomorrow: "Заўтра", feels: "адчуваецца як", wind: "Вецер", gusts: "парывы", dew: "Кропка расы",
         pressure: "Ціск", humidity: "Вільготнасць", precip: "Ападкі", none: "няма",
         forecast: "Прагноз на 7 дзён", collapse: "Згарнуць", source: "Крыніца: rp5", updated: "Абноўлена",
         now: "толькі што", ago_min: "{n} хв таму", ago_h: "{n} гадз таму", ago_d: "{n} дн таму",
@@ -137,6 +140,7 @@ var T = {
         c_custom: "Іншы (па спасылцы)", c_language: "Мова:", c_auto: "Аўто (як у сістэме)", c_units: "Адзінкі",
         c_dim: "Выгляд на працоўным стале:", c_dim_off: "Звычайны", c_dim_always: "Заўсёды прыглушаны",
         c_p_main: "Асноўныя", c_p_alv: "Абвесткі і дакладнасць", c_sec_look: "Выгляд віджэта",
+        c_sec_panel: "Выгляд на панэлі", c_pshow: "Паказваць:", c_pshow_both: "Значок і тэмпературу", c_pshow_temp: "Толькі тэмпературу", c_pshow_icon: "Толькі значок", c_font: "Шрыфт:", c_font_manual: "Уручную", c_font_choose: "Выбраць шрыфт…",
         c_dim_tr: "Празрыстасць у прыглушаным выглядзе:", c_dim_sat: "Абяскольваванне:",
         c_dim_hover: "Прыглушаны, пакуль не навядзены курсор",
         c_hshow: "Паказваць пагадзінны прагноз",
@@ -152,11 +156,11 @@ var T = {
         c_p_alerts: "Абвесткі", c_p_city: "Горад", c_p_units: "Мова і адзінкі",
         no_city: "Горад яшчэ не выбраны", no_city_btn: "Выбраць горад…",
         c_travel: "Падарожжы:", c_autoloc: "Вызначаць горад аўтаматычна па IP-адрасе", c_autoloc_hint: "Пры змене сеткі (або раз на 6 г) ваш IP-адрас адпраўляецца на free.freeipapi.com, ён вяртае горад, а віджэт знаходзіць яго на rp5. Сэрвіс вядзе журнал запытаў. Дакладнасць — да горада: праз мабільны інтэрнэт можа паказаць горад аператара. Пакуль уключана, выбраны ўручную горад замяняецца.", loc_by_ip: "Па IP: {p}", loc_nf: "«{n}» (па IP) не знойдзены на rp5, паказаны выбраны горад",
-        u_ms: "м/с", u_kmh: "км/гадз", u_mph: "міль/гадз", u_kn: "вузлы", u_bft: "балы Бофарта", u_mmhg: "мм рт. сл.", u_hpa: "гПа", u_inhg: "цалі рт. сл."
+        u_ms: "м/с", u_kmh: "км/гадз", u_mph: "міль/гадз", u_kn: "вузлы", u_bft: "б. Бофарта", u_mmhg: "мм рт. сл.", u_hpa: "гПа", u_inhg: "цалі рт. сл."
     },
     ro: {
         c_general: "General",
-        today: "Astăzi", tomorrow: "Mâine", feels: "se simte ca", wind: "Vânt", gusts: "rafale",
+        today: "Astăzi", tomorrow: "Mâine", feels: "se simte ca", wind: "Vânt", gusts: "rafale", dew: "Punct de rouă",
         pressure: "Presiune", humidity: "Umiditate", precip: "Precipitații", none: "fără",
         forecast: "Prognoza pe 7 zile", collapse: "Restrânge", source: "Sursa: rp5", updated: "Actualizat",
         now: "chiar acum", ago_min: "acum {n} min", ago_h: "acum {n} h", ago_d: "acum {n} zile",
@@ -169,6 +173,7 @@ var T = {
         c_custom: "Altul (după link)", c_language: "Limba:", c_auto: "Automat (sistem)", c_units: "Unități",
         c_dim: "Aspect pe desktop:", c_dim_off: "Normal", c_dim_always: "Mereu estompat",
         c_p_main: "General", c_p_alv: "Alerte și precizie", c_sec_look: "Aspectul widgetului",
+        c_sec_panel: "Aspect în panou", c_pshow: "Afișează:", c_pshow_both: "Pictograma și temperatura", c_pshow_temp: "Doar temperatura", c_pshow_icon: "Doar pictograma", c_font: "Font:", c_font_manual: "Manual", c_font_choose: "Alege fontul…",
         c_dim_tr: "Transparență în modul estompat:", c_dim_sat: "Estomparea culorilor:",
         c_dim_hover: "Estompat până treci cu cursorul peste el",
         c_hshow: "Afișează prognoza orară",
@@ -188,7 +193,7 @@ var T = {
     },
     de: {
         c_general: "Allgemein",
-        today: "Heute", tomorrow: "Morgen", feels: "gefühlt", wind: "Wind", gusts: "Böen",
+        today: "Heute", tomorrow: "Morgen", feels: "gefühlt", wind: "Wind", gusts: "Böen", dew: "Taupunkt",
         pressure: "Luftdruck", humidity: "Luftfeuchte", precip: "Niederschlag", none: "keiner",
         forecast: "7-Tage-Vorhersage", collapse: "Einklappen", source: "Quelle: rp5", updated: "Aktualisiert",
         now: "gerade eben", ago_min: "vor {n} Min.", ago_h: "vor {n} Std.", ago_d: "vor {n} Tg.",
@@ -201,6 +206,7 @@ var T = {
         c_custom: "Anderer (per Link)", c_language: "Sprache:", c_auto: "Automatisch (System)", c_units: "Einheiten",
         c_dim: "Darstellung auf dem Desktop:", c_dim_off: "Normal", c_dim_always: "Immer abgedunkelt",
         c_p_main: "Allgemein", c_p_alv: "Warnungen und Genauigkeit", c_sec_look: "Darstellung",
+        c_sec_panel: "Darstellung in der Leiste", c_pshow: "Anzeigen:", c_pshow_both: "Symbol und Temperatur", c_pshow_temp: "Nur Temperatur", c_pshow_icon: "Nur Symbol", c_font: "Schriftart:", c_font_manual: "Manuell", c_font_choose: "Schrift wählen…",
         c_dim_tr: "Transparenz im abgedunkelten Modus:", c_dim_sat: "Farbentsättigung:",
         c_dim_hover: "Abgedunkelt, bis der Zeiger darüber ist",
         c_hshow: "Stundenvorhersage anzeigen",
@@ -220,7 +226,7 @@ var T = {
     },
     es: {
         c_general: "General",
-        today: "Hoy", tomorrow: "Mañana", feels: "sensación térmica", wind: "Viento", gusts: "ráfagas",
+        today: "Hoy", tomorrow: "Mañana", feels: "sensación térmica", wind: "Viento", gusts: "ráfagas", dew: "Punto de rocío",
         pressure: "Presión", humidity: "Humedad", precip: "Precipitación", none: "ninguna",
         forecast: "Pronóstico a 7 días", collapse: "Contraer", source: "Fuente: rp5", updated: "Actualizado",
         now: "ahora mismo", ago_min: "hace {n} min", ago_h: "hace {n} h", ago_d: "hace {n} d",
@@ -233,6 +239,7 @@ var T = {
         c_custom: "Otra (por enlace)", c_language: "Idioma:", c_auto: "Automático (sistema)", c_units: "Unidades",
         c_dim: "Aspecto en el escritorio:", c_dim_off: "Normal", c_dim_always: "Siempre atenuado",
         c_p_main: "General", c_p_alv: "Alertas y precisión", c_sec_look: "Aspecto del widget",
+        c_sec_panel: "Aspecto en el panel", c_pshow: "Mostrar:", c_pshow_both: "Icono y temperatura", c_pshow_temp: "Solo temperatura", c_pshow_icon: "Solo icono", c_font: "Tipo de letra:", c_font_manual: "Manual", c_font_choose: "Elegir letra…",
         c_dim_tr: "Transparencia atenuada:", c_dim_sat: "Pérdida de color:",
         c_dim_hover: "Atenuado hasta pasar el cursor",
         c_hshow: "Mostrar pronóstico por horas",
@@ -252,7 +259,7 @@ var T = {
     },
     fr: {
         c_general: "Général",
-        today: "Aujourd’hui", tomorrow: "Demain", feels: "ressenti", wind: "Vent", gusts: "rafales",
+        today: "Aujourd’hui", tomorrow: "Demain", feels: "ressenti", wind: "Vent", gusts: "rafales", dew: "Point de rosée",
         pressure: "Pression", humidity: "Humidité", precip: "Précipitations", none: "aucune",
         forecast: "Prévisions sur 7 jours", collapse: "Réduire", source: "Source : rp5", updated: "Mis à jour",
         now: "à l’instant", ago_min: "il y a {n} min", ago_h: "il y a {n} h", ago_d: "il y a {n} j",
@@ -265,6 +272,7 @@ var T = {
         c_custom: "Autre (par lien)", c_language: "Langue :", c_auto: "Automatique (système)", c_units: "Unités",
         c_dim: "Aspect sur le bureau :", c_dim_off: "Normal", c_dim_always: "Toujours atténué",
         c_p_main: "Général", c_p_alv: "Alertes et précision", c_sec_look: "Apparence du widget",
+        c_sec_panel: "Apparence dans le tableau de bord", c_pshow: "Afficher :", c_pshow_both: "Icône et température", c_pshow_temp: "Température seule", c_pshow_icon: "Icône seule", c_font: "Police :", c_font_manual: "Manuelle", c_font_choose: "Choisir la police…",
         c_dim_tr: "Transparence atténuée :", c_dim_sat: "Désaturation :",
         c_dim_hover: "Atténué tant que le pointeur n'est pas dessus",
         c_hshow: "Afficher les prévisions horaires",
@@ -284,7 +292,7 @@ var T = {
     },
     pt: {
         c_general: "Geral",
-        today: "Hoje", tomorrow: "Amanhã", feels: "sensação de", wind: "Vento", gusts: "rajadas",
+        today: "Hoje", tomorrow: "Amanhã", feels: "sensação de", wind: "Vento", gusts: "rajadas", dew: "Ponto de orvalho",
         pressure: "Pressão", humidity: "Humidade", precip: "Precipitação", none: "nenhuma",
         forecast: "Previsão a 7 dias", collapse: "Recolher", source: "Fonte: rp5", updated: "Atualizado",
         now: "agora mesmo", ago_min: "há {n} min", ago_h: "há {n} h", ago_d: "há {n} d",
@@ -297,6 +305,7 @@ var T = {
         c_custom: "Outra (por ligação)", c_language: "Idioma:", c_auto: "Automático (sistema)", c_units: "Unidades",
         c_dim: "Aparência na área de trabalho:", c_dim_off: "Normal", c_dim_always: "Sempre escurecido",
         c_p_main: "Geral", c_p_alv: "Alertas e precisão", c_sec_look: "Aparência do widget",
+        c_sec_panel: "Aparência no painel", c_pshow: "Mostrar:", c_pshow_both: "Ícone e temperatura", c_pshow_temp: "Apenas temperatura", c_pshow_icon: "Apenas ícone", c_font: "Tipo de letra:", c_font_manual: "Manual", c_font_choose: "Escolher letra…",
         c_dim_tr: "Transparência escurecida:", c_dim_sat: "Perda de cor:",
         c_dim_hover: "Escurecido até passar o cursor",
         c_hshow: "Mostrar previsão por hora",
@@ -316,7 +325,7 @@ var T = {
     },
     tr: {
         c_general: "Genel",
-        today: "Bugün", tomorrow: "Yarın", feels: "hissedilen", wind: "Rüzgâr", gusts: "hamle",
+        today: "Bugün", tomorrow: "Yarın", feels: "hissedilen", wind: "Rüzgâr", gusts: "hamle", dew: "Çiğ noktası",
         pressure: "Basınç", humidity: "Nem", precip: "Yağış", none: "yok",
         forecast: "7 günlük tahmin", collapse: "Daralt", source: "Kaynak: rp5", updated: "Güncellendi",
         now: "az önce", ago_min: "{n} dk önce", ago_h: "{n} sa önce", ago_d: "{n} gün önce",
@@ -329,6 +338,7 @@ var T = {
         c_custom: "Diğer (bağlantıyla)", c_language: "Dil:", c_auto: "Otomatik (sistem)", c_units: "Birimler",
         c_dim: "Masaüstü görünümü:", c_dim_off: "Normal", c_dim_always: "Her zaman soluk",
         c_p_main: "Genel", c_p_alv: "Uyarılar ve doğruluk", c_sec_look: "Widget görünümü",
+        c_sec_panel: "Panel görünümü", c_pshow: "Göster:", c_pshow_both: "Simge ve sıcaklık", c_pshow_temp: "Yalnızca sıcaklık", c_pshow_icon: "Yalnızca simge", c_font: "Yazı tipi:", c_font_manual: "Elle", c_font_choose: "Yazı tipi seç…",
         c_dim_tr: "Soluk modda saydamlık:", c_dim_sat: "Renk solması:",
         c_dim_hover: "İşaretçi üzerine gelene kadar soluk",
         c_hshow: "Saatlik tahmini göster",
@@ -348,7 +358,7 @@ var T = {
     },
     ar: {
         c_general: "عام",
-        today: "اليوم", tomorrow: "غداً", feels: "يبدو كأنه", wind: "الرياح", gusts: "هبات",
+        today: "اليوم", tomorrow: "غداً", feels: "يبدو كأنه", wind: "الرياح", gusts: "هبات", dew: "نقطة الندى",
         pressure: "الضغط", humidity: "الرطوبة", precip: "الهطول", none: "لا يوجد",
         forecast: "توقعات 7 أيام", collapse: "طي", source: "المصدر: rp5", updated: "آخر تحديث",
         now: "الآن", ago_min: "قبل {n} د", ago_h: "قبل {n} س", ago_d: "قبل {n} يوم",
@@ -361,6 +371,7 @@ var T = {
         c_custom: "أخرى (برابط)", c_language: "اللغة:", c_auto: "تلقائي (النظام)", c_units: "الوحدات",
         c_dim: "المظهر على سطح المكتب:", c_dim_off: "عادي", c_dim_always: "معتم دائمًا",
         c_p_main: "عام", c_p_alv: "التنبيهات والدقة", c_sec_look: "مظهر الودجة",
+        c_sec_panel: "المظهر في اللوحة", c_pshow: "إظهار:", c_pshow_both: "الأيقونة والحرارة", c_pshow_temp: "الحرارة فقط", c_pshow_icon: "الأيقونة فقط", c_font: "الخط:", c_font_manual: "يدوي", c_font_choose: "اختر الخط…",
         c_dim_tr: "الشفافية في وضع التعتيم:", c_dim_sat: "إخفاء الألوان:",
         c_dim_hover: "معتم حتى يمر المؤشر فوقه",
         c_hshow: "إظهار التوقعات بالساعة",
@@ -380,7 +391,7 @@ var T = {
     },
     cn: {
         c_general: "常规",
-        today: "今天", tomorrow: "明天", feels: "体感", wind: "风", gusts: "阵风",
+        today: "今天", tomorrow: "明天", feels: "体感", wind: "风", gusts: "阵风", dew: "露点",
         pressure: "气压", humidity: "湿度", precip: "降水", none: "无",
         forecast: "7 天预报", collapse: "收起", source: "来源：rp5", updated: "更新于",
         now: "刚刚", ago_min: "{n} 分钟前", ago_h: "{n} 小时前", ago_d: "{n} 天前",
@@ -393,6 +404,7 @@ var T = {
         c_custom: "其他（通过链接）", c_language: "语言：", c_auto: "自动（跟随系统）", c_units: "单位",
         c_dim: "桌面外观：", c_dim_off: "正常", c_dim_always: "始终变暗",
         c_p_main: "常规", c_p_alv: "预警与准确度", c_sec_look: "小组件外观",
+        c_sec_panel: "面板外观", c_pshow: "显示：", c_pshow_both: "图标和温度", c_pshow_temp: "仅温度", c_pshow_icon: "仅图标", c_font: "字体：", c_font_manual: "手动", c_font_choose: "选择字体…",
         c_dim_tr: "变暗时的透明度：", c_dim_sat: "褪色程度：",
         c_dim_hover: "鼠标悬停前保持变暗",
         c_hshow: "显示逐小时预报",
@@ -438,6 +450,14 @@ function units(cfgTemp, cfgWind, cfgPress, lang, localeName) {
     }
 }
 
+// Точка росы по формуле Магнуса (°C) из температуры и относительной влажности; нет данных — null
+function dewPoint(t, rh) {
+    if (t === null || t === undefined || rh === null || rh === undefined || rh <= 0) return null
+    var a = 17.27, b = 237.7
+    var g = Math.log(rh / 100) + a * t / (b + t)
+    return Math.round(b * g / (a - g))
+}
+
 function beaufort(ms) {
     var lim = [0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7]
     var n = 0
@@ -478,9 +498,21 @@ function windValue(ms, unit) {
     }
 }
 
+// «балл» с правильным склонением после числа (ru, ua, be); остальные языки — обычное название единицы
+function bftWord(n, lang) {
+    var f = { ru: ["балл", "балла", "баллов", "по Бофорту"], ua: ["бал", "бали", "балів", "за Бофортом"],
+              be: ["бал", "балы", "балаў", "па Бофарту"] }[lang === "uk" ? "ua" : lang]
+    if (!f) return tr(lang, "u_bft")
+    var m10 = n % 10, m100 = n % 100
+    var w = (m10 === 1 && m100 !== 11) ? f[0] : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? f[1] : f[2]
+    return w + " " + f[3]
+}
+
 function wind(ms, unit, lang) {
     var v = windValue(ms, unit)
-    return v === null ? "—" : v + " " + tr(lang, "u_" + (unit === "bft" ? "bft" : unit))
+    if (v === null) return "—"
+    if (unit === "bft") return v + " " + bftWord(v, lang)
+    return v + " " + tr(lang, "u_" + unit)
 }
 
 function pressure(mmhg, unit, lang) {

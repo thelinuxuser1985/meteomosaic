@@ -1,6 +1,7 @@
 // Настройки: основные — город, язык и единицы, вид виджета (страница бокового меню).
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
@@ -27,6 +28,18 @@ KCM.SimpleKCM {
     property string cfg_windUnitDefault
     property string cfg_pressUnit
     property string cfg_pressUnitDefault
+    property string cfg_panelShow
+    property string cfg_panelShowDefault
+    property bool cfg_panelFontAuto
+    property bool cfg_panelFontAutoDefault
+    property string cfg_panelFontFamily
+    property string cfg_panelFontFamilyDefault
+    property int cfg_panelFontSize
+    property int cfg_panelFontSizeDefault
+    property int cfg_panelFontWeight
+    property int cfg_panelFontWeightDefault
+    property bool cfg_panelFontItalic
+    property bool cfg_panelFontItalicDefault
     property string cfg_dimMode
     property string cfg_dimModeDefault
     property int cfg_dimTransp
@@ -277,6 +290,19 @@ KCM.SimpleKCM {
         return 0
     }
 
+    FontDialog {
+        id: fontDialog
+        onAccepted: {
+            page.cfg_panelFontFamily = selectedFont.family
+            if (selectedFont.pointSize > 0) page.cfg_panelFontSize = Math.round(selectedFont.pointSize)
+            page.cfg_panelFontWeight = selectedFont.weight
+            page.cfg_panelFontItalic = selectedFont.italic
+        }
+    }
+    readonly property font panelFont: Qt.font({ family: cfg_panelFontFamily || Kirigami.Theme.defaultFont.family,
+                                                pointSize: Math.max(1, cfg_panelFontSize),
+                                                weight: cfg_panelFontWeight, italic: cfg_panelFontItalic })
+
     Kirigami.FormLayout {
         // ---- источник погоды ----
         QQC2.ComboBox {
@@ -499,6 +525,48 @@ KCM.SimpleKCM {
                 { value: "inhg", text: page.tr("u_inhg") }]
             value: page.cfg_pressUnit
             onPicked: v => page.cfg_pressUnit = v
+        }
+
+        // ---- вид в панели ----
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_sec_panel") }
+        ValueCombo {
+            Kirigami.FormData.label: page.tr("c_pshow")
+            items: [
+                { value: "both", text: page.tr("c_pshow_both") },
+                { value: "temp", text: page.tr("c_pshow_temp") },
+                { value: "icon", text: page.tr("c_pshow_icon") }]
+            value: page.cfg_panelShow
+            onPicked: v => page.cfg_panelShow = v
+        }
+        QQC2.RadioButton {
+            Kirigami.FormData.label: page.tr("c_font")
+            enabled: page.cfg_panelShow !== "icon"
+            text: page.tr("c_auto")
+            checked: page.cfg_panelFontAuto
+            onToggled: if (checked) page.cfg_panelFontAuto = true
+        }
+        RowLayout {
+            enabled: page.cfg_panelShow !== "icon"
+            QQC2.RadioButton {
+                text: page.tr("c_font_manual")
+                checked: !page.cfg_panelFontAuto
+                onToggled: if (checked) page.cfg_panelFontAuto = false
+            }
+            QQC2.Button {
+                text: page.tr("c_font_choose")
+                icon.name: "document-edit"
+                enabled: !page.cfg_panelFontAuto
+                onClicked: {
+                    fontDialog.selectedFont = page.panelFont
+                    fontDialog.open()
+                }
+            }
+        }
+        QQC2.Label {
+            visible: !page.cfg_panelFontAuto && page.cfg_panelShow !== "icon"
+            textFormat: Text.PlainText
+            font: page.panelFont
+            text: page.panelFont.family + ", " + page.cfg_panelFontSize + " pt"
         }
 
         // ---- вид виджета ----
