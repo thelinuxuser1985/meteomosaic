@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCM
 import org.kde.plasma.plasma5support as P5Support
 import "Strings.js" as S
@@ -39,8 +40,9 @@ KCM.SimpleKCM {
     property string cfg_cityUrl
     property string cfg_cityUrlDefault
 
-    // язык самой страницы настроек: по выбору в разделе «Язык и единицы»
-    readonly property string lang: S.effectiveLang(cfg_language, Qt.locale().name)
+    // язык самой страницы настроек — сохранённый: меняется после «Применить», как и виджет
+    readonly property string lang: S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language,
+                                                   Qt.locale().name)
     function tr(k) { return S.tr(lang, k) }
 
     property int seq: 0

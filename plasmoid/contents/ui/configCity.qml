@@ -1,9 +1,9 @@
-// Настройки: основные — город, язык и единицы, вид виджета (страница бокового меню).
+// Настройки: место и единицы — источник, город, язык и единицы (страница бокового меню).
 import QtQuick
 import QtQuick.Controls as QQC2
-import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCM
 import org.kde.plasma.plasma5support as P5Support
 import "Strings.js" as S
@@ -28,34 +28,16 @@ KCM.SimpleKCM {
     property string cfg_windUnitDefault
     property string cfg_pressUnit
     property string cfg_pressUnitDefault
-    property string cfg_panelShow
-    property string cfg_panelShowDefault
-    property bool cfg_panelFontAuto
-    property bool cfg_panelFontAutoDefault
-    property string cfg_panelFontFamily
-    property string cfg_panelFontFamilyDefault
-    property int cfg_panelFontSize
-    property int cfg_panelFontSizeDefault
-    property int cfg_panelFontWeight
-    property int cfg_panelFontWeightDefault
-    property bool cfg_panelFontItalic
-    property bool cfg_panelFontItalicDefault
-    property string cfg_dimMode
-    property string cfg_dimModeDefault
-    property int cfg_dimTransp
-    property int cfg_dimTranspDefault
-    property int cfg_dimDesat
-    property int cfg_dimDesatDefault
-    property bool cfg_showHourly
-    property bool cfg_showHourlyDefault
-    property int cfg_hourStep
-    property int cfg_hourStepDefault
-
-    // язык самой страницы настроек: по выбору в разделе «Язык и единицы»
-    readonly property string lang: S.effectiveLang(cfg_language, Qt.locale().name)
+    // язык самой страницы настроек — сохранённый: меняется после «Применить», как и виджет
+    readonly property string lang: S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language,
+                                                   Qt.locale().name)
     function tr(k) { return S.tr(lang, k) }
 
     readonly property bool cyrillic: ["ru", "ua", "be"].indexOf(lang) >= 0
+
+    // единицы по системе: пока в настройке «auto», отмечена точка той единицы, что действует
+    readonly property var autoU: S.autoUnits(lang, Qt.locale().name)
+    function auto(now) { return tr("c_auto_short") + " (" + now + ")" }
 
     property int seq: 0
     function shellQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
@@ -290,29 +272,14 @@ KCM.SimpleKCM {
         return 0
     }
 
-    FontDialog {
-        id: fontDialog
-        onAccepted: {
-            page.cfg_panelFontFamily = selectedFont.family
-            if (selectedFont.pointSize > 0) page.cfg_panelFontSize = Math.round(selectedFont.pointSize)
-            page.cfg_panelFontWeight = selectedFont.weight
-            page.cfg_panelFontItalic = selectedFont.italic
-        }
-    }
-    readonly property font panelFont: Qt.font({ family: cfg_panelFontFamily || Kirigami.Theme.defaultFont.family,
-                                                pointSize: Math.max(1, cfg_panelFontSize),
-                                                weight: cfg_panelFontWeight, italic: cfg_panelFontItalic })
-
     Kirigami.FormLayout {
         // ---- источник погоды ----
-        QQC2.ComboBox {
-            id: srcCombo
+        RadioOptions {
             Kirigami.FormData.label: page.tr("c_source")
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 18
-            model: [page.tr("c_src_rp5"), page.tr("c_src_om")]
-            currentIndex: page.srcOm ? 1 : 0
-            onActivated: index => {
-                page.srcOm = index === 1  // сам источник меняется, когда выбрано место
+            items: [{ value: "rp5", text: page.tr("c_src_rp5") }, { value: "om", text: page.tr("c_src_om") }]
+            value: page.srcOm ? "om" : "rp5"
+            onPicked: v => {
+                page.srcOm = v === "om"  // сам источник меняется, когда выбрано место
                 if (!page.srcOm && !page.browseStarted && page.cfg_cityUrl === "") page.startBrowse()
             }
         }
@@ -490,131 +457,38 @@ KCM.SimpleKCM {
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_p_units") }
         ValueCombo {
             Kirigami.FormData.label: page.tr("c_language")
-            items: [{ value: "auto", text: page.tr("c_auto") }].concat(
+            items: [{ value: "auto", text: page.auto(S.LANG_NAMES[S.siteLang(Qt.locale().name)]) }].concat(
                 S.SITE_LANGS.map(function (l) { return { value: l, text: S.LANG_NAMES[l] } }))
             value: page.cfg_language
             onPicked: v => page.cfg_language = v
         }
-        ValueCombo {
+        RadioOptions {
             Kirigami.FormData.label: page.tr("c_temp")
             items: [
-                { value: "auto", text: page.tr("c_auto") },
                 { value: "c", text: "°C" },
                 { value: "f", text: "°F" }]
-            value: page.cfg_tempUnit
+            value: page.cfg_tempUnit === "auto" ? page.autoU.temp : page.cfg_tempUnit
             onPicked: v => page.cfg_tempUnit = v
         }
-        ValueCombo {
+        RadioOptions {
             Kirigami.FormData.label: page.tr("c_windu")
             items: [
-                { value: "auto", text: page.tr("c_auto") },
                 { value: "ms", text: page.tr("u_ms") },
                 { value: "kmh", text: page.tr("u_kmh") },
                 { value: "mph", text: page.tr("u_mph") },
                 { value: "kn", text: page.tr("u_kn") },
                 { value: "bft", text: page.tr("u_bft") }]
-            value: page.cfg_windUnit
+            value: page.cfg_windUnit === "auto" ? page.autoU.wind : page.cfg_windUnit
             onPicked: v => page.cfg_windUnit = v
         }
-        ValueCombo {
+        RadioOptions {
             Kirigami.FormData.label: page.tr("c_pressu")
             items: [
-                { value: "auto", text: page.tr("c_auto") },
                 { value: "mmhg", text: page.tr("u_mmhg") },
                 { value: "hpa", text: page.tr("u_hpa") },
                 { value: "inhg", text: page.tr("u_inhg") }]
-            value: page.cfg_pressUnit
+            value: page.cfg_pressUnit === "auto" ? page.autoU.press : page.cfg_pressUnit
             onPicked: v => page.cfg_pressUnit = v
-        }
-
-        // ---- вид в панели ----
-        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_sec_panel") }
-        ValueCombo {
-            Kirigami.FormData.label: page.tr("c_pshow")
-            items: [
-                { value: "both", text: page.tr("c_pshow_both") },
-                { value: "temp", text: page.tr("c_pshow_temp") },
-                { value: "icon", text: page.tr("c_pshow_icon") }]
-            value: page.cfg_panelShow
-            onPicked: v => page.cfg_panelShow = v
-        }
-        QQC2.RadioButton {
-            Kirigami.FormData.label: page.tr("c_font")
-            enabled: page.cfg_panelShow !== "icon"
-            text: page.tr("c_auto")
-            checked: page.cfg_panelFontAuto
-            onToggled: if (checked) page.cfg_panelFontAuto = true
-        }
-        RowLayout {
-            enabled: page.cfg_panelShow !== "icon"
-            QQC2.RadioButton {
-                text: page.tr("c_font_manual")
-                checked: !page.cfg_panelFontAuto
-                onToggled: if (checked) page.cfg_panelFontAuto = false
-            }
-            QQC2.Button {
-                text: page.tr("c_font_choose")
-                icon.name: "document-edit"
-                enabled: !page.cfg_panelFontAuto
-                onClicked: {
-                    fontDialog.selectedFont = page.panelFont
-                    fontDialog.open()
-                }
-            }
-        }
-        QQC2.Label {
-            visible: !page.cfg_panelFontAuto && page.cfg_panelShow !== "icon"
-            textFormat: Text.PlainText
-            font: page.panelFont
-            text: page.panelFont.family + ", " + page.cfg_panelFontSize + " pt"
-        }
-
-        // ---- вид виджета ----
-        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_sec_look") }
-        ValueCombo {
-            Kirigami.FormData.label: page.tr("c_dim")
-            items: [
-                { value: "off", text: page.tr("c_dim_off") },
-                { value: "hover", text: page.tr("c_dim_hover") },
-                { value: "always", text: page.tr("c_dim_always") }]
-            value: page.cfg_dimMode
-            onPicked: v => page.cfg_dimMode = v
-        }
-        RowLayout {
-            enabled: page.cfg_dimMode !== "off"
-            Kirigami.FormData.label: page.tr("c_dim_tr")
-            QQC2.Slider {
-                id: dimTranspSl
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 9
-                from: 0; to: 80; stepSize: 5
-                value: page.cfg_dimTransp
-                onMoved: page.cfg_dimTransp = Math.round(value)
-            }
-            QQC2.Label { text: page.cfg_dimTransp + " %"; Layout.preferredWidth: Kirigami.Units.gridUnit * 2.5 }
-        }
-        RowLayout {
-            enabled: page.cfg_dimMode !== "off"
-            Kirigami.FormData.label: page.tr("c_dim_sat")
-            QQC2.Slider {
-                id: dimDesatSl
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 9
-                from: 0; to: 100; stepSize: 5
-                value: page.cfg_dimDesat
-                onMoved: page.cfg_dimDesat = Math.round(value)
-            }
-            QQC2.Label { text: page.cfg_dimDesat + " %"; Layout.preferredWidth: Kirigami.Units.gridUnit * 2.5 }
-        }
-        QQC2.CheckBox {
-            text: page.tr("c_hshow")
-            checked: page.cfg_showHourly
-            onToggled: page.cfg_showHourly = checked
-        }
-        ValueCombo {
-            enabled: page.cfg_showHourly
-            Kirigami.FormData.label: page.tr("c_hstep")
-            items: [1, 2, 3, 6].map(function (n) { return { value: String(n), text: n + " " + page.tr("u_h") } })
-            value: String(page.cfg_hourStep)
-            onPicked: v => page.cfg_hourStep = parseInt(v)
         }
     }
 }

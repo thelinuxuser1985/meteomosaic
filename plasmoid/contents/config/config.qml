@@ -7,9 +7,14 @@ ConfigModel {
     id: model
     readonly property string lang: S.siteLang(Qt.locale().name)
     ConfigCategory {
-        name: S.tr(model.lang, "c_p_main")
-        icon: "configure"
+        name: S.tr(model.lang, "c_p_place")
+        icon: "mark-location"
         source: "configCity.qml"
+    }
+    ConfigCategory {
+        name: S.tr(model.lang, "c_p_look")
+        icon: "preferences-desktop-theme"
+        source: "configLook.qml"
     }
     ConfigCategory {
         name: S.tr(model.lang, "c_p_alv")
