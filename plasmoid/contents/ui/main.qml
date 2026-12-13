@@ -1126,7 +1126,6 @@ PlasmoidItem {
                    : []
             readonly property real tLo: shown.length ? Math.min.apply(null, shown.map(function (d) { return d.tmin })) : 0
             readonly property real tHi: shown.length ? Math.max.apply(null, shown.map(function (d) { return d.tmax })) : 1
-            readonly property bool wide: width >= Kirigami.Units.gridUnit * 24   // влажность — только если хватает ширины
             // цвет по температуре (°C): мороз — синий, около нуля — голубой, тепло — зелёный/жёлтый, жара — оранжевый/красный
             function tempColor(t) {
                 var st = [[-15, 0.62], [0, 0.56], [8, 0.40], [15, 0.17], [25, 0.08], [35, 0.0]]
@@ -1213,10 +1212,9 @@ PlasmoidItem {
                               + S.wind(modelData.wind_max, root.units.wind, root.lang)
                     }
                 }
-                // влажность дня: капля и процент (если хватает ширины), фиксированные места
+                // влажность дня: капля и процент, фиксированные места (помещается и в окне минимальной ширины)
                 RowLayout {
-                    visible: daysView.wide
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.9
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.maximumWidth: Layout.preferredWidth
                     spacing: Kirigami.Units.smallSpacing

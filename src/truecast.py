@@ -1041,7 +1041,8 @@ OM_FC_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2
              "surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation"
              "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day,precipitation"
              "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,"
-             "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant"
+             "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,"
+             "relative_humidity_2m_mean"
              "&wind_speed_unit=ms&timezone=auto&forecast_days=7&forecast_hours=48")
 OM_SITE = "https://open-meteo.com/"
 HPA_TO_MMHG = 0.750062
@@ -1326,7 +1327,7 @@ def om_build(feed, now, om, lang):
             "wind_max": _r(col(dl, "wind_speed_10m_max", i)), "gust_max": _r(col(dl, "wind_gusts_10m_max", i)),
             "wind_dir": wind_dir(col(dl, "wind_direction_10m_dominant", i), lang),
             "wind_deg": col(dl, "wind_direction_10m_dominant", i),
-            "pressure": None, "humidity": None,
+            "pressure": None, "humidity": _r(col(dl, "relative_humidity_2m_mean", i)),
         })
     if len(days) < 3:
         raise ParseError("too few forecast days: %d" % len(days))
