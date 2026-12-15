@@ -1478,6 +1478,14 @@ def load_waiting_net(city, lang, now, cfg=None):
             time.sleep(NET_WAIT_STEP)
 
 
+def retry_time(old):
+    """Когда после сбоя можно снова обращаться к сайту (unix-время); 0 — паузы нет."""
+    if not old.get("error_ts") or old.get("offline"):
+        return 0
+    pause = min(MIN_INTERVAL * 2 ** max(int(old.get("error_count") or 1) - 1, 0), ERROR_BACKOFF_MAX)
+    return old["error_ts"] + max(pause, int(old.get("retry_after") or 0))  # сервис сам попросил подождать (429/503)
+
+
 def short_error(e):
     if isinstance(e, (ValueError, ParseError)):
         return str(e)
@@ -2856,6 +2864,7 @@ def main():
     ap.add_argument("--out", default=OUT_PATH)
     ap.add_argument("--html")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--retry", action="store_true")  # кнопка «Обновить»: один раз пропустить паузу после сбоя
     ap.add_argument("--alert-sources")  # ma,quake,fc; none — всё выключить
     ap.add_argument("--alert-precise")  # 1 — разрешить запросы с координатами города (США, NWS); 0 — запретить
     ap.add_argument("--verify")  # 1/0 — вести историю и считать точность прогноза (по умолчанию вкл.)
@@ -3028,14 +3037,15 @@ def main():
     # После сбоя не бьём по сайту чаще, чем позволяет пауза (растёт при повторных сбоях);
     # `--city` (явный выбор города) и `--force` пропускают паузу. Сбой «нет сети» (например, сразу
     # после сна) паузу не включает: до сайта запрос не дошёл, повторять можно сразу.
-    if (not a.html and not a.force and old and old.get("city") == city and old.get("error_ts")
-            and not old.get("offline")):
-        pause = min(MIN_INTERVAL * 2 ** max(int(old.get("error_count") or 1) - 1, 0), ERROR_BACKOFF_MAX)
-        pause = max(pause, int(old.get("retry_after") or 0))  # сервис сам попросил подождать (429/503)
-        left = old["error_ts"] + pause - time.time()
+    # `--retry` (кнопка в виджете) пропускает паузу один раз; срок, названный самим сайтом, соблюдается всегда.
+    manual = False
+    if not a.html and not a.force and old and old.get("city") == city:
+        left = retry_time(old) - time.time()
         if left > 0:
-            print("previous request failed, retry in %d s, request skipped" % left)
-            return 0
+            manual = a.retry and not old.get("manual_used") and not old.get("retry_after")
+            if not manual:
+                print("previous request failed, retry in %d s, request skipped" % left)
+                return 0
 
     prev_count = int(old.get("error_count") or 0) if old and old.get("city") == city else 0
     try:
@@ -3051,6 +3061,7 @@ def main():
         msg = short_error(e)
         offline = is_offline(e)
         err_count = prev_count if offline else prev_count + 1  # «нет сети» не удлиняет паузу
+        code = e.code if isinstance(e, urllib.error.HTTPError) else 0
         retry_after = 0
         if isinstance(e, urllib.error.HTTPError) and e.code in (429, 503):
             try:
@@ -3065,11 +3076,16 @@ def main():
             old["error_count"] = err_count
             old["offline"] = offline
             old["retry_after"] = retry_after
+            old["error_code"] = code
+            old["manual_used"] = manual
+            old["retry_ts"] = int(retry_time(old))
             write_atomic(a.out, old)
         else:
-            write_atomic(a.out, {"ok": False, "stale": True, "error": msg,
-                                 "error_ts": int(now.timestamp()), "error_count": err_count, "offline": offline,
-                                 "retry_after": retry_after, "source": cfg["source"], "city": city, "lang": lang})
+            bad = {"ok": False, "stale": True, "error": msg, "error_code": code, "manual_used": manual,
+                   "error_ts": int(now.timestamp()), "error_count": err_count, "offline": offline,
+                   "retry_after": retry_after, "source": cfg["source"], "city": city, "lang": lang}
+            bad["retry_ts"] = int(retry_time(bad))
+            write_atomic(a.out, bad)
         return 1
 
     finish(data, cfg, a, now)

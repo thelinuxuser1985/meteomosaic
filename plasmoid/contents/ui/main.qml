@@ -436,6 +436,17 @@ PlasmoidItem {
         run(script + " --lang=" + shellQuote(S.LOCALES[lang])
             + (om ? " --om-city=" + shellQuote(cityUrl.slice(3)) : " --city=" + shellQuote(cityUrl)))
     }
+    // Пауза после сбоя: до retryTs скрипт сайт не трогает. Кнопка пропускает её один раз (--retry).
+    readonly property real retryTs: stale && weather.retry_ts ? weather.retry_ts : 0
+    readonly property bool paused: retryTs > 0 && retryTs * 1000 > Date.now()
+    readonly property bool refreshBlocked: paused && (weather.manual_used === true || (weather.retry_after || 0) > 0)
+    // «rp5 не отвечает (503). Следующая попытка — после 18:40.»
+    readonly property string pauseText: {
+        if (!paused) return ""
+        var time = new Date(retryTs * 1000).toLocaleTimeString(Qt.locale(S.LOCALES[lang]), "HH:mm")
+        var site = (weather.source === "openmeteo" ? "Open-Meteo" : "rp5") + (weather.error_code ? " (" + weather.error_code + ")" : "")
+        return tr("retry_at").replace("{site}", site).replace("{time}", time)
+    }
     // rp5 не отвечает (не «нет сети») уже не первый раз — предлагаем погоду Open-Meteo для того же места
     readonly property bool offerOpenMeteo: weather !== null && weather.source === "rp5" && weather.stale === true
         && weather.offline !== true && (weather.error_count || 0) >= 2
@@ -629,9 +640,17 @@ PlasmoidItem {
             }
             PlasmaComponents.ToolButton {
                 icon.name: "view-refresh"
-                enabled: !root.busy
-                onClicked: root.run("systemctl --user start --no-block truecast.service")
+                enabled: !root.busy && !root.refreshBlocked
+                onClicked: root.run(root.script + " --retry")
                 QQC2.ToolTip.text: root.tr("refresh")
+                QQC2.ToolTip.visible: hovered
+            }
+            // как в календаре Plasma: настройки прямо из окна виджета
+            PlasmaComponents.ToolButton {
+                icon.name: "configure"
+                Accessible.name: root.tr("settings")
+                onClicked: Plasmoid.internalAction("configure").trigger()
+                QQC2.ToolTip.text: root.tr("settings")
                 QQC2.ToolTip.visible: hovered
             }
         }
@@ -652,8 +671,9 @@ PlasmoidItem {
             visible: !root.noCity && (root.stale || root.readError !== "" || root.cityError !== "" || !root.hasData)
             type: Kirigami.MessageType.Warning
             text: root.cityError !== "" ? root.cityError
-                  : !root.hasData ? root.tr("nodata") + ". " + root.tr("nodata_hint")
+                  : !root.hasData ? root.tr("nodata") + ". " + (root.pauseText !== "" ? root.pauseText : root.tr("nodata_hint"))
                   : root.stale ? root.tr("stale").replace("{age}", root.ageText(root.weather.updated_ts))
+                                 + (root.pauseText !== "" ? ". " + root.pauseText : "")
                                  + (root.offerOpenMeteo ? " " + root.tr("om_fb_note") : "")
                   : root.readError
             actions: [
