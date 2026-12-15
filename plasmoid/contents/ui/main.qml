@@ -436,6 +436,20 @@ PlasmoidItem {
         run(script + " --lang=" + shellQuote(S.LOCALES[lang])
             + (om ? " --om-city=" + shellQuote(cityUrl.slice(3)) : " --city=" + shellQuote(cityUrl)))
     }
+    // Кнопка «Обновить». Свежие данные скрипт не перезапрашивает (те же сроки, что MIN_INTERVAL и OM_EVERY) —
+    // вместо пустого запуска на несколько секунд показываем подпись рядом с кнопкой.
+    property bool freshNote: false
+    Timer { id: freshTimer; interval: 4000; onTriggered: root.freshNote = false }
+    function refreshNow() {
+        var limit = hasData && weather.source === "openmeteo" ? 3300 : 600
+        if (hasData && !stale && weather.lang === lang && Date.now() / 1000 - weather.updated_ts < limit) {
+            freshNote = true
+            freshTimer.restart()
+            return
+        }
+        freshNote = false
+        run(script + " --retry")
+    }
     // Пауза после сбоя: до retryTs скрипт сайт не трогает. Кнопка пропускает её один раз (--retry).
     readonly property real retryTs: stale && weather.retry_ts ? weather.retry_ts : 0
     readonly property bool paused: retryTs > 0 && retryTs * 1000 > Date.now()
@@ -632,6 +646,13 @@ PlasmoidItem {
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
+            PlasmaComponents.Label {
+                textFormat: Text.PlainText
+                visible: root.freshNote
+                text: root.tr("fresh")
+                opacity: 0.7
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+            }
             PlasmaComponents.BusyIndicator {
                 running: root.busy
                 visible: root.busy
@@ -641,7 +662,7 @@ PlasmoidItem {
             PlasmaComponents.ToolButton {
                 icon.name: "view-refresh"
                 enabled: !root.busy && !root.refreshBlocked
-                onClicked: root.run(root.script + " --retry")
+                onClicked: root.refreshNow()
                 QQC2.ToolTip.text: root.tr("refresh")
                 QQC2.ToolTip.visible: hovered
             }
