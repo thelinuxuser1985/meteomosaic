@@ -24,7 +24,8 @@ PlasmoidItem {
     property int busyCount: 0
     property double lastKick: 0
     property double lastLangKick: 0
-    onExpandedChanged: if (!expanded) showForecast = false
+    property bool showFacts: false
+    onExpandedChanged: if (!expanded) { showForecast = false; showFacts = false }
 
     // Язык и единицы: из настроек, «авто» — по системе.
     readonly property string localeName: Qt.locale().name
@@ -53,6 +54,15 @@ PlasmoidItem {
         if (d.precip_ok !== undefined) s += ", " + tr("v_tip_pr").replace("{p}", Math.round(d.precip_ok * 100))
         return s
     }
+    // Подсказка на завтра и таблица «Прогноз и факт» — из того же verify.json, только для текущего города.
+    readonly property bool verifyOwn: hasData && !!verifyRaw && verifyRaw.enabled === true && verifyRaw.city === weather.city
+    readonly property var tomorrowHint: {
+        var t = new Date(alertsTick)
+        t.setDate(t.getDate() + 1)
+        var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
+        return h && h.day === isoDate(t) ? h : null  // вчерашний вывод после полуночи не показываем
+    }
+    readonly property var factDays: verifyOwn && Plasmoid.configuration.verifyEnabled && verifyRaw.days ? verifyRaw.days : []
     // Предупреждения (alerts.json); относятся только к текущему городу и ещё не истекли.
     property var alertsRaw: null
     property double alertsTick: Date.now()
@@ -913,6 +923,18 @@ PlasmoidItem {
             }
         }
 
+        TomorrowHint {
+            Layout.fillWidth: true
+            Layout.topMargin: Kirigami.Units.smallSpacing
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
+            visible: root.tomorrowHint !== null
+            hint: root.tomorrowHint
+            lang: root.lang
+            tempUnit: root.units.temp
+            tr: root.tr
+            levelColor: root.levelColor
+        }
+
         // подробности: плитки 2×2 «значок — значение — подпись» (ветер, влажность, давление, осадки);
         // длинный текст переносится внутри плитки и не раздвигает окно
         GridLayout {
@@ -1342,6 +1364,20 @@ PlasmoidItem {
             }
         }
             }
+        }
+
+        // на рабочем столе высоту окна выбирает пользователь — там таблицы нет, как и кнопки прогноза
+        FactTable {
+            Layout.fillWidth: true
+            visible: root.factDays.length > 0 && !fullRep.adaptive
+            days: root.factDays
+            open: root.showFacts
+            onToggled: root.showFacts = !root.showFacts
+            foldMs: root.foldMs
+            lang: root.lang
+            tempUnit: root.units.temp
+            tr: root.tr
+            levelColor: root.levelColor
         }
 
         // подвал: источник

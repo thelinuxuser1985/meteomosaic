@@ -95,6 +95,18 @@ function tempDelta(c, unit, lang, signed) {
     return s + "°"
 }
 
+// Число ровно с одним знаком после запятой — для столбцов и подсказок («2,0», а не «2»)
+function oneDigit(v, lang) {
+    if (v === null || v === undefined) return "—"
+    var s = v.toFixed(1)
+    if (s === "-0.0") s = "0.0"
+    return (T[lang] || T.en).decimal === "," ? s.replace(".", ",") : s
+}
+function tempOne(c, unit, lang) {
+    return c === null || c === undefined ? "—" : oneDigit(unit === "f" ? c * 9 / 5 + 32 : c, lang) + "°"
+}
+function tempDeltaOne(c, unit, lang) { return oneDigit(unit === "f" ? c * 9 / 5 : c, lang) + "°" }
+
 // Штиль: скорость 0 или rp5 вместо направления пишет «ШТЛ» (на своём языке) и не даёт скорости.
 function isCalm(ms, dir, deg) {
     if (ms === null || ms === undefined) return !!dir && typeof deg !== "number"

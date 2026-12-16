@@ -952,7 +952,7 @@ def try_verify(extra, data, cfg, now):
             record_evening(extra, data, now)
         except Exception as e:  # сбой Open-Meteo не мешает ни погоде, ни истории rp5
             print("verify models error:", short_error(e), file=sys.stderr)
-    try_verify_metrics(data["city"], cfg, now)
+    try_verify_metrics(data["city"], cfg, now, data)
 
 
 # ---------- проверка точности: второй источник — модели Open-Meteo ----------
@@ -1226,6 +1226,7 @@ def compute_verify(city, now):
     nowts = now.timestamp()
     by_ts = {int(x["ts"]): x for x in obs}
     facts = day_facts(fc, obs)
+    table = {}  # день → прогноз rp5 накануне и факт (для таблицы виджета)
 
     acc = {}  # src → bucket → списки
     seen = set()
@@ -1252,6 +1253,9 @@ def compute_verify(city, now):
             seen.add((src, k, ts))
             b[k]["err"].append(p["temp"] - o["temp"])
             b[k]["days"].add(p["d"])
+            if src == "rp5" and k == "24":
+                table.setdefault(p["d"], {})["hours"] = table.get(p["d"], {}).get("hours", []) + [
+                    {"h": p["h"], "f": p["temp"], "o": o["temp"]}]
         got_date = datetime.fromtimestamp(got).astimezone().date()
         for day in rec.get("days") or []:
             d = day.get("d")
@@ -1268,6 +1272,8 @@ def compute_verify(city, now):
                 continue
             seen.add((src, k, "day", d))
             b[k]["pr"].append(f == o)
+            if src == "rp5" and k == "24":
+                table.setdefault(d, {})["pr"] = f == o
 
     out = {}
     for src, bs in acc.items():
@@ -1289,7 +1295,50 @@ def compute_verify(city, now):
     ready = [s for s in out if out[s]["ready"] and "mae" in out[s]["24"]]
     best = min(ready, key=lambda s: out[s]["24"]["mae"]) if ready else None
     return {"city": city, "updated_ts": int(nowts), "window_days": VERIFY_WINDOW, "min_days": VERIFY_MIN_DAYS,
-            "hit_c": VERIFY_HIT, "best": best, "sources": out}
+            "hit_c": VERIFY_HIT, "best": best, "sources": out, "days": verify_days(table, now)}
+
+
+def verify_days(table, now):
+    """Строки таблицы «Прогноз и факт» за 7 дней, новые сверху: средние по часам с замерами (f, o) и средняя ошибка
+    по часам (e) — она не равна разности средних; pr — осадки: угадали / нет / None (мало замеров)."""
+    out, first = [], (now.date() - timedelta(days=6)).isoformat()
+    for d in sorted(table, reverse=True):
+        hours = sorted(table[d].get("hours") or [], key=lambda x: x["h"])
+        if d < first or not hours:
+            continue
+        n = len(hours)
+        out.append({"d": d, "f": round(sum(x["f"] for x in hours) / n, 2), "o": round(sum(x["o"] for x in hours) / n, 2),
+                    "e": round(sum(abs(x["f"] - x["o"]) for x in hours) / n, 2), "pr": table[d].get("pr"), "hours": hours})
+    return out
+
+
+# Подсказка на завтра: насколько верить прогнозу осадков rp5 — по согласию с моделями. Сам прогноз — тот, что сейчас
+# в виджете; модели — из сегодняшнего вечернего запроса, до него из утреннего снимка. Отдельных запросов не делает.
+
+def tomorrow_hint(data, now):
+    """{day, tmin, tmax, ptype, precip, yes (сколько моделей обещают осадки), models, ts}; нет данных — None."""
+    city, day, today = data.get("city"), (now.date() + timedelta(days=1)).isoformat(), now.date().isoformat()
+    own = next((x for x in data.get("days") or [] if x.get("date") == day), None)
+    if own is None or own.get("tmax") is None or own.get("tmin") is None:
+        return None
+    models, ts = {}, 0
+    for x in _read_jsonl(os.path.join(VERIFY_DIR, "forecasts.jsonl")):
+        if x.get("city") == city and str(x.get("src", "")).startswith("om:") and x.get("got", "")[:10] == today:
+            for d in x.get("days") or []:
+                if d.get("d") == day:
+                    models[x["src"]], ts = d, x.get("ts") or 0
+    for x in _read_jsonl(os.path.join(VERIFY_DIR, "evening.jsonl")):
+        if x.get("city") == city and x.get("got", "")[:10] == today and x.get("day") == day:
+            models.update({k: v for k, v in (x.get("src") or {}).items() if k.startswith("om:")})
+            ts = x.get("ts") or 0
+    wet = {src: _forecast_precip(d, src) for src, d in models.items()}
+    if len(wet) < len(OM_MODELS) or None in wet.values():
+        return None  # судить о согласии не по чему
+    return {"day": day, "tmin": own["tmin"], "tmax": own["tmax"],
+            "ptype": own.get("ptype") if (own.get("pint") or 0) > 0 else None, "precip": own.get("precip") or "",
+            "yes": sum(wet.values()), "ts": int(ts),
+            "models": [{"src": src, "tmin": models[src].get("tmin"), "tmax": models[src].get("tmax"),
+                        "pr": models[src].get("pr")} for _, src in OM_MODELS]}
 
 
 def verify_report(res):
@@ -1318,7 +1367,7 @@ def verify_report(res):
     return "\n".join(lines)
 
 
-def try_verify_metrics(city, cfg, now):
+def try_verify_metrics(city, cfg, now, data=None):
     """Пишет verify.json; флаги enabled/models — для виджета (он показывает настоящее состояние согласия)."""
     try:
         if cfg.get("source") == OM_SOURCE:  # у Open-Meteo нет станции-эталона — проверка недоступна
@@ -1330,6 +1379,13 @@ def try_verify_metrics(city, cfg, now):
             return None
         res = compute_verify(city, now)
         res.update(enabled=True, models=bool(cfg.get("verify_models")))
+        if cfg.get("verify_models"):
+            data = data or read_old(OUT_PATH) or {}
+            if data.get("city") == city:
+                try:
+                    res["hint"] = tomorrow_hint(data, now)
+                except Exception as e:  # подсказка не должна отменять метрики
+                    print("hint error:", short_error(e), file=sys.stderr)
         write_atomic(VERIFY_OUT, res)
         return res
     except Exception as e:
