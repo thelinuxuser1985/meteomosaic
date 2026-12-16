@@ -35,7 +35,7 @@ Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
 
 ## How it works
 
-`truecast` (Python, one request every 30 min via a systemd **user** timer, gzip, no retries) parses the page and writes
+`truecast` (Python, one request every 30 min via a systemd **user** timer, plus the station archive page once a day for the accuracy check; gzip, no retries) parses the page and writes
 `~/.cache/truecast/data.json`; the widget only reads that file. Settings of the script: `~/.config/truecast/config.json`.
 Parsing is language-independent (CSS classes, not words).
 

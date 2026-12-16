@@ -540,6 +540,15 @@ def obs_text(soup):
     return re.sub(r"\s+", " ", link.get_text(" ", strip=True))[:600]
 
 
+def archive_url(soup):
+    """Ссылка информера на архив станции (на языке страницы), по https и с закодированными буквами."""
+    link = soup.select_one("#archiveString a.ArchiveStrLink")
+    u = urllib.parse.urlsplit(link.get("href") or "") if link else None
+    if u is None or not HOST_RE.match(u.hostname or ""):
+        return None
+    return "https://%s%s" % (u.hostname, urllib.parse.quote(urllib.parse.unquote(u.path), safe="/(),'"))
+
+
 def obs_time(now, age_min):
     """Время замера: «N минут назад» — округляем до получаса (сроки METAR :00/:30); «N часов назад» rp5 округляет
     до ближайшего часа (в 19:53 замер 17:00 подписан «3 часа назад»), поэтому и мы — до ближайшего часа."""
@@ -612,12 +621,100 @@ def same_obs(a, b):
 
 
 def unique_obs(rows):
-    """Замеры одного города по времени, без повторов (остаётся первый: его возраст был меньше и точнее)."""
+    """Замеры одного города по времени, без повторов (остаётся первый: его возраст был меньше и точнее).
+    Архив станции точнее информера (время известно, а не «N часов назад»): рядом с ним замер информера не нужен."""
+    arch = [x["ts"] for x in rows if x.get("src") == "arch"]
     out = []
     for x in sorted(rows, key=lambda x: x["ts"]):
-        if not (out and same_obs(out[-1], x)):
+        if x.get("src") != "arch" and any(abs(x["ts"] - t) <= OBS_COVER for t in arch):
+            continue
+        if x.get("src") == "arch" or not (out and same_obs(out[-1], x)):
             out.append(x)
     return out
+
+
+# Архив станции: обычная страница rp5 по ссылке из информера — замеры за последние сутки, включая время, когда
+# компьютер спал. Один запрос в сутки (~15 КБ) и только при включённой проверке точности.
+ARCH_STATE = os.path.join(VERIFY_DIR, "archive_state.json")
+ARCH_EVERY = 18 * 3600
+ARCH_RETRY = 3 * 3600   # после сбоя; дальше 6 → 12 → 18 ч
+
+
+def parse_archive(text, city, lang, now):
+    """Страница архива → замеры [{t, ts, temp, ww, w1, w2, …}]. Столбцы — по обозначениям T, WW, W1, W2 (на всех языках
+    сайта одинаковы), дата — по числу месяца: строки идут от новых к старым."""
+    table = BeautifulSoup(text, PARSER).find(id="archiveTable")
+    rows = table.find_all("tr") if table else []
+    if not rows:
+        raise ParseError("no station archive table")
+    head = [c.get_text(strip=True) for c in rows[0].find_all("td", recursive=False)][1:]
+    idx = {k: head.index(k) for k in ("T", "WW", "W1", "W2")}
+    day, out = None, []
+    for tr in rows[1:]:
+        cells = tr.find_all("td", recursive=False)
+        extra = len(cells) - len(head)  # 2 — дата и час, 1 — только час
+        if extra not in (1, 2):
+            continue
+        if extra == 2:
+            nums = {int(n) for n in re.findall(r"(?<!\d)\d{1,2}(?!\d)", cells[0].get_text(" "))}
+            # город может быть в другом поясе: первая дата — сегодня, вчера или завтра; следующие — раньше
+            tries = [now.date() + timedelta(days=k) for k in (0, -1, 1)] if day is None \
+                else [day - timedelta(days=k) for k in range(1, 8)]
+            day = next((d for d in tries if d.day in nums), None)
+            if day is None:
+                raise ParseError("station archive date not recognized")
+        m = re.match(r"(\d{1,2})(?::(\d\d))?$", cells[extra - 1].get_text(strip=True))
+        vals = cells[extra:]
+        el = vals[idx["T"]].find(class_="t_0")
+        temp = num(el.get_text()) if el else None
+        if day is None or not m or temp is None:
+            continue
+        t = datetime(day.year, day.month, day.day, int(m.group(1)), int(m.group(2) or 0)).astimezone()
+        rec = {"city": city, "src": "arch", "t": t.isoformat(timespec="minutes"), "ts": int(t.timestamp()),
+               "temp": temp, "lang": lang, "got": now.isoformat(timespec="seconds")}
+        for k in ("WW", "W1", "W2"):
+            v = re.sub(r"\s+", " ", vals[idx[k]].get_text(" ", strip=True))
+            if v:
+                rec[k.lower()] = v[:200]
+        out.append(rec)
+    return out
+
+
+def record_archive(extra, data, now):
+    """Раз в сутки дописывает в observations.jsonl замеры из архива станции."""
+    url, city, ts = (extra or {}).get("archive_url"), data["city"], now.timestamp()
+    if not url:
+        return
+    state = read_old(ARCH_STATE) or {}
+    st = state.get(city) or {}
+    if ts < (st.get("next_ts") or 0):
+        return
+    time.sleep(2)  # robots.txt сайта просит паузу между запросами
+    slept = suspended_s()
+    try:
+        rows = parse_archive(fetch(url, data["lang"])[0], city, data["lang"], now)
+    except Exception as e:
+        if not is_offline(e):
+            n = int(st.get("errors") or 0) + 1
+            pause = min(ARCH_RETRY * 2 ** (n - 1), ARCH_EVERY)
+            if isinstance(e, urllib.error.HTTPError) and e.code in (429, 503):
+                try:
+                    pause = max(pause, min(int(e.headers.get("Retry-After") or 0), 86400))
+                except ValueError:
+                    pass
+            state[city] = {"errors": n, "next_ts": int(ts + pause), "error": short_error(e)}
+            write_atomic(ARCH_STATE, state)
+        raise
+    if suspended_s() - slept > SLEEP_GAP:
+        return  # дата «сегодня» уже неверна, повторим при следующем обновлении
+    opath = os.path.join(VERIFY_DIR, "observations.jsonl")
+    have = {x.get("ts") for x in _read_jsonl(opath) if x.get("city") == city and x.get("src") == "arch"}
+    for x in sorted(rows, key=lambda x: x["ts"]):
+        if x["ts"] not in have:
+            _append_jsonl(opath, x)
+    state = {c: v for c, v in state.items() if ts - (v.get("next_ts") or 0) < 7 * 86400}
+    state[city] = {"errors": 0, "next_ts": int(ts + ARCH_EVERY)}
+    write_atomic(ARCH_STATE, state)
 
 
 def record_verify(extra, data, now):
@@ -671,6 +768,10 @@ def try_verify(extra, data, cfg, now):
         record_verify(extra, data, now)
     except Exception as e:  # история точности не должна ломать обновление погоды
         print("verify error:", short_error(e), file=sys.stderr)
+    try:
+        record_archive(extra, data, now)
+    except Exception as e:
+        print("verify archive error:", short_error(e), file=sys.stderr)
     if cfg.get("verify_models"):
         try:
             record_models(data, now)
@@ -845,9 +946,9 @@ PRECIP_WORDS = {
            "precipita"),
     "tr": ("yağmur", "çisenti", "sağanak", "dolu", "yağış", "kar"),
     "ar": ("مطر", "أمطار", "ثلج", "ثلوج", "رذاذ", "زخة", "زخات", "هطول"),
-    "cn": ("雨", "雪", "冰雹", "霰", "降水"),
+    "cn": ("雨", "雪", "冰雹", "霰", "降水", "阵性"),
 }
-PRECIP_NEG = ("без осадк", "без опад", "без ападк", "without precipitation", "ohne niederschl", "sin precipitaci",
+PRECIP_NEG = ("без осадк", "осадками или без", "без опад", "без ападк", "without precipitation", "ohne niederschl", "sin precipitaci",
               "sans précipitation", "sem precipita", "fără precipita", "yağışsız", "无降水")
 _WIND_TAIL = re.compile(r"\(\s*\d[^()]*\)")  # последняя группа единиц ветра «(3 Bft)» / «(3蒲福风级)»
 
@@ -910,11 +1011,25 @@ def _wet_hours(fc):
 
 def day_facts(fc, obs):
     """Осадки по дням: день → (были / не было / None — мало замеров, число замеров). obs — после unique_obs."""
-    wet, days = _wet_hours(fc), {}
+    wet, days, doubt = _wet_hours(fc), {}, set()
     for x in obs:
-        p = obs_precip(x.get("text", ""), x.get("lang", ""))
+        d, lang = str(x.get("t", ""))[:10], x.get("lang", "")
+        if x.get("src") == "arch":
+            if lang not in PRECIP_WORDS:
+                continue
+            p = bool(obs_precip(x.get("ww", ""), lang))
+            if obs_precip(x.get("w1", ""), lang) or obs_precip(x.get("w2", ""), lang):
+                # W1/W2 — погода между сроками: за 6 ч в 00, 06, 12, 18 UTC, иначе за 3 ч
+                start = x["ts"] - (6 if x["ts"] % 21600 == 0 else 3) * 3600
+                first = datetime.fromtimestamp(start).astimezone().date().isoformat()
+                if first == d:
+                    p = True
+                else:
+                    doubt |= {first, d}  # до или после полуночи — неизвестно: «не было» сказать нельзя
+        else:
+            p = obs_precip(x.get("text", ""), lang)
         if p is not None:
-            days.setdefault(str(x.get("t", ""))[:10], []).append(p)
+            days.setdefault(d, []).append(p)
     out = {}
     for d, ps in days.items():
         if any(ps):
@@ -922,7 +1037,7 @@ def day_facts(fc, obs):
             continue
         hours = wet.get(d, ())
         seen = sum(any(abs(x["ts"] - h) <= OBS_COVER for x in obs) for h in hours)
-        enough = len(ps) >= VERIFY_DAY_OBS and seen >= WET_COVER * len(hours)
+        enough = d not in doubt and len(ps) >= VERIFY_DAY_OBS and seen >= WET_COVER * len(hours)
         out[d] = (False if enough else None, len(ps))
     return out
 
@@ -1107,6 +1222,7 @@ def build(html_text, now, city, lang, final_url):
                  for x in days],
         "obs_age": parse_obs_age(soup),
         "obs_text": obs_text(soup),
+        "archive_url": archive_url(soup),
     }
 
     return {
