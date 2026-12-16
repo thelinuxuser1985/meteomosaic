@@ -44,6 +44,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime, timedelta, timezone
 
 from bs4 import BeautifulSoup
@@ -73,7 +74,9 @@ OLD_CITY_PATH = os.path.join(CONFIG_DIR, "city.txt")
 # проверка точности прогноза: история не в кэше, чтобы переживала очистку ~/.cache
 VERIFY_DIR = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"),
                           "truecast", "verify")
+SLEEP_GAP = 60  # с: сон длиннее этого посреди запроса — время запуска больше не годится
 VERIFY_KEEP_DAYS = 90  # записи старше — удаляются
+OBS_SAME = 2 * 3600  # с: одинаковые замеры ближе этого — один и тот же
 VERIFY_LEAD = (12, 60)  # часов вперёд: какие точки прогноза запоминать (для сравнений +24 и +48 ч)
 OBS_MAX_AGE = 6 * 60  # минут: замер станции старше — не записываем
 # Точный список доменов rp5 (проверены 2026-12-06; rp5.co.za указан на страницах сайта, но не отвечал).
@@ -595,6 +598,28 @@ def _prune_jsonl(path, now):
         raise
 
 
+def obs_body(x):
+    """Замер без слов «N часов назад»: текст от температуры до конца."""
+    text = x.get("text") or ""
+    m = re.search(r"[+\-−]?\s?\d+(?:[.,]\d+)?\s*°\s*C", text)
+    return text[m.start():] if m else text
+
+
+def same_obs(a, b):
+    """Один и тот же замер, записанный дважды: rp5 округляет «N часов назад», и время съезжает на час-два."""
+    return (abs(a["ts"] - b["ts"]) <= OBS_SAME and a.get("temp") == b.get("temp")
+            and bool(obs_body(a)) and obs_body(a) == obs_body(b))
+
+
+def unique_obs(rows):
+    """Замеры одного города по времени, без повторов (остаётся первый: его возраст был меньше и точнее)."""
+    out = []
+    for x in sorted(rows, key=lambda x: x["ts"]):
+        if not (out and same_obs(out[-1], x)):
+            out.append(x)
+    return out
+
+
 def record_verify(extra, data, now):
     """Шаги 1–2 проверки точности: раз в сутки снимок прогноза, при каждом обновлении — новый замер станции.
     Время — по часам компьютера (часовой пояс города не известен; см. README)."""
@@ -631,11 +656,12 @@ def record_verify(extra, data, now):
         return
     t = obs_time(now, age)
     key = t.isoformat(timespec="minutes")
-    if any(x.get("city") == city and x.get("t") == key for x in _read_jsonl(opath)):
+    rec = {"city": city, "t": key, "ts": int(t.timestamp()), "temp": temp,
+           "text": extra.get("obs_text", ""), "lang": data["lang"], "got": now.isoformat(timespec="seconds")}
+    if any(x.get("city") == city and (x.get("t") == key or (x.get("ts") and same_obs(x, rec)))
+           for x in _read_jsonl(opath)):
         return
-    _append_jsonl(opath, {"city": city, "t": key, "ts": int(t.timestamp()), "temp": temp,
-                          "text": extra.get("obs_text", ""), "lang": data["lang"],
-                          "got": now.isoformat(timespec="seconds")})
+    _append_jsonl(opath, rec)
 
 
 def try_verify(extra, data, cfg, now):
@@ -648,6 +674,7 @@ def try_verify(extra, data, cfg, now):
     if cfg.get("verify_models"):
         try:
             record_models(data, now)
+            record_evening(extra, data, now)
         except Exception as e:  # сбой Open-Meteo не мешает ни погоде, ни истории rp5
             print("verify models error:", short_error(e), file=sys.stderr)
     try_verify_metrics(data["city"], cfg, now)
@@ -655,7 +682,8 @@ def try_verify(extra, data, cfg, now):
 
 # ---------- проверка точности: второй источник — модели Open-Meteo ----------
 # Только с согласия пользователя (verify_models): в api.open-meteo.com уходят координаты города (до сотых, ~1 км) и IP.
-# Один запрос в сутки на город (стоимость 1,5 из 10 000 бесплатных в сутки на IP), в момент снимка rp5 — чтобы
+# Два запроса в сутки на город (по 1,5 из 10 000 бесплатных в сутки на IP): утром, в момент снимка rp5, и вечером
+# для подсказки на завтра (record_evening). Утренний снимок — вместе с rp5, чтобы
 # сравнивать прогнозы, выпущенные к одному времени. Данные CC BY 4.0: «Weather data by Open-Meteo.com».
 
 OM_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
@@ -663,6 +691,9 @@ OM_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
           "&models=%s&forecast_days=4&timezone=auto&timeformat=unixtime")
 OM_MODELS = (("ecmwf_ifs025", "om:ecmwf"), ("dwd_icon_seamless", "om:icon"), ("ncep_gfs_seamless", "om:gfs"))
 OM_STATE = os.path.join(VERIFY_DIR, "openmeteo_state.json")
+EVENING_HOUR = 18       # вечерний запрос к моделям — с 18:00 плюс сдвиг установки
+EVENING_SPREAD = 120    # мин
+EVENING_FRESH = 3 * 3600
 OM_RETRY = 3600         # после сбоя: 1 ч → 2 → 4 → 6 ч
 OM_RETRY_MAX = 6 * 3600
 
@@ -717,10 +748,22 @@ def record_models(data, now):
     if any(x.get("city") == city and str(x.get("src", "")).startswith("om:") and x.get("got", "")[:10] == today
            for x in rows):
         return
+    got = fetch_models(lat, lon, now)
+    if got is None:
+        return
+    for src, (pts, days) in got.items():
+        _append_jsonl(fpath, {"city": city, "src": src, "got": now.isoformat(timespec="seconds"),
+                              "ts": int(now.timestamp()), "lat": round(lat, 2), "lon": round(lon, 2),
+                              "points": pts, "days": days})
+
+
+def fetch_models(lat, lon, now):
+    """Запрос к Open-Meteo с паузой после сбоев → {src: (points, days)}; None — пауза или сон посреди запроса."""
     st = read_old(OM_STATE) or {}
     ts = now.timestamp()
     if ts < (st.get("next_ts") or 0):
-        return
+        return None
+    slept = suspended_s()
     try:
         feed = json.loads(fetch_raw(OM_URL % (lat, lon, ",".join(m for m, _ in OM_MODELS))))
     except Exception as e:
@@ -734,24 +777,57 @@ def record_models(data, now):
         if not is_offline(e):  # «нет сети» паузу не включает
             write_atomic(OM_STATE, {"errors": n, "next_ts": int(ts + pause), "error": short_error(e)})
         raise
-    got = now.isoformat(timespec="seconds")
-    for src, (pts, days) in parse_models(feed, now).items():
-        _append_jsonl(fpath, {"city": city, "src": src, "got": got, "ts": int(ts),
-                              "lat": round(lat, 2), "lon": round(lon, 2), "points": pts, "days": days})
-    if st:
+    if st.get("errors"):
         write_atomic(OM_STATE, {"errors": 0, "next_ts": 0})
+    if suspended_s() - slept > SLEEP_GAP:
+        return None  # время снимка уже неверно, повторим при следующем обновлении
+    return parse_models(feed, now)
+
+
+def evening_start(city, now):
+    """Начало вечернего запроса: EVENING_HOUR плюс постоянный для этой установки сдвиг до двух часов, чтобы все
+    установки не обращались к сервису разом. Номер компьютера наружу не уходит — только сдвигает время."""
+    shift = int(hashlib.sha256(("%s %s" % (city, uuid.getnode())).encode()).hexdigest(), 16) % EVENING_SPREAD
+    return now.replace(hour=EVENING_HOUR, minute=0, second=0, microsecond=0) + timedelta(minutes=shift)
+
+
+def record_evening(extra, data, now):
+    """Раз в сутки вечером — прогноз rp5 и моделей на завтра к одному времени, для подсказки на завтра.
+    Отдельный файл: метрики точности по-прежнему считаются только по утренним снимкам."""
+    city, lat, lon = data.get("city"), data.get("lat"), data.get("lon")
+    if not extra or lat is None or lon is None or now < evening_start(city, now):
+        return
+    path = os.path.join(VERIFY_DIR, "evening.jsonl")
+    today = now.date().isoformat()
+    if any(x.get("city") == city and x.get("got", "")[:10] == today for x in _read_jsonl(path)):
+        return
+    if any(x.get("city") == city and x.get("src") and now.timestamp() - x.get("ts", 0) < EVENING_FRESH
+           for x in _read_jsonl(os.path.join(VERIFY_DIR, "forecasts.jsonl"))):
+        return  # компьютер включили вечером: дневной снимок моделей и так свежий
+    got = fetch_models(lat, lon, now)
+    if not got:
+        return
+    day = (now.date() + timedelta(days=1)).isoformat()
+    srcs = {src: x for src, (_, days) in got.items() for x in days if x["d"] == day}
+    srcs.update({"rp5": x for x in extra["days"] if x["d"] == day})
+    _append_jsonl(path, {"city": city, "got": now.isoformat(timespec="seconds"), "ts": int(now.timestamp()),
+                         "day": day, "src": srcs})
+    _prune_jsonl(path, now)
 
 
 # ---------- проверка точности: сравнение и метрики (шаги 3–4) ----------
 # Эталон — замер станции rp5 (observations.jsonl). Прогнозная точка сравнивается с замером в пределах ±30 мин;
 # заблаговременность 12–36 ч → «+24», 36–60 ч → «+48». Нет замеров (компьютер выключен) — точка пропускается.
 # Осадки — по дням (завтра → «+24», послезавтра → «+48»): «были», если хоть один замер дня сообщает об осадках,
-# «не было» — только если за день есть не меньше VERIFY_DAY_OBS замеров без осадков. Это приближение: станция видит
+# «не было» — только если за день есть не меньше VERIFY_DAY_OBS замеров без осадков и ими проверены часы, на которые
+# осадки обещал хоть один источник (иначе ночной снег при выключенном компьютере считался бы ложной тревогой). Это приближение: станция видит
 # погоду лишь в сроки наблюдений (явления «в срок или за последний час»), короткий дождь между сроками может не попасть.
 
 VERIFY_OUT = os.path.join(CACHE_DIR, "verify.json")
 VERIFY_WINDOW = 30      # дней в метриках
 VERIFY_MIN_DAYS = 7     # меньше — метрики не показываем («собираю данные: N из 7 дней»)
+OBS_COVER = 5400        # с: замер отвечает за часы в пределах ±1,5 ч (станции SYNOP сообщают раз в 3 ч)
+WET_COVER = 0.75        # доля часов обещанных осадков, которую надо проверить замерами, чтобы сказать «не было»
 VERIFY_DAY_OBS = 4      # замеров за день, чтобы считать «осадков не было»
 VERIFY_HIT = 2.0        # °C: «попадание»
 OM_PRECIP_MM = 0.3      # мм за сутки: модель обещает осадки
@@ -818,27 +894,49 @@ def _forecast_precip(day, src):
     return None if pr is None else pr >= OM_PRECIP_MM
 
 
+def _wet_hours(fc):
+    """День → часы (unix), на которые хоть один источник накануне или за два дня обещал осадки."""
+    out = {}
+    for rec in fc:
+        src = rec.get("src") or "rp5"
+        got = datetime.fromtimestamp(rec.get("ts") or 0).astimezone().date()
+        wet = {x["d"] for x in rec.get("days") or [] if x.get("d") and _forecast_precip(x, src)
+               and (datetime.fromisoformat(x["d"]).date() - got).days in (1, 2)}
+        for p in rec.get("points") or []:
+            if p.get("d") in wet and (p.get("pr") or (p.get("pt") and p.get("pi"))):
+                out.setdefault(p["d"], set()).add(_point_ts(p["d"], p["h"]))
+    return out
+
+
+def day_facts(fc, obs):
+    """Осадки по дням: день → (были / не было / None — мало замеров, число замеров). obs — после unique_obs."""
+    wet, days = _wet_hours(fc), {}
+    for x in obs:
+        p = obs_precip(x.get("text", ""), x.get("lang", ""))
+        if p is not None:
+            days.setdefault(str(x.get("t", ""))[:10], []).append(p)
+    out = {}
+    for d, ps in days.items():
+        if any(ps):
+            out[d] = (True, len(ps))
+            continue
+        hours = wet.get(d, ())
+        seen = sum(any(abs(x["ts"] - h) <= OBS_COVER for x in obs) for h in hours)
+        enough = len(ps) >= VERIFY_DAY_OBS and seen >= WET_COVER * len(hours)
+        out[d] = (False if enough else None, len(ps))
+    return out
+
+
 def compute_verify(city, now):
     """Шаги 3–4: сравнение снимков прогноза с замерами станции и метрики за VERIFY_WINDOW дней по каждому источнику."""
     fc = [x for x in _read_jsonl(os.path.join(VERIFY_DIR, "forecasts.jsonl")) if x.get("city") == city]
     obs = [x for x in _read_jsonl(os.path.join(VERIFY_DIR, "observations.jsonl"))
            if x.get("city") == city and isinstance(x.get("temp"), (int, float)) and x.get("ts")]
+    obs = unique_obs(obs)
     edge = now.timestamp() - VERIFY_WINDOW * 86400
     nowts = now.timestamp()
     by_ts = {int(x["ts"]): x for x in obs}
-    # осадки по дням: день → (замеров, был ли хоть один с осадками; None — словаря языка нет)
-    day_obs = {}
-    for x in obs:
-        d = str(x.get("t", ""))[:10]
-        p = obs_precip(x.get("text", ""), x.get("lang", ""))
-        n, any_p = day_obs.get(d, (0, False))
-        day_obs[d] = (n + (p is not None), any_p or bool(p))
-
-    def fact_precip(d):
-        n, any_p = day_obs.get(d, (0, False))
-        if any_p:
-            return True
-        return False if n >= VERIFY_DAY_OBS else None
+    facts = day_facts(fc, obs)
 
     acc = {}  # src → bucket → списки
     seen = set()
@@ -876,7 +974,7 @@ def compute_verify(city, now):
             if (k is None or d >= now.date().isoformat() or _point_ts(d, 0) < edge
                     or (src, k, "day", d) in seen):
                 continue
-            f, o = _forecast_precip(day, src), fact_precip(d)
+            f, o = _forecast_precip(day, src), facts.get(d, (None, 0))[0]
             if f is None or o is None:
                 continue
             seen.add((src, k, "day", d))
@@ -1464,14 +1562,27 @@ def is_offline(e):
         errno.ENETUNREACH, errno.ENETDOWN, errno.EHOSTUNREACH, errno.EADDRNOTAVAIL)
 
 
-def load_waiting_net(city, lang, now, cfg=None):
-    """Загрузка (rp5 или Open-Meteo), но если сети нет — ждём её до NET_WAIT секунд, повторяя каждые NET_WAIT_STEP."""
+def suspended_s():
+    """Сколько секунд с загрузки компьютер провёл во сне (BOOTTIME считает сон, MONOTONIC — нет)."""
+    return time.clock_gettime(time.CLOCK_BOOTTIME) - time.clock_gettime(time.CLOCK_MONOTONIC)
+
+
+def load_waiting_net(city, lang, cfg=None):
+    """Загрузка (rp5 или Open-Meteo), но если сети нет — ждём её до NET_WAIT секунд, повторяя каждые NET_WAIT_STEP.
+    Возвращает (данные, город, время загрузки). Если компьютер уснул посреди запроса (проснулся с закрытой крышкой
+    и тут же уснул снова), время запуска уже неверно — загружаем ещё раз со свежим временем."""
     end = time.monotonic() + NET_WAIT
     while True:
+        now, slept = datetime.now().astimezone(), suspended_s()
         try:
             if cfg is not None and cfg.get("source") == OM_SOURCE:
-                return om_load(cfg, lang, now), city
-            return load_and_build(city, lang, now)
+                data, canon = om_load(cfg, lang, now), city
+            else:
+                data, canon = load_and_build(city, lang, now)
+            if suspended_s() - slept > SLEEP_GAP and time.monotonic() < end:
+                print("the computer slept during the request, loading again", file=sys.stderr)
+                continue
+            return data, canon, now
         except Exception as e:
             if not is_offline(e) or time.monotonic() + NET_WAIT_STEP > end:
                 raise
@@ -3008,6 +3119,7 @@ def main():
     om_src = cfg["source"] == OM_SOURCE
     # поездки: место по IP (не чаще раза в 6 ч или при смене сети); найденный пункт сразу становится городом
     if cfg.get("auto_location") and not a.html:
+        slept = suspended_s()
         try:
             got = try_locate(cfg, now, force=a.locate)
         except Exception as e:
@@ -3018,8 +3130,10 @@ def main():
             if not om_src and canon != cfg["city"]:
                 cfg["city"] = canon
                 save_config(cfg)
-            finish(data, cfg, a, now)
-            return 0
+            if suspended_s() - slept <= SLEEP_GAP:
+                finish(data, cfg, a, now)
+                return 0
+            city = current_city(cfg)  # уснули посреди запроса: данные загружаем заново
     if not city and not a.html:
         # город ещё не выбран (новая установка): на сайт не ходим, виджет предложит выбрать город
         if not (old and old.get("no_city") and old.get("lang") == lang and old.get("source") == cfg["source"]):
@@ -3053,7 +3167,7 @@ def main():
             with open(a.html, encoding="utf-8") as f:
                 data = build(f.read(), now, city, lang, city)
         else:
-            data, canon = load_waiting_net(city, lang, now, cfg)
+            data, canon, now = load_waiting_net(city, lang, cfg)
             if not om_src and canon != city:  # прежний адрес был в виде названия: запоминаем номер
                 cfg["city"] = canon
                 save_config(cfg)

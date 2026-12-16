@@ -56,7 +56,7 @@ Parsing is language-independent (CSS classes, not words).
   available per point, so the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.weather.gov`.
   Without the permission nothing is sent and official US alerts are not shown.
 * **Forecast accuracy check with weather models, only if you allow it** (off by default; settings → Forecast accuracy, or `truecast --verify-models 1`):
-  once a day the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.open-meteo.com` to save
+  twice a day the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.open-meteo.com` to save
   the ECMWF, ICON and GFS forecasts next to the rp5 forecast and compare them with the station. Weather data by
   [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 * **Open-Meteo as the weather source, only if you choose it** (settings → City → Weather source, or the button shown when

@@ -882,7 +882,9 @@ PlasmoidItem {
                 }
                 PlasmaComponents.Label {
                     textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                    text: root.hasData ? root.tr("feels") + " " + S.temp(root.weather.current.feels, root.units.temp) : ""
+                    // rp5 показывает «ощущается как» не всегда: без значения строки нет
+                    visible: root.hasData && typeof root.weather.current.feels === "number"
+                    text: visible ? root.tr("feels") + " " + S.temp(root.weather.current.feels, root.units.temp) : ""
                     opacity: 0.75
                 }
             }

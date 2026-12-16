@@ -5,8 +5,7 @@ from datetime import datetime
 sp=importlib.util.spec_from_file_location("tc","src/truecast.py"); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
 R=lambda f:m._read_jsonl(os.path.join(m.VERIFY_DIR,f)); C=m.load_config()["city"]
 fc=[x for x in R("forecasts.jsonl") if x["city"]==C]; obs=[x for x in R("observations.jsonl") if x["city"]==C]
-fact={}
-for o in obs: fact.setdefault(o["t"][:10],[]).append(m.obs_precip(o.get("text",""),o.get("lang","")))
+obs=m.unique_obs(obs); fact=m.day_facts(fc,obs)
 T={}; P={}
 for r in sorted(fc,key=lambda x:x["ts"]):
     s=r.get("src") or "rp5"; g=datetime.fromtimestamp(r["ts"]).date()
@@ -17,7 +16,7 @@ for r in sorted(fc,key=lambda x:x["ts"]):
         if m._bucket((ts-r["ts"])/3600)=="24": T.setdefault(int(ts),{}).setdefault(s,p["temp"])
 print("ОСАДКИ накануне (прогноз, мм, мин, макс) и факт")
 for d in sorted(P):
-    f=fact.get(d,[]); print(d,P[d],"факт",True if any(f) else (False if len(f)>=4 else None),len(f))
+    print(d,P[d],"факт, замеров:",*fact.get(d,(None,0)))
 by={int(o["ts"]):o["temp"] for o in obs}
 E={}; sp_=[]
 for ts,v in sorted(T.items()):
