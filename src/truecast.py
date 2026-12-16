@@ -405,6 +405,9 @@ def summarize_day(day, cols):
     # главное явление дня — самое сильное
     pmain = max(precips, key=lambda p: p[1]) if precips else (None, 0, "")
     winds = [c["wind"] for c in cols if c.get("wind") is not None]
+    # направление — от часа с самым сильным ветром (его скорость и показываем), из равных — ближе к 14 ч;
+    # «штиль» остаётся, только если ветра нет весь день
+    wref = max(cols, key=lambda c: (c.get("wind") or 0, -abs(c["hour"] - 14)))
     gusts = [c["gust"] for c in cols if c.get("gust") is not None]
     press = [c["pressure"] for c in cols if c.get("pressure") is not None]
     hums = [c["hum"] for c in cols if c.get("hum") is not None]
@@ -417,7 +420,7 @@ def summarize_day(day, cols):
         "ptype": pmain[0], "pint": pmain[1],
         "wind_max": max(winds) if winds else None,
         "gust_max": max(gusts) if gusts else None,
-        "wind_dir": ref.get("dir", ""),
+        "wind_dir": wref.get("dir", ""),
         "pressure": round(sum(press) / len(press)) if press else None,
         "humidity": round(sum(hums) / len(hums)) if hums else None,
     }

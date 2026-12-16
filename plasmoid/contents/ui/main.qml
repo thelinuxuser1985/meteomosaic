@@ -924,9 +924,10 @@ PlasmoidItem {
             rowSpacing: Kirigami.Units.largeSpacing
             readonly property var cur: root.hasData ? root.weather.current : ({})
             readonly property bool hasDeg: typeof cur.wind_deg === "number"
+            readonly property bool calm: S.isCalm(cur.wind, cur.wind_dir, cur.wind_deg)
             readonly property var dew: S.dewPoint(cur.temp, cur.humidity)
             readonly property string windFull:
-                (cur.wind_dir ? cur.wind_dir + ", " : "") + S.wind(cur.wind, root.units.wind, root.lang)
+                (calm ? root.tr("calm") : (cur.wind_dir ? cur.wind_dir + ", " : "") + S.wind(cur.wind, root.units.wind, root.lang))
                 + (cur.gust ? ", " + root.tr("gusts") + " " + S.wind(cur.gust, root.units.wind, root.lang) : "")
 
             // ветер: стрелка направления; полный текст — в подсказке
@@ -934,15 +935,16 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.alignment: Qt.AlignTop
-                value: (details.hasDeg || !details.cur.wind_dir ? "" : details.cur.wind_dir + ", ")
+                value: details.calm ? root.tr("calm") : (details.hasDeg || !details.cur.wind_dir ? "" : details.cur.wind_dir + ", ")
                        + S.wind(details.cur.wind, root.units.wind, root.lang)
                 caption: root.tr("wind") + (details.cur.gust ? " · " + root.tr("gusts") + " "
                          + S.wind(details.cur.gust, root.units.wind, root.lang) : "")
                 Item {
                     anchors.fill: parent
-                    WindArrow { anchors.centerIn: parent; visible: details.hasDeg
+                    WindArrow { anchors.centerIn: parent; visible: details.hasDeg && !details.calm
                                 deg: details.hasDeg ? details.cur.wind_deg : 0 }
-                    PlasmaComponents.Label { anchors.centerIn: parent; visible: !details.hasDeg; text: "≋"; textFormat: Text.PlainText }
+                    CalmMark { anchors.centerIn: parent; visible: details.calm }
+                    PlasmaComponents.Label { anchors.centerIn: parent; visible: !details.hasDeg && !details.calm; text: "≋"; textFormat: Text.PlainText }
                 }
                 HoverHandler { id: windTileHover }
                 QQC2.ToolTip.visible: windTileHover.hovered && details.windFull !== ""
@@ -1063,10 +1065,11 @@ PlasmoidItem {
                     text: S.temp(modelData.temp, root.units.temp)
                     font.bold: true
                 }
-                // ветер в ленте: стрелка направления (нет направления — значок «≋»); подробности — в подсказке
+                // ветер в ленте: стрелка направления (штиль — кольцо с точкой, нет направления — «≋»); подробности — в подсказке
                 Item {
                     id: windMark
-                    readonly property bool known: modelData.wind !== null && modelData.wind !== undefined
+                    readonly property bool calm: S.isCalm(modelData.wind, modelData.wind_dir, modelData.wind_deg)
+                    readonly property bool known: calm || (modelData.wind !== null && modelData.wind !== undefined)
                     readonly property bool hasDeg: typeof modelData.wind_deg === "number"
                     Layout.alignment: Qt.AlignHCenter
                     visible: known
@@ -1075,19 +1078,20 @@ PlasmoidItem {
                     opacity: windHover.hovered ? 1 : 0.8
                     WindArrow {
                         anchors.centerIn: parent
-                        visible: windMark.hasDeg
+                        visible: windMark.hasDeg && !windMark.calm
                         deg: windMark.hasDeg ? modelData.wind_deg : 0
                     }
+                    CalmMark { anchors.centerIn: parent; visible: windMark.calm }
                     PlasmaComponents.Label {
                         anchors.centerIn: parent
-                        visible: !windMark.hasDeg
+                        visible: !windMark.hasDeg && !windMark.calm
                         textFormat: Text.PlainText
                         text: "≋"
                     }
                     HoverHandler { id: windHover; cursorShape: Qt.PointingHandCursor }
                     QQC2.ToolTip.visible: windHover.hovered && windMark.known
                     QQC2.ToolTip.delay: 200
-                    QQC2.ToolTip.text: !windMark.known ? "" :
+                    QQC2.ToolTip.text: !windMark.known ? "" : windMark.calm ? root.tr("wind") + ": " + root.tr("calm") :
                         root.tr("wind") + ": " + (modelData.wind_dir ? modelData.wind_dir + ", " : "")
                         + S.wind(modelData.wind, root.units.wind, root.lang)
                         + (root.units.wind === "ms" ? "" : " (" + S.wind(modelData.wind, "ms", root.lang) + ")")
@@ -1228,6 +1232,8 @@ PlasmoidItem {
                 }
                 // ветер дня: столбец фиксированной ширины — стрелка и скорость стоят на одних и тех же местах во всех строках
                 RowLayout {
+                    id: dayWind
+                    readonly property bool calm: S.isCalm(modelData.wind_max, modelData.wind_dir, modelData.wind_deg)
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 3.4
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.maximumWidth: Layout.preferredWidth
@@ -1237,10 +1243,11 @@ PlasmoidItem {
                         Layout.preferredHeight: Kirigami.Units.iconSizes.small
                         WindArrow {
                             anchors.centerIn: parent
-                            visible: modelData.wind_max !== null && typeof modelData.wind_deg === "number"
+                            visible: !dayWind.calm && modelData.wind_max !== null && typeof modelData.wind_deg === "number"
                             deg: typeof modelData.wind_deg === "number" ? modelData.wind_deg : 0
                             opacity: 0.9
                         }
+                        CalmMark { anchors.centerIn: parent; visible: dayWind.calm; opacity: 0.9 }
                     }
                     PlasmaComponents.Label {
                         textFormat: Text.PlainText
@@ -1250,8 +1257,8 @@ PlasmoidItem {
                         elide: Text.ElideRight
                         opacity: 0.8
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize
-                        visible: modelData.wind_max !== null
-                        text: (typeof modelData.wind_deg === "number" || !modelData.wind_dir ? "" : modelData.wind_dir + " ")
+                        visible: dayWind.calm || modelData.wind_max !== null
+                        text: dayWind.calm ? S.wind(0, root.units.wind, root.lang) : (typeof modelData.wind_deg === "number" || !modelData.wind_dir ? "" : modelData.wind_dir + " ")
                               + S.wind(modelData.wind_max, root.units.wind, root.lang)
                     }
                 }

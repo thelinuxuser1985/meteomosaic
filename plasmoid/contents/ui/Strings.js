@@ -28,7 +28,7 @@ function effectiveLang(setting, localeName) {
 var T = {
     en: {
         c_general: "General",
-        today: "Today", tomorrow: "Tomorrow", feels: "feels like", wind: "Wind", gusts: "gusts", dew: "Dew point",
+        today: "Today", tomorrow: "Tomorrow", feels: "feels like", wind: "Wind", gusts: "gusts", calm: "calm", dew: "Dew point",
         pressure: "Pressure", humidity: "Humidity", precip: "Precipitation", none: "none",
         forecast: "7-day forecast", collapse: "Collapse", source: "Source: rp5", updated: "Updated",
         now: "just now", ago_min: "{n} min ago", ago_h: "{n} h ago", ago_d: "{n} d ago",
@@ -63,7 +63,7 @@ var T = {
     },
     ru: {
         c_general: "Основные",
-        today: "Сегодня", tomorrow: "Завтра", feels: "ощущается как", wind: "Ветер", gusts: "порывы", dew: "Точка росы",
+        today: "Сегодня", tomorrow: "Завтра", feels: "ощущается как", wind: "Ветер", gusts: "порывы", calm: "штиль", dew: "Точка росы",
         pressure: "Давление", humidity: "Влажность", precip: "Осадки", none: "нет",
         forecast: "Прогноз на 7 дней", collapse: "Свернуть", source: "Источник: rp5", updated: "Обновлено",
         now: "только что", ago_min: "{n} мин назад", ago_h: "{n} ч назад", ago_d: "{n} дн назад",
@@ -98,7 +98,7 @@ var T = {
     },
     ua: {
         c_general: "Основні",
-        today: "Сьогодні", tomorrow: "Завтра", feels: "відчувається як", wind: "Вітер", gusts: "пориви", dew: "Точка роси",
+        today: "Сьогодні", tomorrow: "Завтра", feels: "відчувається як", wind: "Вітер", gusts: "пориви", calm: "штиль", dew: "Точка роси",
         pressure: "Тиск", humidity: "Вологість", precip: "Опади", none: "немає",
         forecast: "Прогноз на 7 днів", collapse: "Згорнути", source: "Джерело: rp5", updated: "Оновлено",
         now: "щойно", ago_min: "{n} хв тому", ago_h: "{n} год тому", ago_d: "{n} дн тому",
@@ -133,7 +133,7 @@ var T = {
     },
     be: {
         c_general: "Асноўныя",
-        today: "Сёння", tomorrow: "Заўтра", feels: "адчуваецца як", wind: "Вецер", gusts: "парывы", dew: "Кропка расы",
+        today: "Сёння", tomorrow: "Заўтра", feels: "адчуваецца як", wind: "Вецер", gusts: "парывы", calm: "штыль", dew: "Кропка расы",
         pressure: "Ціск", humidity: "Вільготнасць", precip: "Ападкі", none: "няма",
         forecast: "Прагноз на 7 дзён", collapse: "Згарнуць", source: "Крыніца: rp5", updated: "Абноўлена",
         now: "толькі што", ago_min: "{n} хв таму", ago_h: "{n} гадз таму", ago_d: "{n} дн таму",
@@ -168,7 +168,7 @@ var T = {
     },
     ro: {
         c_general: "General",
-        today: "Astăzi", tomorrow: "Mâine", feels: "se simte ca", wind: "Vânt", gusts: "rafale", dew: "Punct de rouă",
+        today: "Astăzi", tomorrow: "Mâine", feels: "se simte ca", wind: "Vânt", gusts: "rafale", calm: "calm", dew: "Punct de rouă",
         pressure: "Presiune", humidity: "Umiditate", precip: "Precipitații", none: "fără",
         forecast: "Prognoza pe 7 zile", collapse: "Restrânge", source: "Sursa: rp5", updated: "Actualizat",
         now: "chiar acum", ago_min: "acum {n} min", ago_h: "acum {n} h", ago_d: "acum {n} zile",
@@ -203,7 +203,7 @@ var T = {
     },
     de: {
         c_general: "Allgemein",
-        today: "Heute", tomorrow: "Morgen", feels: "gefühlt", wind: "Wind", gusts: "Böen", dew: "Taupunkt",
+        today: "Heute", tomorrow: "Morgen", feels: "gefühlt", wind: "Wind", gusts: "Böen", calm: "windstill", dew: "Taupunkt",
         pressure: "Luftdruck", humidity: "Luftfeuchte", precip: "Niederschlag", none: "keiner",
         forecast: "7-Tage-Vorhersage", collapse: "Einklappen", source: "Quelle: rp5", updated: "Aktualisiert",
         now: "gerade eben", ago_min: "vor {n} Min.", ago_h: "vor {n} Std.", ago_d: "vor {n} Tg.",
@@ -238,7 +238,7 @@ var T = {
     },
     es: {
         c_general: "General",
-        today: "Hoy", tomorrow: "Mañana", feels: "sensación térmica", wind: "Viento", gusts: "ráfagas", dew: "Punto de rocío",
+        today: "Hoy", tomorrow: "Mañana", feels: "sensación térmica", wind: "Viento", gusts: "ráfagas", calm: "calma", dew: "Punto de rocío",
         pressure: "Presión", humidity: "Humedad", precip: "Precipitación", none: "ninguna",
         forecast: "Pronóstico a 7 días", collapse: "Contraer", source: "Fuente: rp5", updated: "Actualizado",
         now: "ahora mismo", ago_min: "hace {n} min", ago_h: "hace {n} h", ago_d: "hace {n} d",
@@ -273,7 +273,7 @@ var T = {
     },
     fr: {
         c_general: "Général",
-        today: "Aujourd’hui", tomorrow: "Demain", feels: "ressenti", wind: "Vent", gusts: "rafales", dew: "Point de rosée",
+        today: "Aujourd’hui", tomorrow: "Demain", feels: "ressenti", wind: "Vent", gusts: "rafales", calm: "calme", dew: "Point de rosée",
         pressure: "Pression", humidity: "Humidité", precip: "Précipitations", none: "aucune",
         forecast: "Prévisions sur 7 jours", collapse: "Réduire", source: "Source : rp5", updated: "Mis à jour",
         now: "à l’instant", ago_min: "il y a {n} min", ago_h: "il y a {n} h", ago_d: "il y a {n} j",
@@ -308,7 +308,7 @@ var T = {
     },
     pt: {
         c_general: "Geral",
-        today: "Hoje", tomorrow: "Amanhã", feels: "sensação de", wind: "Vento", gusts: "rajadas", dew: "Ponto de orvalho",
+        today: "Hoje", tomorrow: "Amanhã", feels: "sensação de", wind: "Vento", gusts: "rajadas", calm: "calmo", dew: "Ponto de orvalho",
         pressure: "Pressão", humidity: "Humidade", precip: "Precipitação", none: "nenhuma",
         forecast: "Previsão a 7 dias", collapse: "Recolher", source: "Fonte: rp5", updated: "Atualizado",
         now: "agora mesmo", ago_min: "há {n} min", ago_h: "há {n} h", ago_d: "há {n} d",
@@ -343,7 +343,7 @@ var T = {
     },
     tr: {
         c_general: "Genel",
-        today: "Bugün", tomorrow: "Yarın", feels: "hissedilen", wind: "Rüzgâr", gusts: "hamle", dew: "Çiğ noktası",
+        today: "Bugün", tomorrow: "Yarın", feels: "hissedilen", wind: "Rüzgâr", gusts: "hamle", calm: "sakin", dew: "Çiğ noktası",
         pressure: "Basınç", humidity: "Nem", precip: "Yağış", none: "yok",
         forecast: "7 günlük tahmin", collapse: "Daralt", source: "Kaynak: rp5", updated: "Güncellendi",
         now: "az önce", ago_min: "{n} dk önce", ago_h: "{n} sa önce", ago_d: "{n} gün önce",
@@ -378,7 +378,7 @@ var T = {
     },
     ar: {
         c_general: "عام",
-        today: "اليوم", tomorrow: "غداً", feels: "يبدو كأنه", wind: "الرياح", gusts: "هبات", dew: "نقطة الندى",
+        today: "اليوم", tomorrow: "غداً", feels: "يبدو كأنه", wind: "الرياح", gusts: "هبات", calm: "سكون", dew: "نقطة الندى",
         pressure: "الضغط", humidity: "الرطوبة", precip: "الهطول", none: "لا يوجد",
         forecast: "توقعات 7 أيام", collapse: "طي", source: "المصدر: rp5", updated: "آخر تحديث",
         now: "الآن", ago_min: "قبل {n} د", ago_h: "قبل {n} س", ago_d: "قبل {n} يوم",
@@ -413,7 +413,7 @@ var T = {
     },
     cn: {
         c_general: "常规",
-        today: "今天", tomorrow: "明天", feels: "体感", wind: "风", gusts: "阵风", dew: "露点",
+        today: "今天", tomorrow: "明天", feels: "体感", wind: "风", gusts: "阵风", calm: "静风", dew: "露点",
         pressure: "气压", humidity: "湿度", precip: "降水", none: "无",
         forecast: "7 天预报", collapse: "收起", source: "来源：rp5", updated: "更新于",
         now: "刚刚", ago_min: "{n} 分钟前", ago_h: "{n} 小时前", ago_d: "{n} 天前",
@@ -509,6 +509,12 @@ function tempDelta(c, unit, lang, signed) {
     var s = (signed && v > 0 ? "+" : "") + v.toFixed(1).replace(/\.0$/, "")  // «2°», а не «2,0°»
     if (COMMA_LANGS.indexOf(lang) >= 0) s = s.replace(".", ",")
     return s + "°"
+}
+
+// Штиль: скорость 0 или rp5 вместо направления пишет «ШТЛ» (на своём языке) и не даёт скорости.
+function isCalm(ms, dir, deg) {
+    if (ms === null || ms === undefined) return !!dir && typeof deg !== "number"
+    return ms === 0
 }
 
 function windValue(ms, unit) {
