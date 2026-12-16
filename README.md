@@ -11,8 +11,10 @@ Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
 
 * Panel: icon + temperature (under the icon on a vertical panel).
 * Click: current weather; one button expands a 7-day forecast. The popup always fits its content.
-* **12 languages** (the ones rp5 has): ru, uk, be, ro, en, de, es, fr, pt, tr, ar, zh. Follows the system language,
-  or choose one in the settings. Texts such as "Overcast" come from rp5 itself in that language.
+* **Languages:** English and Russian are built in; others are single JSON files — see
+  [translations/README.md](translations/README.md). Machine-made drafts for 10 more languages are waiting for a check by
+  native speakers. Follows the system language, or choose one in the settings. On rp5's 12 languages, texts such as
+  "Overcast" come from rp5 itself; for other languages they come from the translation file.
 * Units: °C/°F, m/s · km/h · mph · knots · Beaufort, mmHg · hPa · inHg. "Auto" picks by your locale.
 * City: there is no default city — after installation the widget asks you to choose one, and nothing is downloaded until
   you do. **Choose by country** starts from your country (taken from the system locale, no IP lookup) → region → city;
@@ -93,9 +95,8 @@ Then: right-click panel → *Add Widgets* → "Truecast". Restart the shell if i
   observation times only, so a short shower between them can be missed. History: `~/.local/share/truecast/verify/`.
 * After a failed request the script waits 10, 20, 40, then 60 minutes before asking rp5 again, so a broken page or a
   block does not turn into a flood of requests.
-* **Translations.** UI texts other than ru/en are machine-made. If something in your language sounds wrong, please open an
-  issue or send a fix (`translations/review_<lang>.md` lists every string with its English original); corrections are
-  credited to their authors in the project.
+* **Translations.** To add or correct a language, see [translations/README.md](translations/README.md); translators are
+  credited in the project.
 * License: GPL-3.0-or-later.
 
 ## По-русски

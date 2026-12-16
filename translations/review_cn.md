@@ -11,6 +11,8 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `feels` | feels like | 体感 | “feels like −5°” | |
 | `wind` | Wind | 风 |  | |
 | `gusts` | gusts | 阵风 | wind gusts, e.g. “gusts 9 m/s” | |
+| `calm` | calm | 静风 |  | |
+| `dew` | Dew point | 露点 |  | |
 | `pressure` | Pressure | 气压 |  | |
 | `humidity` | Humidity | 湿度 |  | |
 | `precip` | Precipitation | 降水 |  | |
@@ -23,6 +25,9 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_min` | {n} min ago | {n} 分钟前 | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | {n} 小时前 | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} 天前 | {n} is replaced by a number — keep it | |
+| `settings` | Widget settings… | 小部件设置… |  | |
+| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} 无响应。将在 {time} 后重试。 |  | |
+| `fresh` | Data is up to date | 数据已是最新 |  | |
 | `refresh` | Refresh now | 立即刷新 | tooltip of the refresh button | |
 | `updating` | Updating… | 正在更新… |  | |
 | `nodata` | No data yet | 暂无数据 |  | |
@@ -46,6 +51,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_language` | Language: | 语言： |  | |
 | `c_auto` | Auto (system) | 自动（跟随系统） | language/unit choice “follow the system” | |
 | `c_units` | Units | 单位 |  | |
+| `c_dim` | Desktop look: | 桌面外观： |  | |
+| `c_dim_off` | Normal | 正常 |  | |
+| `c_dim_always` | Always dimmed | 始终变暗 |  | |
+| `c_p_place` | Place and units | 地点与单位 |  | |
+| `c_p_look` | Appearance | 外观 |  | |
+| `c_sec_window` | Widget window | 小组件窗口 |  | |
+| `c_sec_desktop` | Desktop | 桌面 |  | |
+| `c_p_alv` | Alerts and accuracy | 预警与准确度 |  | |
+| `c_auto_short` | Auto | 自动 |  | |
+| `c_sec_panel` | Panel look | 面板外观 |  | |
+| `c_pshow` | Show: | 显示： |  | |
+| `c_pshow_both` | Icon and temperature | 图标和温度 |  | |
+| `c_pshow_temp` | Temperature only | 仅温度 |  | |
+| `c_pshow_icon` | Icon only | 仅图标 |  | |
+| `c_font` | Font: | 字体： |  | |
+| `c_font_manual` | Manual | 手动 |  | |
+| `c_font_choose` | Choose font… | 选择字体… |  | |
+| `c_dim_tr` | Dimmed transparency: | 变暗时的透明度： |  | |
+| `c_dim_sat` | Color fade: | 褪色程度： |  | |
+| `c_dim_hover` | Dimmed unless the pointer is over it | 鼠标悬停前保持变暗 |  | |
+| `c_hshow` | Show hourly forecast | 显示逐小时预报 |  | |
+| `c_hstep` | Hourly forecast step: | 逐小时预报间隔： |  | |
+| `u_h` | h | 小时 |  | |
 | `c_temp` | Temperature: | 温度： |  | |
 | `c_windu` | Wind speed: | 风速： |  | |
 | `c_pressu` | Pressure: | 气压： |  | |
@@ -110,7 +138,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | 用气象站核对预报 |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | 每天保存一次明天和后天的预报，之后与 rp5 气象站的实测值比较。所有数据都保存在这台电脑上。电脑关机的日子会被跳过；降水只在观测时次核对。 |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | 与天气模式比较（ECMWF、ICON、GFS） |  | |
-| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | 每天一次把城市坐标（精确到约 1 公里）和您的 IP 地址发送到 api.open-meteo.com。关闭时不发送任何内容。天气数据来自 Open-Meteo.com（CC BY 4.0）。 | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | 每天两次把城市坐标（精确到约 1 公里）和您的 IP 地址发送到 api.open-meteo.com。关闭时不发送任何内容。天气数据来自 Open-Meteo.com（CC BY 4.0）。 | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | 明天 | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | 两天后 | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | 误差 ±{e}，偏差 {b}，{t} 以内：{h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
@@ -135,3 +163,36 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_mmhg` | mmHg | 毫米汞柱 |  | |
 | `u_hpa` | hPa | 百帕 |  | |
 | `u_inhg` | inHg | 英寸汞柱 |  | |
+| `weather.clear` | Clear | 晴 | weather description | |
+| `weather.mainly_clear` | Mostly clear | 大部晴朗 | weather description | |
+| `weather.partly` | Partly cloudy | 局部多云 | weather description | |
+| `weather.overcast` | Overcast | 阴 | weather description | |
+| `weather.fog` | Fog | 雾 | weather description | |
+| `weather.rime_fog` | Freezing fog | 冻雾 | weather description | |
+| `weather.drizzle` | Drizzle | 毛毛雨 | weather description | |
+| `weather.drizzle_h` | Heavy drizzle | 强毛毛雨 | weather description | |
+| `weather.fz_drizzle` | Freezing drizzle | 冻毛毛雨 | weather description | |
+| `weather.rain_l` | Light rain | 小雨 | weather description | |
+| `weather.rain` | Rain | 中雨 | weather description | |
+| `weather.rain_h` | Heavy rain | 大雨 | weather description | |
+| `weather.fz_rain` | Freezing rain | 冻雨 | weather description | |
+| `weather.snow_l` | Light snow | 小雪 | weather description | |
+| `weather.snow` | Snow | 中雪 | weather description | |
+| `weather.snow_h` | Heavy snow | 大雪 | weather description | |
+| `weather.grains` | Snow grains | 米雪 | weather description | |
+| `weather.shower_l` | Light showers | 小阵雨 | weather description | |
+| `weather.shower` | Showers | 阵雨 | weather description | |
+| `weather.shower_h` | Heavy showers | 强阵雨 | weather description | |
+| `weather.snowsh_l` | Light snow showers | 小阵雪 | weather description | |
+| `weather.snowsh_h` | Heavy snow showers | 强阵雪 | weather description | |
+| `weather.thunder` | Thunderstorm | 雷暴 | weather description | |
+| `weather.thunder_hail` | Thunderstorm with hail | 雷暴伴有冰雹 | weather description | |
+| `weather.mixed` | Rain and snow |  | weather description | |
+| `wind_dirs` | N | 北 | wind direction | |
+| `wind_dirs` | NE | 东北 | wind direction | |
+| `wind_dirs` | E | 东 | wind direction | |
+| `wind_dirs` | SE | 东南 | wind direction | |
+| `wind_dirs` | S | 南 | wind direction | |
+| `wind_dirs` | SW | 西南 | wind direction | |
+| `wind_dirs` | W | 西 | wind direction | |
+| `wind_dirs` | NW | 西北 | wind direction | |

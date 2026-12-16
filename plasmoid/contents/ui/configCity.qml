@@ -12,8 +12,8 @@ import "Presets.js" as P
 KCM.SimpleKCM {
     id: page
 
-    // арабский: страница настроек зеркалится по выбранному языку виджета
-    LayoutMirroring.enabled: lang === "ar"
+    // письмо справа налево: страница настроек зеркалится по выбранному языку виджета
+    LayoutMirroring.enabled: S.isRtl(lang)
     LayoutMirroring.childrenInherit: true
 
     property string cfg_cityUrl
@@ -29,9 +29,12 @@ KCM.SimpleKCM {
     property string cfg_pressUnit
     property string cfg_pressUnitDefault
     // язык самой страницы настроек — сохранённый: меняется после «Применить», как и виджет
-    readonly property string lang: S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language,
-                                                   Qt.locale().name)
-    function tr(k) { return S.tr(lang, k) }
+    LangLoader { id: userLangs }
+    readonly property string lang: {
+        userLangs.rev
+        return S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language, Qt.locale().name)
+    }
+    function tr(k) { userLangs.rev; return S.tr(lang, k) }
 
     readonly property bool cyrillic: ["ru", "ua", "be"].indexOf(lang) >= 0
 
@@ -40,9 +43,10 @@ KCM.SimpleKCM {
     function auto(now) { return tr("c_auto_short") + " (" + now + ")" }
 
     // языки по алфавиту их названий: латиница, кириллица, арабский, китайский — это порядок кодов символов
-    readonly property var sortedLangs: S.SITE_LANGS.slice().sort(function (a, b) {
-        return S.LANG_NAMES[a] < S.LANG_NAMES[b] ? -1 : 1
-    })
+    readonly property var sortedLangs: {
+        userLangs.rev
+        return S.langs().sort(function (a, b) { return S.langName(a) < S.langName(b) ? -1 : 1 })
+    }
 
     property int seq: 0
     function shellQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
@@ -67,7 +71,7 @@ KCM.SimpleKCM {
         omStatus.text = ""
         seq++
         omFinder.connectSource("timeout 60 python3 -I \"$HOME/.local/bin/truecast\" --search=" + shellQuote(q)
-                               + " --lang=" + shellQuote(S.LOCALES[lang]) + " #" + seq)
+                               + " --lang=" + shellQuote(lang) + " #" + seq)
     }
     function omLabel(it) {
         return it.name + [it.region, it.country].filter(function (x) { return x && x !== it.name })
@@ -94,7 +98,7 @@ KCM.SimpleKCM {
         if (!homeDone) {
             seq++
             homeFinder.connectSource("timeout 60 python3 -I \"$HOME/.local/bin/truecast\" --home-country=" + shellQuote(homeCountry)
-                                     + " --lang=" + shellQuote(S.LOCALES[lang]) + " #" + seq)
+                                     + " --lang=" + shellQuote(lang) + " #" + seq)
         }
     }
     // Когда готовы и список стран, и адрес страны пользователя — выбираем её (дальше грузятся её регионы).
@@ -115,7 +119,7 @@ KCM.SimpleKCM {
         // уникальный комментарий: DataSource кэширует результат по тексту команды
         seq++
         checker.connectSource("timeout 120 python3 -I \"$HOME/.local/bin/truecast\" --check=" + shellQuote(u)
-                              + " --lang=" + shellQuote(S.LOCALES[lang]) + " #" + seq)
+                              + " --lang=" + shellQuote(lang) + " #" + seq)
     }
 
     // ---- обзор: мир -> страна -> регион -> пункт (списки берёт скрипт, он же кэширует) ----
@@ -129,7 +133,7 @@ KCM.SimpleKCM {
         browseBusy = true
         seq++
         var cmd = "timeout 120 python3 -I \"$HOME/.local/bin/truecast\" --browse" + (path !== "" ? "=" + shellQuote(path) : "")
-                  + " --lang=" + shellQuote(S.LOCALES[lang]) + " #" + seq
+                  + " --lang=" + shellQuote(lang) + " #" + seq
         pendingBrowse[cmd] = { k: k, token: browseToken }
         browser.connectSource(cmd)
     }
@@ -462,9 +466,10 @@ KCM.SimpleKCM {
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_p_units") }
         ValueCombo {
             Kirigami.FormData.label: page.tr("c_language")
-            items: [{ value: "auto", text: page.auto(S.LANG_NAMES[S.siteLang(Qt.locale().name)]) }].concat(
-                page.sortedLangs.map(function (l) { return { value: l, text: S.LANG_NAMES[l] } }))
-            value: page.cfg_language
+            items: [{ value: "auto", text: page.auto(S.langName(S.siteLang(Qt.locale().name))) }].concat(
+                page.sortedLangs.map(function (l) { return { value: l, text: S.langName(l) } }))
+            // выбранного перевода больше нет — действует английский, его и показываем
+            value: page.cfg_language === "auto" || page.sortedLangs.indexOf(page.cfg_language) >= 0 ? page.cfg_language : "en"
             onPicked: v => page.cfg_language = v
         }
         RadioOptions {

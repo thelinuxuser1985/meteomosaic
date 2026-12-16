@@ -24,12 +24,13 @@ fi
 install -Dm755 "$D/src/truecast.py" "$HOME/.local/bin/truecast"
 install -Dm644 "$D/systemd/truecast.service" "$HOME/.config/systemd/user/truecast.service"
 install -Dm644 "$D/systemd/truecast.timer" "$HOME/.config/systemd/user/truecast.timer"
-systemctl --user daemon-reload
-systemctl --user enable --now truecast.timer
-systemctl --user start truecast.service || echo "First update failed (no network?); the timer will retry."
+# Виджет — до первого запуска скрипта: в его папке лежат файлы переводов.
 if kpackagetool6 -t Plasma/Applet -s org.iura.truecast >/dev/null 2>&1; then
   kpackagetool6 -t Plasma/Applet -u "$D/plasmoid"
 else
   kpackagetool6 -t Plasma/Applet -i "$D/plasmoid"
 fi
+systemctl --user daemon-reload
+systemctl --user enable --now truecast.timer
+systemctl --user start truecast.service || echo "First update failed (no network?); the timer will retry."
 echo "Done. Add the widget: right-click the panel or desktop -> Add Widgets -> \"Truecast\"."

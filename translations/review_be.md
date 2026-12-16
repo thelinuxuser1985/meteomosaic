@@ -11,6 +11,8 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `feels` | feels like | адчуваецца як | “feels like −5°” | |
 | `wind` | Wind | Вецер |  | |
 | `gusts` | gusts | парывы | wind gusts, e.g. “gusts 9 m/s” | |
+| `calm` | calm | штыль |  | |
+| `dew` | Dew point | Кропка расы |  | |
 | `pressure` | Pressure | Ціск |  | |
 | `humidity` | Humidity | Вільготнасць |  | |
 | `precip` | Precipitation | Ападкі |  | |
@@ -23,6 +25,9 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_min` | {n} min ago | {n} хв таму | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | {n} гадз таму | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} дн таму | {n} is replaced by a number — keep it | |
+| `settings` | Widget settings… | Налады віджэта… |  | |
+| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} не адказвае. Наступная спроба — пасля {time}. |  | |
+| `fresh` | Data is up to date | Даныя свежыя |  | |
 | `refresh` | Refresh now | Абнавіць зараз | tooltip of the refresh button | |
 | `updating` | Updating… | Абнаўленне… |  | |
 | `nodata` | No data yet | Даных пакуль няма |  | |
@@ -46,6 +51,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_language` | Language: | Мова: |  | |
 | `c_auto` | Auto (system) | Аўто (як у сістэме) | language/unit choice “follow the system” | |
 | `c_units` | Units | Адзінкі |  | |
+| `c_dim` | Desktop look: | Выгляд на працоўным стале: |  | |
+| `c_dim_off` | Normal | Звычайны |  | |
+| `c_dim_always` | Always dimmed | Заўсёды прыглушаны |  | |
+| `c_p_place` | Place and units | Месца і адзінкі |  | |
+| `c_p_look` | Appearance | Знешні выгляд |  | |
+| `c_sec_window` | Widget window | Акно віджэта |  | |
+| `c_sec_desktop` | Desktop | Працоўны стол |  | |
+| `c_p_alv` | Alerts and accuracy | Абвесткі і дакладнасць |  | |
+| `c_auto_short` | Auto | Аўта |  | |
+| `c_sec_panel` | Panel look | Выгляд на панэлі |  | |
+| `c_pshow` | Show: | Паказваць: |  | |
+| `c_pshow_both` | Icon and temperature | Значок і тэмпературу |  | |
+| `c_pshow_temp` | Temperature only | Толькі тэмпературу |  | |
+| `c_pshow_icon` | Icon only | Толькі значок |  | |
+| `c_font` | Font: | Шрыфт: |  | |
+| `c_font_manual` | Manual | Уручную |  | |
+| `c_font_choose` | Choose font… | Выбраць шрыфт… |  | |
+| `c_dim_tr` | Dimmed transparency: | Празрыстасць у прыглушаным выглядзе: |  | |
+| `c_dim_sat` | Color fade: | Абяскольваванне: |  | |
+| `c_dim_hover` | Dimmed unless the pointer is over it | Прыглушаны, пакуль не навядзены курсор |  | |
+| `c_hshow` | Show hourly forecast | Паказваць пагадзінны прагноз |  | |
+| `c_hstep` | Hourly forecast step: | Крок пагадзіннага прагнозу: |  | |
+| `u_h` | h | гадз |  | |
 | `c_temp` | Temperature: | Тэмпература: |  | |
 | `c_windu` | Wind speed: | Хуткасць ветру: |  | |
 | `c_pressu` | Pressure: | Ціск: |  | |
@@ -110,7 +138,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Правяраць прагноз па метэастанцыі |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Раз на суткі прагноз на заўтра і паслязаўтра захоўваецца, а потым параўноўваецца з тым, што вымерала метэастанцыя rp5. Усё захоўваецца на гэтым камп’ютары. Дні, калі камп’ютар выключаны, прапускаюцца; ападкі правяраюцца толькі ў тэрміны назіранняў. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Параўноўваць з надвор’евымі мадэлямі (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Раз на суткі каардынаты горада (з акругленнем да ~1 км) і ваш IP-адрас адпраўляюцца на api.open-meteo.com. Пакуль выключана, нічога не адпраўляецца. Даныя пра надвор’е: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Два разы на суткі каардынаты горада (з акругленнем да ~1 км) і ваш IP-адрас адпраўляюцца на api.open-meteo.com. Пакуль выключана, нічога не адпраўляецца. Даныя пра надвор’е: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | на заўтра | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | на 2 дні | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | памылка ±{e}, зрух {b}, у межах {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
@@ -131,7 +159,40 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_kmh` | km/h | км/гадз |  | |
 | `u_mph` | mph | міль/гадз |  | |
 | `u_kn` | knots | вузлы |  | |
-| `u_bft` | Beaufort | балы Бофарта | wind unit: Beaufort scale | |
+| `u_bft` | Beaufort | б. Бофарта | wind unit: Beaufort scale | |
 | `u_mmhg` | mmHg | мм рт. сл. |  | |
 | `u_hpa` | hPa | гПа |  | |
 | `u_inhg` | inHg | цалі рт. сл. |  | |
+| `weather.clear` | Clear | Ясна | weather description | |
+| `weather.mainly_clear` | Mostly clear | Малавоблачна | weather description | |
+| `weather.partly` | Partly cloudy | Пераменная воблачнасць | weather description | |
+| `weather.overcast` | Overcast | Пахмурна | weather description | |
+| `weather.fog` | Fog | Туман | weather description | |
+| `weather.rime_fog` | Freezing fog | Туман з шэранню | weather description | |
+| `weather.drizzle` | Drizzle | Імжа | weather description | |
+| `weather.drizzle_h` | Heavy drizzle | Моцная імжа | weather description | |
+| `weather.fz_drizzle` | Freezing drizzle | Ледзяная імжа | weather description | |
+| `weather.rain_l` | Light rain | Невялікі дождж | weather description | |
+| `weather.rain` | Rain | Дождж | weather description | |
+| `weather.rain_h` | Heavy rain | Моцны дождж | weather description | |
+| `weather.fz_rain` | Freezing rain | Ледзяны дождж | weather description | |
+| `weather.snow_l` | Light snow | Невялікі снег | weather description | |
+| `weather.snow` | Snow | Снег | weather description | |
+| `weather.snow_h` | Heavy snow | Моцны снег | weather description | |
+| `weather.grains` | Snow grains | Снежныя зярняты | weather description | |
+| `weather.shower_l` | Light showers | Невялікі лівень | weather description | |
+| `weather.shower` | Showers | Лівень | weather description | |
+| `weather.shower_h` | Heavy showers | Моцны лівень | weather description | |
+| `weather.snowsh_l` | Light snow showers | Невялікі лівневы снег | weather description | |
+| `weather.snowsh_h` | Heavy snow showers | Моцны лівневы снег | weather description | |
+| `weather.thunder` | Thunderstorm | Навальніца | weather description | |
+| `weather.thunder_hail` | Thunderstorm with hail | Навальніца з градам | weather description | |
+| `weather.mixed` | Rain and snow |  | weather description | |
+| `wind_dirs` | N | Пн | wind direction | |
+| `wind_dirs` | NE | Пн-У | wind direction | |
+| `wind_dirs` | E | У | wind direction | |
+| `wind_dirs` | SE | Пд-У | wind direction | |
+| `wind_dirs` | S | Пд | wind direction | |
+| `wind_dirs` | SW | Пд-З | wind direction | |
+| `wind_dirs` | W | З | wind direction | |
+| `wind_dirs` | NW | Пн-З | wind direction | |

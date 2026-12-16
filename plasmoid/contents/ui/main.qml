@@ -28,10 +28,11 @@ PlasmoidItem {
 
     // Язык и единицы: из настроек, «авто» — по системе.
     readonly property string localeName: Qt.locale().name
-    readonly property string lang: S.effectiveLang(Plasmoid.configuration.language, localeName)
+    LangLoader { id: userLangs }
+    readonly property string lang: { userLangs.rev; return S.effectiveLang(Plasmoid.configuration.language, localeName) }
     readonly property var units: S.units(Plasmoid.configuration.tempUnit, Plasmoid.configuration.windUnit,
                                          Plasmoid.configuration.pressUnit, lang, localeName)
-    function tr(key) { return S.tr(lang, key) }
+    function tr(key) { userLangs.rev; return S.tr(lang, key) }
 
     readonly property string script: "timeout 120 python3 -I \"$HOME/.local/bin/truecast\""
     readonly property string readCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/data.json\""
@@ -87,7 +88,7 @@ PlasmoidItem {
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
         var d = new Date(iso + "T12:00:00")
-        return d.toLocaleDateString(Qt.locale(S.LOCALES[lang]), "ddd, d MMM")
+        return d.toLocaleDateString(Qt.locale(S.localeOf(lang)), "ddd, d MMM")
     }
 
     // заголовок строки дня: «Сегодня» / «Завтра» / день недели; ниже — дата (всегда две короткие строки, ничего не обрезается)
@@ -96,11 +97,11 @@ PlasmoidItem {
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
-        var w = new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.LOCALES[lang]), "dddd")  // полное название
+        var w = new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.localeOf(lang)), "dddd")  // полное название
         return w.charAt(0).toUpperCase() + w.slice(1)
     }
     function dayDate(iso) {
-        return new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.LOCALES[lang]), "d MMM")
+        return new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.localeOf(lang)), "d MMM")
     }
 
     function ageText(ts) {
@@ -281,12 +282,12 @@ PlasmoidItem {
     // Момент времени для строки «с … до …»: сегодня — только время, завтра — «завтра ЧЧ:ММ», дальше — дата.
     function alertTime(ts) {
         var d = new Date(ts * 1000)
-        var hm = d.toLocaleTimeString(Qt.locale(S.LOCALES[lang]), "HH:mm")
+        var hm = d.toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
         var iso = isoDate(d), t = new Date()
         if (iso === isoDate(t)) return hm
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("al_tomorrow") + " " + hm
-        return d.toLocaleDateString(Qt.locale(S.LOCALES[lang]), "d MMM") + " " + hm
+        return d.toLocaleDateString(Qt.locale(S.localeOf(lang)), "d MMM") + " " + hm
     }
     function alertWhen(a) {
         if (a.kind === "quake") return a.start ? ageText(a.start) : ""
@@ -397,13 +398,13 @@ PlasmoidItem {
 
     // Самообслуживание: данные на другом языке или устарели (например, после сна) — просим скрипт обновить.
     function maintain() {
-        if (!weather || busy) return
+        if (!weather || busy || !userLangs.ready) return  // пока переводы не прочитаны, язык ещё не окончательный
         var now = Date.now()
         // автоповтор при несовпадении языка — не чаще раза в 10 минут и не при свежей ошибке (сеть, защита rp5)
         var recentError = weather.error_ts !== undefined && now / 1000 - weather.error_ts < 600
         if (weather.lang !== undefined && weather.lang !== lang && !recentError && now - lastLangKick > 600000) {
             lastLangKick = now
-            run(script + " --lang=" + shellQuote(S.LOCALES[lang]))
+            run(script + " --lang=" + shellQuote(lang))
             return
         }
         if (weather.no_city) return  // без города обновлять нечего
@@ -420,9 +421,9 @@ PlasmoidItem {
     // Смена языка в настройках — сразу, без ограничения по времени. Запуски скрипта идут по очереди
     // (блокировка в скрипте), поэтому при быстром переключении туда-обратно побеждает последний.
     onLangChanged: {
-        if (!ready) return
+        if (!ready || !userLangs.ready) return  // при запуске язык пользователя появляется чуть позже — это не смена
         lastLangKick = Date.now()
-        run(script + " --lang=" + shellQuote(S.LOCALES[lang]))
+        run(script + " --lang=" + shellQuote(lang))
     }
 
     // Смена города в настройках: скрипт проверяет страницу, запоминает город и обновляет данные.
@@ -433,7 +434,7 @@ PlasmoidItem {
         if (!ready || cityUrl === "" || (weather && cityUrl === weather.city)) return  // этот город уже выбран в скрипте
         // «om:…» — место Open-Meteo (id геокодера или координаты), иначе страница rp5
         var om = cityUrl.indexOf("om:") === 0
-        run(script + " --lang=" + shellQuote(S.LOCALES[lang])
+        run(script + " --lang=" + shellQuote(lang)
             + (om ? " --om-city=" + shellQuote(cityUrl.slice(3)) : " --city=" + shellQuote(cityUrl)))
     }
     // Кнопка «Обновить». Свежие данные скрипт не перезапрашивает (те же сроки, что MIN_INTERVAL и OM_EVERY) —
@@ -457,7 +458,7 @@ PlasmoidItem {
     // «rp5 не отвечает (503). Следующая попытка — после 18:40.»
     readonly property string pauseText: {
         if (!paused) return ""
-        var time = new Date(retryTs * 1000).toLocaleTimeString(Qt.locale(S.LOCALES[lang]), "HH:mm")
+        var time = new Date(retryTs * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
         var site = (weather.source === "openmeteo" ? "Open-Meteo" : "rp5") + (weather.error_code ? " (" + weather.error_code + ")" : "")
         return tr("retry_at").replace("{site}", site).replace("{time}", time)
     }
@@ -547,7 +548,7 @@ PlasmoidItem {
 
     fullRepresentation: ColumnLayout {
         // арабский: окно зеркалится справа налево по языку виджета, а не по языку системы
-        LayoutMirroring.enabled: root.lang === "ar"
+        LayoutMirroring.enabled: S.isRtl(root.lang)
         LayoutMirroring.childrenInherit: true
         // Размер окна всегда равен размеру содержимого и меняется при разворачивании прогноза.
         // На рабочем столе (adaptive) размер выбирает пользователь: шире — больше ячеек ленты по часам,

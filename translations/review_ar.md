@@ -11,6 +11,8 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `feels` | feels like | يبدو كأنه | “feels like −5°” | |
 | `wind` | Wind | الرياح |  | |
 | `gusts` | gusts | هبات | wind gusts, e.g. “gusts 9 m/s” | |
+| `calm` | calm | سكون |  | |
+| `dew` | Dew point | نقطة الندى |  | |
 | `pressure` | Pressure | الضغط |  | |
 | `humidity` | Humidity | الرطوبة |  | |
 | `precip` | Precipitation | الهطول |  | |
@@ -23,6 +25,9 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_min` | {n} min ago | قبل {n} د | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | قبل {n} س | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | قبل {n} يوم | {n} is replaced by a number — keep it | |
+| `settings` | Widget settings… | إعدادات الأداة… |  | |
+| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} لا يستجيب. المحاولة التالية بعد {time}. |  | |
+| `fresh` | Data is up to date | البيانات محدّثة |  | |
 | `refresh` | Refresh now | تحديث الآن | tooltip of the refresh button | |
 | `updating` | Updating… | جارٍ التحديث… |  | |
 | `nodata` | No data yet | لا توجد بيانات بعد |  | |
@@ -46,6 +51,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_language` | Language: | اللغة: |  | |
 | `c_auto` | Auto (system) | تلقائي (النظام) | language/unit choice “follow the system” | |
 | `c_units` | Units | الوحدات |  | |
+| `c_dim` | Desktop look: | المظهر على سطح المكتب: |  | |
+| `c_dim_off` | Normal | عادي |  | |
+| `c_dim_always` | Always dimmed | معتم دائمًا |  | |
+| `c_p_place` | Place and units | المكان والوحدات |  | |
+| `c_p_look` | Appearance | المظهر |  | |
+| `c_sec_window` | Widget window | نافذة الودجة |  | |
+| `c_sec_desktop` | Desktop | سطح المكتب |  | |
+| `c_p_alv` | Alerts and accuracy | التنبيهات والدقة |  | |
+| `c_auto_short` | Auto | تلقائي |  | |
+| `c_sec_panel` | Panel look | المظهر في اللوحة |  | |
+| `c_pshow` | Show: | إظهار: |  | |
+| `c_pshow_both` | Icon and temperature | الأيقونة والحرارة |  | |
+| `c_pshow_temp` | Temperature only | الحرارة فقط |  | |
+| `c_pshow_icon` | Icon only | الأيقونة فقط |  | |
+| `c_font` | Font: | الخط: |  | |
+| `c_font_manual` | Manual | يدوي |  | |
+| `c_font_choose` | Choose font… | اختر الخط… |  | |
+| `c_dim_tr` | Dimmed transparency: | الشفافية في وضع التعتيم: |  | |
+| `c_dim_sat` | Color fade: | إخفاء الألوان: |  | |
+| `c_dim_hover` | Dimmed unless the pointer is over it | معتم حتى يمر المؤشر فوقه |  | |
+| `c_hshow` | Show hourly forecast | إظهار التوقعات بالساعة |  | |
+| `c_hstep` | Hourly forecast step: | خطوة التوقعات بالساعة: |  | |
+| `u_h` | h | س |  | |
 | `c_temp` | Temperature: | درجة الحرارة: |  | |
 | `c_windu` | Wind speed: | سرعة الرياح: |  | |
 | `c_pressu` | Pressure: | الضغط: |  | |
@@ -110,7 +138,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | التحقق من التوقعات بمحطة الرصد |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | مرة يوميًا تُحفظ توقعات الغد وبعد الغد ثم تُقارن بما قاسته محطة الرصد في rp5. تبقى كل البيانات على هذا الحاسوب. تُتجاوز الأيام التي يكون فيها الحاسوب مطفأ؛ ويُتحقق من الهطول في أوقات الرصد فقط. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | المقارنة مع النماذج الجوية (ECMWF وICON وGFS) |  | |
-| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | مرة يوميًا تُرسل إحداثيات المدينة (مقرّبة إلى نحو 1 كم) وعنوان IP الخاص بك إلى api.open-meteo.com. لا يُرسل شيء ما دام الخيار معطّلاً. بيانات الطقس من Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | مرتين يوميًا تُرسل إحداثيات المدينة (مقرّبة إلى نحو 1 كم) وعنوان IP الخاص بك إلى api.open-meteo.com. لا يُرسل شيء ما دام الخيار معطّلاً. بيانات الطقس من Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | للغد | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | بعد يومين | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | الخطأ ±{e}، الانحياز {b}، ضمن {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
@@ -135,3 +163,36 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_mmhg` | mmHg | مم زئبق |  | |
 | `u_hpa` | hPa | هكتوباسكال |  | |
 | `u_inhg` | inHg | بوصة زئبق |  | |
+| `weather.clear` | Clear | صافٍ | weather description | |
+| `weather.mainly_clear` | Mostly clear | صافٍ غالبًا | weather description | |
+| `weather.partly` | Partly cloudy | غائم جزئيًا | weather description | |
+| `weather.overcast` | Overcast | غائم كليًا | weather description | |
+| `weather.fog` | Fog | ضباب | weather description | |
+| `weather.rime_fog` | Freezing fog | ضباب متجمد | weather description | |
+| `weather.drizzle` | Drizzle | رذاذ | weather description | |
+| `weather.drizzle_h` | Heavy drizzle | رذاذ كثيف | weather description | |
+| `weather.fz_drizzle` | Freezing drizzle | رذاذ متجمد | weather description | |
+| `weather.rain_l` | Light rain | مطر خفيف | weather description | |
+| `weather.rain` | Rain | مطر | weather description | |
+| `weather.rain_h` | Heavy rain | مطر غزير | weather description | |
+| `weather.fz_rain` | Freezing rain | مطر متجمد | weather description | |
+| `weather.snow_l` | Light snow | ثلج خفيف | weather description | |
+| `weather.snow` | Snow | ثلج | weather description | |
+| `weather.snow_h` | Heavy snow | ثلج كثيف | weather description | |
+| `weather.grains` | Snow grains | حبيبات ثلجية | weather description | |
+| `weather.shower_l` | Light showers | زخات خفيفة | weather description | |
+| `weather.shower` | Showers | زخات | weather description | |
+| `weather.shower_h` | Heavy showers | زخات غزيرة | weather description | |
+| `weather.snowsh_l` | Light snow showers | زخات ثلج خفيفة | weather description | |
+| `weather.snowsh_h` | Heavy snow showers | زخات ثلج كثيفة | weather description | |
+| `weather.thunder` | Thunderstorm | عاصفة رعدية | weather description | |
+| `weather.thunder_hail` | Thunderstorm with hail | عاصفة رعدية مع بَرَد | weather description | |
+| `weather.mixed` | Rain and snow |  | weather description | |
+| `wind_dirs` | N | شم | wind direction | |
+| `wind_dirs` | NE | شم شر | wind direction | |
+| `wind_dirs` | E | شر | wind direction | |
+| `wind_dirs` | SE | ج شر | wind direction | |
+| `wind_dirs` | S | ج | wind direction | |
+| `wind_dirs` | SW | ج غ | wind direction | |
+| `wind_dirs` | W | غ | wind direction | |
+| `wind_dirs` | NW | شم غ | wind direction | |

@@ -11,6 +11,8 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `feels` | feels like | hissedilen | “feels like −5°” | |
 | `wind` | Wind | Rüzgâr |  | |
 | `gusts` | gusts | hamle | wind gusts, e.g. “gusts 9 m/s” | |
+| `calm` | calm | sakin |  | |
+| `dew` | Dew point | Çiğ noktası |  | |
 | `pressure` | Pressure | Basınç |  | |
 | `humidity` | Humidity | Nem |  | |
 | `precip` | Precipitation | Yağış |  | |
@@ -23,6 +25,9 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_min` | {n} min ago | {n} dk önce | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | {n} sa önce | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} gün önce | {n} is replaced by a number — keep it | |
+| `settings` | Widget settings… | Widget ayarları… |  | |
+| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} yanıt vermiyor. Sonraki deneme: {time} sonrası. |  | |
+| `fresh` | Data is up to date | Veriler güncel |  | |
 | `refresh` | Refresh now | Şimdi güncelle | tooltip of the refresh button | |
 | `updating` | Updating… | Güncelleniyor… |  | |
 | `nodata` | No data yet | Henüz veri yok |  | |
@@ -46,6 +51,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_language` | Language: | Dil: |  | |
 | `c_auto` | Auto (system) | Otomatik (sistem) | language/unit choice “follow the system” | |
 | `c_units` | Units | Birimler |  | |
+| `c_dim` | Desktop look: | Masaüstü görünümü: |  | |
+| `c_dim_off` | Normal | Normal |  | |
+| `c_dim_always` | Always dimmed | Her zaman soluk |  | |
+| `c_p_place` | Place and units | Konum ve birimler |  | |
+| `c_p_look` | Appearance | Görünüm |  | |
+| `c_sec_window` | Widget window | Widget penceresi |  | |
+| `c_sec_desktop` | Desktop | Masaüstü |  | |
+| `c_p_alv` | Alerts and accuracy | Uyarılar ve doğruluk |  | |
+| `c_auto_short` | Auto | Otomatik |  | |
+| `c_sec_panel` | Panel look | Panel görünümü |  | |
+| `c_pshow` | Show: | Göster: |  | |
+| `c_pshow_both` | Icon and temperature | Simge ve sıcaklık |  | |
+| `c_pshow_temp` | Temperature only | Yalnızca sıcaklık |  | |
+| `c_pshow_icon` | Icon only | Yalnızca simge |  | |
+| `c_font` | Font: | Yazı tipi: |  | |
+| `c_font_manual` | Manual | Elle |  | |
+| `c_font_choose` | Choose font… | Yazı tipi seç… |  | |
+| `c_dim_tr` | Dimmed transparency: | Soluk modda saydamlık: |  | |
+| `c_dim_sat` | Color fade: | Renk solması: |  | |
+| `c_dim_hover` | Dimmed unless the pointer is over it | İşaretçi üzerine gelene kadar soluk |  | |
+| `c_hshow` | Show hourly forecast | Saatlik tahmini göster |  | |
+| `c_hstep` | Hourly forecast step: | Saatlik tahmin aralığı: |  | |
+| `u_h` | h | sa |  | |
 | `c_temp` | Temperature: | Sıcaklık: |  | |
 | `c_windu` | Wind speed: | Rüzgâr hızı: |  | |
 | `c_pressu` | Pressure: | Basınç: |  | |
@@ -110,7 +138,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Tahmini meteoroloji istasyonuyla karşılaştır |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Günde bir kez yarın ve öbür gün için tahmin kaydedilir, sonra rp5 istasyonunun ölçtükleriyle karşılaştırılır. Her şey bu bilgisayarda kalır. Bilgisayarın kapalı olduğu günler atlanır; yağış yalnızca gözlem saatlerinde kontrol edilir. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Hava modelleriyle karşılaştır (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Günde bir kez şehrin koordinatları (~1 km’ye yuvarlanmış) ve IP adresiniz api.open-meteo.com’a gönderilir. Kapalıyken hiçbir şey gönderilmez. Hava verileri: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Günde iki kez şehrin koordinatları (~1 km’ye yuvarlanmış) ve IP adresiniz api.open-meteo.com’a gönderilir. Kapalıyken hiçbir şey gönderilmez. Hava verileri: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | yarın için | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | 2 gün sonrası | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | hata ±{e}, sapma {b}, {t} içinde: %{h} | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
@@ -135,3 +163,36 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_mmhg` | mmHg | mmHg |  | |
 | `u_hpa` | hPa | hPa |  | |
 | `u_inhg` | inHg | inHg |  | |
+| `weather.clear` | Clear | Açık | weather description | |
+| `weather.mainly_clear` | Mostly clear | Çoğunlukla açık | weather description | |
+| `weather.partly` | Partly cloudy | Parçalı bulutlu | weather description | |
+| `weather.overcast` | Overcast | Kapalı | weather description | |
+| `weather.fog` | Fog | Sis | weather description | |
+| `weather.rime_fog` | Freezing fog | Kırağılı sis | weather description | |
+| `weather.drizzle` | Drizzle | Çisenti | weather description | |
+| `weather.drizzle_h` | Heavy drizzle | Yoğun çisenti | weather description | |
+| `weather.fz_drizzle` | Freezing drizzle | Donan çisenti | weather description | |
+| `weather.rain_l` | Light rain | Hafif yağmur | weather description | |
+| `weather.rain` | Rain | Yağmur | weather description | |
+| `weather.rain_h` | Heavy rain | Kuvvetli yağmur | weather description | |
+| `weather.fz_rain` | Freezing rain | Donan yağmur | weather description | |
+| `weather.snow_l` | Light snow | Hafif kar | weather description | |
+| `weather.snow` | Snow | Kar | weather description | |
+| `weather.snow_h` | Heavy snow | Yoğun kar | weather description | |
+| `weather.grains` | Snow grains | Kar taneleri | weather description | |
+| `weather.shower_l` | Light showers | Hafif sağanak | weather description | |
+| `weather.shower` | Showers | Sağanak | weather description | |
+| `weather.shower_h` | Heavy showers | Kuvvetli sağanak | weather description | |
+| `weather.snowsh_l` | Light snow showers | Hafif kar sağanağı | weather description | |
+| `weather.snowsh_h` | Heavy snow showers | Yoğun kar sağanağı | weather description | |
+| `weather.thunder` | Thunderstorm | Gök gürültülü fırtına | weather description | |
+| `weather.thunder_hail` | Thunderstorm with hail | Dolulu gök gürültülü fırtına | weather description | |
+| `weather.mixed` | Rain and snow |  | weather description | |
+| `wind_dirs` | N | K | wind direction | |
+| `wind_dirs` | NE | KD | wind direction | |
+| `wind_dirs` | E | D | wind direction | |
+| `wind_dirs` | SE | GD | wind direction | |
+| `wind_dirs` | S | G | wind direction | |
+| `wind_dirs` | SW | GB | wind direction | |
+| `wind_dirs` | W | B | wind direction | |
+| `wind_dirs` | NW | KB | wind direction | |

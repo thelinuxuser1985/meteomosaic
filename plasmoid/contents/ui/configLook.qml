@@ -11,8 +11,8 @@ import "Strings.js" as S
 KCM.SimpleKCM {
     id: page
 
-    // арабский: страница настроек зеркалится по выбранному языку виджета
-    LayoutMirroring.enabled: lang === "ar"
+    // письмо справа налево: страница настроек зеркалится по выбранному языку виджета
+    LayoutMirroring.enabled: S.isRtl(lang)
     LayoutMirroring.childrenInherit: true
 
     property string cfg_language
@@ -40,9 +40,12 @@ KCM.SimpleKCM {
     property int cfg_dimDesat
     property int cfg_dimDesatDefault
 
-    readonly property string lang: S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language,
-                                                   Qt.locale().name)
-    function tr(k) { return S.tr(lang, k) }
+    LangLoader { id: userLangs }
+    readonly property string lang: {
+        userLangs.rev
+        return S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language, Qt.locale().name)
+    }
+    function tr(k) { userLangs.rev; return S.tr(lang, k) }
 
     FontDialog {
         id: fontDialog

@@ -11,6 +11,8 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `feels` | feels like | se simte ca | “feels like −5°” | |
 | `wind` | Wind | Vânt |  | |
 | `gusts` | gusts | rafale | wind gusts, e.g. “gusts 9 m/s” | |
+| `calm` | calm | calm |  | |
+| `dew` | Dew point | Punct de rouă |  | |
 | `pressure` | Pressure | Presiune |  | |
 | `humidity` | Humidity | Umiditate |  | |
 | `precip` | Precipitation | Precipitații |  | |
@@ -23,6 +25,9 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_min` | {n} min ago | acum {n} min | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | acum {n} h | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | acum {n} zile | {n} is replaced by a number — keep it | |
+| `settings` | Widget settings… | Setările widgetului… |  | |
+| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} nu răspunde. Următoarea încercare după {time}. |  | |
+| `fresh` | Data is up to date | Datele sunt actuale |  | |
 | `refresh` | Refresh now | Actualizează acum | tooltip of the refresh button | |
 | `updating` | Updating… | Se actualizează… |  | |
 | `nodata` | No data yet | Încă nu sunt date |  | |
@@ -46,6 +51,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_language` | Language: | Limba: |  | |
 | `c_auto` | Auto (system) | Automat (sistem) | language/unit choice “follow the system” | |
 | `c_units` | Units | Unități |  | |
+| `c_dim` | Desktop look: | Aspect pe desktop: |  | |
+| `c_dim_off` | Normal | Normal |  | |
+| `c_dim_always` | Always dimmed | Mereu estompat |  | |
+| `c_p_place` | Place and units | Loc și unități |  | |
+| `c_p_look` | Appearance | Aspect |  | |
+| `c_sec_window` | Widget window | Fereastra widgetului |  | |
+| `c_sec_desktop` | Desktop | Desktop |  | |
+| `c_p_alv` | Alerts and accuracy | Alerte și precizie |  | |
+| `c_auto_short` | Auto | Auto |  | |
+| `c_sec_panel` | Panel look | Aspect în panou |  | |
+| `c_pshow` | Show: | Afișează: |  | |
+| `c_pshow_both` | Icon and temperature | Pictograma și temperatura |  | |
+| `c_pshow_temp` | Temperature only | Doar temperatura |  | |
+| `c_pshow_icon` | Icon only | Doar pictograma |  | |
+| `c_font` | Font: | Font: |  | |
+| `c_font_manual` | Manual | Manual |  | |
+| `c_font_choose` | Choose font… | Alege fontul… |  | |
+| `c_dim_tr` | Dimmed transparency: | Transparență în modul estompat: |  | |
+| `c_dim_sat` | Color fade: | Estomparea culorilor: |  | |
+| `c_dim_hover` | Dimmed unless the pointer is over it | Estompat până treci cu cursorul peste el |  | |
+| `c_hshow` | Show hourly forecast | Afișează prognoza orară |  | |
+| `c_hstep` | Hourly forecast step: | Pasul prognozei orare: |  | |
+| `u_h` | h | h |  | |
 | `c_temp` | Temperature: | Temperatura: |  | |
 | `c_windu` | Wind speed: | Viteza vântului: |  | |
 | `c_pressu` | Pressure: | Presiunea: |  | |
@@ -110,7 +138,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Verifică prognoza cu stația meteo |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | O dată pe zi, prognoza pentru mâine și poimâine este salvată și comparată apoi cu ce a măsurat stația meteo rp5. Totul rămâne pe acest computer. Zilele în care computerul e oprit sunt omise; precipitațiile sunt verificate doar la orele de observație. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Compară cu modelele meteo (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | O dată pe zi, coordonatele orașului (rotunjite la ~1 km) și adresa IP sunt trimise către api.open-meteo.com. Cât timp e dezactivat, nu se trimite nimic. Date meteo: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | De două ori pe zi, coordonatele orașului (rotunjite la ~1 km) și adresa IP sunt trimise către api.open-meteo.com. Cât timp e dezactivat, nu se trimite nimic. Date meteo: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | pentru mâine | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | peste 2 zile | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | eroare ±{e}, abatere {b}, în {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
@@ -135,3 +163,36 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_mmhg` | mmHg | mmHg |  | |
 | `u_hpa` | hPa | hPa |  | |
 | `u_inhg` | inHg | inHg |  | |
+| `weather.clear` | Clear | Senin | weather description | |
+| `weather.mainly_clear` | Mostly clear | Predominant senin | weather description | |
+| `weather.partly` | Partly cloudy | Parțial noros | weather description | |
+| `weather.overcast` | Overcast | Cer acoperit | weather description | |
+| `weather.fog` | Fog | Ceață | weather description | |
+| `weather.rime_fog` | Freezing fog | Ceață cu chiciură | weather description | |
+| `weather.drizzle` | Drizzle | Burniță | weather description | |
+| `weather.drizzle_h` | Heavy drizzle | Burniță puternică | weather description | |
+| `weather.fz_drizzle` | Freezing drizzle | Burniță înghețată | weather description | |
+| `weather.rain_l` | Light rain | Ploaie slabă | weather description | |
+| `weather.rain` | Rain | Ploaie | weather description | |
+| `weather.rain_h` | Heavy rain | Ploaie puternică | weather description | |
+| `weather.fz_rain` | Freezing rain | Ploaie înghețată | weather description | |
+| `weather.snow_l` | Light snow | Ninsoare slabă | weather description | |
+| `weather.snow` | Snow | Ninsoare | weather description | |
+| `weather.snow_h` | Heavy snow | Ninsoare puternică | weather description | |
+| `weather.grains` | Snow grains | Grăunțe de zăpadă | weather description | |
+| `weather.shower_l` | Light showers | Averse slabe | weather description | |
+| `weather.shower` | Showers | Averse | weather description | |
+| `weather.shower_h` | Heavy showers | Averse puternice | weather description | |
+| `weather.snowsh_l` | Light snow showers | Averse slabe de ninsoare | weather description | |
+| `weather.snowsh_h` | Heavy snow showers | Averse puternice de ninsoare | weather description | |
+| `weather.thunder` | Thunderstorm | Oraj | weather description | |
+| `weather.thunder_hail` | Thunderstorm with hail | Oraj cu grindină | weather description | |
+| `weather.mixed` | Rain and snow |  | weather description | |
+| `wind_dirs` | N | N | wind direction | |
+| `wind_dirs` | NE | NE | wind direction | |
+| `wind_dirs` | E | E | wind direction | |
+| `wind_dirs` | SE | SE | wind direction | |
+| `wind_dirs` | S | S | wind direction | |
+| `wind_dirs` | SW | SV | wind direction | |
+| `wind_dirs` | W | V | wind direction | |
+| `wind_dirs` | NW | NV | wind direction | |

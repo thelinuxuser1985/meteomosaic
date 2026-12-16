@@ -16,7 +16,8 @@
   truecast                        обновить данные (не чаще раза в 10 минут)
   truecast --city ССЫЛКА|НОМЕР    проверить страницу, запомнить город, обновить данные
   truecast --check ССЫЛКА|НОМЕР   только проверить страницу, вывести JSON, ничего не менять
-  truecast --lang ru_RU           сменить язык данных (код локали или код сайта) и обновить
+  truecast --lang ru_RU           сменить язык данных (код локали или код языка) и обновить
+  truecast --check-lang ФАЙЛ      проверить файл перевода (см. translations/README.md)
   truecast --verify-report       точность прогноза за 30 дней (rp5 и модели) по замерам станции
   truecast --auto-location 1|0   определять город по IP (для поездок; запрос к free.freeipapi.com)
   truecast --verify 1|0          вести историю точности прогноза (по умолчанию вкл.)
@@ -75,6 +76,12 @@ OLD_CITY_PATH = os.path.join(CONFIG_DIR, "city.txt")
 VERIFY_DIR = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"),
                           "truecast", "verify")
 SLEEP_GAP = 60  # с: сон длиннее этого посреди запроса — время запуска больше не годится
+# переводы: файлы из пакета виджета и пользовательские (~/.local/share/truecast/lang/<код>.json)
+DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+USER_LANG_DIR = os.path.join(DATA_HOME, "truecast", "lang")
+LANG_PKG = os.path.join("plasma", "plasmoids", "org.iura.truecast", "contents", "lang")
+LANG_MAX_BYTES = 256 * 1024
+LANG_MAX_STR = 1000
 VERIFY_KEEP_DAYS = 90  # записи старше — удаляются
 OBS_SAME = 2 * 3600  # с: одинаковые замеры ближе этого — один и тот же
 VERIFY_LEAD = (12, 60)  # часов вперёд: какие точки прогноза запоминать (для сравнений +24 и +48 ч)
@@ -83,7 +90,7 @@ OBS_MAX_AGE = 6 * 60  # минут: замер станции старше — �
 RP5_DOMAINS = ("rp5.ru", "rp5.md", "rp5.ua", "rp5.by", "rp5.kz", "rp5.lv", "rp5.am", "rp5.in", "rp5.co.za")
 HOST_RE = re.compile(r"^(www\.)?(%s)$" % "|".join(re.escape(d) for d in RP5_DOMAINS))
 
-# коды языков сайта (суффикс в адресе /НОМЕР/код)
+# языки сайта (суффикс в адресе /НОМЕР/код); языки самого виджета — файлы переводов, см. ui_lang() и page_lang()
 SITE_LANGS = {"ru", "ua", "be", "ro", "en", "de", "es", "fr", "pt", "tr", "ar", "cn"}
 LOCALE_TO_SITE = {"uk": "ua", "zh": "cn"}
 
@@ -109,18 +116,182 @@ class ParseError(Exception):
 
 # ---------- язык ----------
 
-def site_lang(code):
-    """Код локали (ru_RU, uk_UA.UTF-8, zh-CN, en) или код сайта -> код языка сайта."""
+def norm_lang(code):
+    """Код локали (ru_RU, uk_UA.UTF-8, zh-CN, pl) или код языка -> код языка виджета ("" — не похоже на код)."""
     c = re.split(r"[_.@-]", (code or "").strip().lower())[0]
-    c = LOCALE_TO_SITE.get(c, c)
-    return c if c in SITE_LANGS else DEFAULT_LANG
+    return LOCALE_TO_SITE.get(c, c) if re.fullmatch(r"[a-z]{2,3}", c) else ""
+
+
+def package_lang_dir():
+    """Папка переводов установленного виджета (или папки проекта, если скрипт запущен из неё)."""
+    dev = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plasmoid", "contents", "lang")
+    shared = (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+    for d in [dev] + [os.path.join(x, LANG_PKG) for x in [DATA_HOME] + shared if x]:
+        if os.path.isdir(d):
+            return d
+    return ""
+
+
+def lang_files(folder):
+    """Код языка → файл перевода в папке (по имени: pl.json, uk.json)."""
+    try:
+        names = sorted(os.listdir(folder))[:100] if folder else []
+    except OSError:
+        return {}
+    out = {}
+    for n in names:
+        stem, ext = os.path.splitext(n)
+        if ext == ".json" and norm_lang(stem) == LOCALE_TO_SITE.get(stem, stem):
+            out[norm_lang(stem)] = os.path.join(folder, n)
+    return out
+
+
+def read_lang(path, ref=None, notes=None):
+    """Файл перевода → словарь только из известных полей. Файл могли скачать из интернета, поэтому берём лишь
+    простой текст: разметка, чужие ключи и строки с потерянными {подстановками} отбрасываются (notes — почему)."""
+    notes = [] if notes is None else notes
+    with open(path, "rb") as f:
+        raw = f.read(LANG_MAX_BYTES + 1)
+    if len(raw) > LANG_MAX_BYTES:
+        raise ValueError("the file is too large")
+    d = json.loads(raw.decode("utf-8-sig"))
+    if not isinstance(d, dict):
+        raise ValueError("the file must contain a JSON object")
+
+    def text(where, v, limit=LANG_MAX_STR):
+        if not isinstance(v, str) or not v.strip():
+            notes.append("%s: empty or not a text" % where)
+        elif len(v) > limit:
+            notes.append("%s: too long" % where)
+        elif "<" in v or any(unicodedata.category(c) == "Cc" for c in v):
+            notes.append("%s: markup, line breaks and control characters are not allowed" % where)
+        else:
+            return v
+        return None
+
+    def table(key):
+        src, known, res = d.get(key), (ref or {}).get(key) or None, {}  # нет эталона — не сверяем
+        if not isinstance(src, dict):
+            if src is not None:
+                notes.append("%s: must be an object" % key)
+            return res
+        for k, v in src.items():
+            where = "%s.%s" % (key, str(k)[:40])
+            if known is not None and k not in known:
+                notes.append("%s: unknown key" % where)
+                continue
+            v = text(where, v)
+            if v is None:
+                continue
+            if known is not None and sorted(re.findall(r"\{\w+\}", v)) != sorted(re.findall(r"\{\w+\}", known[k])):
+                notes.append("%s: placeholders differ from English: %s" % (
+                    where, " ".join(re.findall(r"\{\w+\}", known[k])) or "none expected"))
+                continue
+            res[k] = v
+        return res
+
+    def row(key, sizes):
+        v = d.get(key)
+        if v is None or v == []:
+            return None
+        if isinstance(v, list) and len(v) in sizes and all(text(key, x, 60) for x in v):
+            return v
+        notes.append("%s: expected %s texts" % (key, "/".join(map(str, sizes))))
+        return None
+
+    out = {"strings": table("strings"), "weather": table("weather")}
+    for key, val in (("wind_dirs", row("wind_dirs", (8,))), ("beaufort", row("beaufort", (3,)))):
+        if val:
+            out[key] = val
+    if "name" in d and text("name", d["name"], 40):
+        out["name"] = d["name"]
+    if re.fullmatch(r"[a-z]{2,3}(_[A-Za-z]{2,4})*", str(d.get("locale", ""))):
+        out["locale"] = d["locale"]
+    elif "locale" in d:
+        notes.append("locale: expected something like pl_PL")
+    if isinstance(d.get("rtl"), bool):
+        out["rtl"] = d["rtl"]
+    if d.get("decimal") in (".", ","):
+        out["decimal"] = d["decimal"]
+    return out
+
+
+_langs = {}
+
+
+def lang_data(lang):
+    """Перевод языка: файл из пакета, поверх него — файл пользователя."""
+    if lang not in _langs:
+        res = {"strings": {}, "weather": {}}
+        ref = lang_data("en") if lang != "en" else None
+        for folder in (package_lang_dir(), USER_LANG_DIR):
+            path = lang_files(folder).get(lang)
+            if not path:
+                continue
+            try:
+                x = read_lang(path, ref or (res if res["strings"] else None))
+            except (OSError, ValueError, RecursionError) as e:
+                print("language file %s: %s" % (path, e), file=sys.stderr)
+                continue
+            for k, v in x.items():
+                res[k] = dict(res[k], **v) if isinstance(v, dict) else v
+        _langs[lang] = res
+    return _langs[lang]
+
+
+def user_langs():
+    """Переводы из папки пользователя — для виджета (сам он файлы JSON читать не может)."""
+    out = {}
+    for lang in lang_files(USER_LANG_DIR):
+        d = lang_data(lang)
+        if d["strings"]:
+            out[lang] = {k: d[k] for k in d if k not in ("weather", "wind_dirs")}
+            out[lang].setdefault("name", lang)
+            out[lang].setdefault("locale", lang)
+    return out
+
+
+def check_lang(path):
+    """`--check-lang`: что не так с файлом перевода и чего в нём не хватает. Код возврата 0 — замечаний нет."""
+    notes, en = [], lang_data("en")
+    try:
+        d = read_lang(path, en, notes)
+    except (OSError, ValueError, RecursionError) as e:
+        print("cannot read the file: %s" % e)
+        return 1
+    stem = os.path.splitext(os.path.basename(path))[0]
+    if norm_lang(stem) != LOCALE_TO_SITE.get(stem, stem):
+        notes.append("file name: expected a language code, e.g. pl.json")
+    for key in ("name", "locale", "wind_dirs"):
+        if key not in d and not any(n.startswith(key + ":") for n in notes):
+            notes.append("%s: missing" % key)
+    for key in ("strings", "weather"):
+        miss = [k for k in en[key] if k not in d[key] and not any(n.startswith("%s.%s:" % (key, k)) for n in notes)]
+        if miss:
+            notes.append("%s: not translated, English will be shown: %s" % (key, ", ".join(miss)))
+    print("\n".join(notes + ["%d of %d texts, %d of %d weather descriptions" % (
+        len(d["strings"]), len(en["strings"]), len(d["weather"]), len(en["weather"]))]))
+    return 1 if notes else 0
+
+
+def ui_lang(code):
+    """Код локали или языка → язык виджета; перевода нет — английский."""
+    c = norm_lang(code)
+    if c in ("ru", "en") or c in lang_files(package_lang_dir()) or c in lang_files(USER_LANG_DIR):
+        return c
+    return DEFAULT_LANG
+
+
+def page_lang(lang):
+    """Язык страниц rp5 для языка виджета: если сайта на нём нет, берём английскую страницу."""
+    return lang if lang in SITE_LANGS else DEFAULT_LANG
 
 
 def env_lang():
     for k in ("LC_ALL", "LC_MESSAGES", "LANG"):
         v = os.environ.get(k)
         if v and v not in ("C", "POSIX"):
-            return site_lang(v)
+            return ui_lang(v)
     return DEFAULT_LANG
 
 
@@ -162,7 +333,7 @@ def load_config():
         city = normalize_url(cfg.get("city", ""))
     except (ValueError, TypeError, AttributeError):
         city = ""  # город не выбран
-    lang = site_lang(cfg["lang"]) if isinstance(cfg.get("lang"), str) and cfg["lang"] else env_lang()
+    lang = ui_lang(cfg["lang"]) if isinstance(cfg.get("lang"), str) and cfg["lang"] else env_lang()
     src = cfg.get("alert_sources")
     src = [x for x in src if x in ALERT_SOURCES] if isinstance(src, list) else list(ALERT_SOURCES)
     area = cfg.get("alert_area")
@@ -243,12 +414,12 @@ def cls(el):
 # ---------- иконки (тема Breeze) ----------
 
 def cloud_level(cn):
-    """Класс облачности cnN (1..7; нет класса = ясно) -> уровень 0..3."""
-    return 0 if cn is None else (1 if cn <= 4 else (2 if cn <= 6 else 3))
+    """Класс облачности cdN/cnN (0 = ясно … 7 = пасмурно; нет класса = ясно) -> уровень 0..3."""
+    return 0 if not cn else (1 if cn <= 4 else (2 if cn <= 6 else 3))
 
 
 def icon_for(cn, ptype, pint, night):
-    """cn — номер класса облачности, ptype — rain/snow/mixed/None, pint — 1..3."""
+    """cn — номер класса облачности (0..7), ptype — rain/snow/mixed/None, pint — 1..3."""
     sfx = "-night" if night else ""
     if ptype == "snow":
         return "weather-snow-scattered" + sfx if pint <= 1 else "weather-snow"
@@ -371,7 +542,7 @@ def parse_forecast_table(table, first_expected):
             if kind == "cloud":
                 box = cell.find(class_="cc_0")
                 inner = box.find("div") if box else None
-                m = re.search(r"\bcn(\d)\b", cls(inner))
+                m = re.search(r"\bc[dn](\d)\b", cls(inner))  # cd — день, cn — ночь, шкала одна
                 c["cn"] = int(m.group(1)) if m else None
                 c["cloud"] = tip_bold(inner)
             elif kind == "precip":
@@ -695,7 +866,7 @@ def record_archive(extra, data, now):
     time.sleep(2)  # robots.txt сайта просит паузу между запросами
     slept = suspended_s()
     try:
-        rows = parse_archive(fetch(url, data["lang"])[0], city, data["lang"], now)
+        rows = parse_archive(fetch(url, page_lang(data["lang"]))[0], city, page_lang(data["lang"]), now)
     except Exception as e:
         if not is_offline(e):
             n = int(st.get("errors") or 0) + 1
@@ -744,7 +915,7 @@ def record_verify(extra, data, now):
         days = [x for x in extra["days"] if x["d"] in (day1, day2)]
         if pts:
             _append_jsonl(fpath, {"city": city, "got": now.isoformat(timespec="seconds"),
-                                  "ts": int(now.timestamp()), "lang": data["lang"],
+                                  "ts": int(now.timestamp()), "lang": page_lang(data["lang"]),
                                   "points": pts, "days": days})
             _prune_jsonl(fpath, now)
             _prune_jsonl(opath, now)
@@ -757,7 +928,7 @@ def record_verify(extra, data, now):
     t = obs_time(now, age)
     key = t.isoformat(timespec="minutes")
     rec = {"city": city, "t": key, "ts": int(t.timestamp()), "temp": temp,
-           "text": extra.get("obs_text", ""), "lang": data["lang"], "got": now.isoformat(timespec="seconds")}
+           "text": extra.get("obs_text", ""), "lang": page_lang(data["lang"]), "got": now.isoformat(timespec="seconds")}
     if any(x.get("city") == city and (x.get("t") == key or (x.get("ts") and same_obs(x, rec)))
            for x in _read_jsonl(opath)):
         return
@@ -1179,10 +1350,14 @@ def build(html_text, now, city, lang, final_url):
     hourly_cols = parse_forecast_table(t13, first_expected)
     today = hourly_cols[0]["date"]
     six_cols = parse_forecast_table(t6, [today + timedelta(days=k) for k in (1, 0, 2)])
+    page = page_lang(lang)
+    if page != lang:
+        translate_cols(hourly_cols, lang)
+        translate_cols(six_cols, lang)
 
     hourly = hourly_cols  # таблица начинается с текущего часа города
     current = parse_current(soup, hourly)
-    current["wind_deg"] = dir_to_deg(current.get("wind_dir"), lang)
+    current["wind_deg"] = dir_to_deg(current.get("wind_dir"), page)
     place, region = parse_place(soup)
     coords = parse_coords(html_text)
 
@@ -1201,7 +1376,7 @@ def build(html_text, now, city, lang, final_url):
         if s:
             days.append(s)
     for x in days:
-        x["wind_deg"] = dir_to_deg(x.get("wind_dir"), lang)
+        x["wind_deg"] = dir_to_deg(x.get("wind_dir"), page)
     if len(days) < 3:
         raise ParseError("too few forecast days: %d" % len(days))
 
@@ -1213,8 +1388,13 @@ def build(html_text, now, city, lang, final_url):
             "date": c["date"].isoformat(), "hour": c["hour"], "temp": c["temp"],
             "icon": icon_for(c.get("cn"), c.get("ptype"), c.get("pint", 0), is_night(c["hour"])),
             "precip": c.get("precip", ""), "wind": c.get("wind"),
-            "wind_dir": c.get("dir", ""), "wind_deg": dir_to_deg(c.get("dir"), lang),
+            "wind_dir": c.get("dir", ""), "wind_deg": dir_to_deg(c.get("dir"), page),
         })
+
+    if page != lang:
+        for x in [current] + days + strip:
+            if x["wind_deg"] is not None:
+                x["wind_dir"] = wind_dir(x["wind_deg"], lang)
 
     verify = {
         # все точки почасовой/трёхчасовой таблицы (она идёт на неделю) и итоги дней
@@ -1277,61 +1457,9 @@ WMO = {
     85: ("snowsh_l", "snow", 1, 2), 86: ("snowsh_h", "snow", 3, 2),
     95: ("thunder", "rain", 2, 3), 96: ("thunder_hail", "rain", 3, 3), 99: ("thunder_hail", "rain", 3, 3),
 }
-WMO_KEYS = ["clear", "mainly_clear", "partly", "overcast", "fog", "rime_fog", "drizzle", "drizzle_h", "fz_drizzle",
-            "rain_l", "rain", "rain_h", "fz_rain", "snow_l", "snow", "snow_h", "grains", "shower_l", "shower",
-            "shower_h", "snowsh_l", "snowsh_h", "thunder", "thunder_hail"]
-WMO_TEXT = {  # порядок — как в WMO_KEYS
-    "en": ["Clear", "Mostly clear", "Partly cloudy", "Overcast", "Fog", "Freezing fog", "Drizzle", "Heavy drizzle",
-           "Freezing drizzle", "Light rain", "Rain", "Heavy rain", "Freezing rain", "Light snow", "Snow", "Heavy snow",
-           "Snow grains", "Light showers", "Showers", "Heavy showers", "Light snow showers", "Heavy snow showers",
-           "Thunderstorm", "Thunderstorm with hail"],
-    "ru": ["Ясно", "Малооблачно", "Переменная облачность", "Пасмурно", "Туман", "Туман с изморозью", "Морось",
-           "Сильная морось", "Ледяная морось", "Небольшой дождь", "Дождь", "Сильный дождь", "Ледяной дождь",
-           "Небольшой снег", "Снег", "Сильный снег", "Снежные зёрна", "Небольшой ливень", "Ливень", "Сильный ливень",
-           "Небольшой ливневый снег", "Сильный ливневый снег", "Гроза", "Гроза с градом"],
-    "ua": ["Ясно", "Малохмарно", "Мінлива хмарність", "Похмуро", "Туман", "Туман з памороззю", "Мряка",
-           "Сильна мряка", "Крижана мряка", "Невеликий дощ", "Дощ", "Сильний дощ", "Крижаний дощ",
-           "Невеликий сніг", "Сніг", "Сильний сніг", "Снігові зерна", "Невелика злива", "Злива", "Сильна злива",
-           "Невеликий зливовий сніг", "Сильний зливовий сніг", "Гроза", "Гроза з градом"],
-    "be": ["Ясна", "Малавоблачна", "Пераменная воблачнасць", "Пахмурна", "Туман", "Туман з шэранню", "Імжа",
-           "Моцная імжа", "Ледзяная імжа", "Невялікі дождж", "Дождж", "Моцны дождж", "Ледзяны дождж",
-           "Невялікі снег", "Снег", "Моцны снег", "Снежныя зярняты", "Невялікі лівень", "Лівень", "Моцны лівень",
-           "Невялікі лівневы снег", "Моцны лівневы снег", "Навальніца", "Навальніца з градам"],
-    "ro": ["Senin", "Predominant senin", "Parțial noros", "Cer acoperit", "Ceață", "Ceață cu chiciură", "Burniță",
-           "Burniță puternică", "Burniță înghețată", "Ploaie slabă", "Ploaie", "Ploaie puternică", "Ploaie înghețată",
-           "Ninsoare slabă", "Ninsoare", "Ninsoare puternică", "Grăunțe de zăpadă", "Averse slabe", "Averse",
-           "Averse puternice", "Averse slabe de ninsoare", "Averse puternice de ninsoare", "Oraj", "Oraj cu grindină"],
-    "de": ["Klar", "Überwiegend klar", "Teilweise bewölkt", "Bedeckt", "Nebel", "Gefrierender Nebel", "Nieselregen",
-           "Starker Nieselregen", "Gefrierender Nieselregen", "Leichter Regen", "Regen", "Starker Regen",
-           "Gefrierender Regen", "Leichter Schneefall", "Schneefall", "Starker Schneefall", "Schneegriesel",
-           "Leichte Schauer", "Schauer", "Starke Schauer", "Leichte Schneeschauer", "Starke Schneeschauer", "Gewitter",
-           "Gewitter mit Hagel"],
-    "es": ["Despejado", "Mayormente despejado", "Parcialmente nublado", "Cubierto", "Niebla", "Niebla helada",
-           "Llovizna", "Llovizna intensa", "Llovizna helada", "Lluvia ligera", "Lluvia", "Lluvia intensa",
-           "Lluvia helada", "Nevada ligera", "Nieve", "Nevada intensa", "Cinarra", "Chubascos ligeros", "Chubascos",
-           "Chubascos intensos", "Chubascos de nieve ligeros", "Chubascos de nieve intensos", "Tormenta",
-           "Tormenta con granizo"],
-    "fr": ["Ciel dégagé", "Plutôt dégagé", "Partiellement nuageux", "Couvert", "Brouillard", "Brouillard givrant",
-           "Bruine", "Forte bruine", "Bruine verglaçante", "Pluie faible", "Pluie", "Forte pluie", "Pluie verglaçante",
-           "Neige faible", "Neige", "Forte neige", "Neige en grains", "Averses faibles", "Averses", "Fortes averses",
-           "Averses de neige faibles", "Fortes averses de neige", "Orage", "Orage avec grêle"],
-    "pt": ["Céu limpo", "Predominantemente limpo", "Parcialmente nublado", "Encoberto", "Nevoeiro", "Nevoeiro gelado",
-           "Chuvisco", "Chuvisco forte", "Chuvisco gelado", "Chuva fraca", "Chuva", "Chuva forte", "Chuva gelada",
-           "Neve fraca", "Neve", "Neve forte", "Grãos de neve", "Aguaceiros fracos", "Aguaceiros", "Aguaceiros fortes",
-           "Aguaceiros de neve fracos", "Aguaceiros de neve fortes", "Trovoada", "Trovoada com granizo"],
-    "tr": ["Açık", "Çoğunlukla açık", "Parçalı bulutlu", "Kapalı", "Sis", "Kırağılı sis", "Çisenti", "Yoğun çisenti",
-           "Donan çisenti", "Hafif yağmur", "Yağmur", "Kuvvetli yağmur", "Donan yağmur", "Hafif kar", "Kar",
-           "Yoğun kar", "Kar taneleri", "Hafif sağanak", "Sağanak", "Kuvvetli sağanak", "Hafif kar sağanağı",
-           "Yoğun kar sağanağı", "Gök gürültülü fırtına", "Dolulu gök gürültülü fırtına"],
-    "ar": ["صافٍ", "صافٍ غالبًا", "غائم جزئيًا", "غائم كليًا", "ضباب", "ضباب متجمد", "رذاذ", "رذاذ كثيف",
-           "رذاذ متجمد", "مطر خفيف", "مطر", "مطر غزير", "مطر متجمد", "ثلج خفيف", "ثلج", "ثلج كثيف",
-           "حبيبات ثلجية", "زخات خفيفة", "زخات", "زخات غزيرة", "زخات ثلج خفيفة", "زخات ثلج كثيفة",
-           "عاصفة رعدية", "عاصفة رعدية مع بَرَد"],
-    "cn": ["晴", "大部晴朗", "局部多云", "阴", "雾", "冻雾", "毛毛雨", "强毛毛雨", "冻毛毛雨", "小雨", "中雨", "大雨",
-           "冻雨", "小雪", "中雪", "大雪", "米雪", "小阵雨", "阵雨", "强阵雨", "小阵雪", "强阵雪", "雷暴", "雷暴伴有冰雹"],
-}
-# направления ветра (С, СВ, В, ЮВ, Ю, ЮЗ, З, СЗ) — сокращениями, как их пишет rp5 на каждом языке
-WIND_DIRS = {
+# направления ветра (С, СВ, В, ЮВ, Ю, ЮЗ, З, СЗ), как их пишет rp5 на каждом языке: это слова для разбора страниц,
+# а не перевод — в виджете показываются сокращения из файла языка
+RP5_DIRS = {
     "ru": ["С", "С-В", "В", "Ю-В", "Ю", "Ю-З", "З", "С-З"],
     "ua": ["Пн", "Пн-С", "С", "Пд-С", "Пд", "Пд-З", "З", "Пн-З"],
     "be": ["Пн", "Пн-У", "У", "Пд-У", "Пд", "Пд-З", "З", "Пн-З"],
@@ -1353,26 +1481,43 @@ def _r(x):
     return None if x is None else int(math.floor(float(x) + 0.5))
 
 
+def weather_text(key, lang):
+    for lg in (lang, DEFAULT_LANG):
+        if key in lang_data(lg)["weather"]:
+            return lang_data(lg)["weather"][key]
+    return key.replace("_", " ").capitalize()  # файлов переводов нет совсем
+
+
 def wmo_text(code, lang):
     w = WMO.get(code)
-    if not w:
-        return ""
-    return (WMO_TEXT.get(lang) or WMO_TEXT["en"])[WMO_KEYS.index(w[0])]
+    return weather_text(w[0], lang) if w else ""
 
 
 def wind_dir(deg, lang):
     if deg is None:
         return ""
-    return (WIND_DIRS.get(lang) or WIND_DIRS["en"])[int((float(deg) % 360 + 22.5) // 45) % 8]
+    names = lang_data(lang).get("wind_dirs") or RP5_DIRS.get(lang) or RP5_DIRS["en"]
+    return names[int((float(deg) % 360 + 22.5) // 45) % 8]
+
+
+def translate_cols(cols, lang):
+    """Описания погоды с английской страницы → на язык виджета (когда страницы rp5 на этом языке нет)."""
+    rain = {"rain": ("rain_l", "rain", "rain_h"), "snow": ("snow_l", "snow", "snow_h"), "mixed": ("mixed",) * 3}
+    for c in cols:
+        if c.get("cloud"):
+            c["cloud"] = weather_text(("clear", "mainly_clear", "mainly_clear", "partly", "partly", "partly", "overcast",
+                                       "overcast")[min(c.get("cn") or 0, 7)], lang)
+        if c.get("ptype") in rain:
+            c["precip"] = weather_text(rain[c["ptype"]][min(max(c.get("pint") or 1, 1), 3) - 1], lang)
 
 
 def dir_to_deg(text, lang):
-    """Подпись направления ветра (откуда дует) на языке виджета → градусы 0–315; не распознано — None.
+    """Подпись направления ветра (откуда дует) на языке страницы → градусы 0–315; не распознано — None.
     Язык важен: «С» в русском — север, в украинском — восток."""
     key = (text or "").replace(" ", "").replace("-", "").replace("–", "").upper()
     if not key:
         return None
-    for i, n in enumerate(WIND_DIRS.get(lang) or WIND_DIRS["en"]):
+    for i, n in enumerate(RP5_DIRS.get(lang) or RP5_DIRS["en"]):
         if n.replace(" ", "").replace("-", "").upper() == key:
             return i * 45
     return None
@@ -1627,15 +1772,15 @@ def fetch(url, lang):
 
 def load_and_build(city_input, lang, now):
     """Загружает страницу и собирает данные. Возвращает (данные, канонический адрес города)."""
-    city = normalize_url(city_input)
-    text, final = fetch(page_url(city, lang), lang)
+    city, page = normalize_url(city_input), page_lang(lang)
+    text, final = fetch(page_url(city, page), page)
     soup = BeautifulSoup(text, PARSER)
     canon = canonical_city(soup, final)
     # адрес был вида «Погода_в_…» (язык определяется названием): перезапрашиваем по номеру
     # на нужном языке, если номер нашёлся
-    page_lang = (soup.html.get("lang") if soup.html else None) or ""
-    if canon != city and page_lang != lang and re.fullmatch(r"https://[^/]+/\d+", canon):
-        text, final = fetch(page_url(canon, lang), lang)
+    got_lang = (soup.html.get("lang") if soup.html else None) or ""
+    if canon != city and got_lang != page and re.fullmatch(r"https://[^/]+/\d+", canon):
+        text, final = fetch(page_url(canon, page), page)
     return build(text, now, canon, lang, final), canon
 
 
@@ -3101,7 +3246,14 @@ def main():
     ap.add_argument("--verify-models")  # 1 — разрешить снимки моделей Open-Meteo (уходят координаты города); 0 — запретить
     ap.add_argument("--verify-report", action="store_true")  # пересчитать точность прогноза и вывести таблицу
     ap.add_argument("--alerts", action="store_true")  # пересчитать предупреждения по текущим данным
+    ap.add_argument("--user-langs", action="store_true")  # переводы из папки пользователя — JSON для виджета
+    ap.add_argument("--check-lang")  # проверить файл перевода
     a = ap.parse_args()
+    if a.user_langs:
+        print(json.dumps(user_langs(), ensure_ascii=False))
+        return 0
+    if a.check_lang:
+        return check_lang(a.check_lang)
     now = datetime.now().astimezone()
     if a.check is None and a.browse is None and a.home_country is None and a.search is None:
         _lock = lock()  # noqa: F841 — держим до конца процесса; настройки читаем уже под замком
@@ -3109,7 +3261,7 @@ def main():
 
     if a.home_country is not None:
         try:
-            res = home_country(a.home_country, site_lang(a.lang) if a.lang else cfg["lang"])
+            res = home_country(a.home_country, page_lang(ui_lang(a.lang) if a.lang else cfg["lang"]))
         except Exception as e:
             res = {"ok": False, "error": short_error(e)}
         print(json.dumps(res, ensure_ascii=False))
@@ -3117,7 +3269,7 @@ def main():
 
     if a.search is not None:
         try:
-            res = om_search(a.search, site_lang(a.lang) if a.lang else cfg["lang"]) if a.search.strip() \
+            res = om_search(a.search, ui_lang(a.lang) if a.lang else cfg["lang"]) if a.search.strip() \
                 else {"ok": True, "items": []}
         except Exception as e:
             res = {"ok": False, "error": short_error(e)}
@@ -3127,7 +3279,7 @@ def main():
     # обзор списков сайта: ничего не меняет в настройках, результат — JSON в stdout
     if a.browse is not None:
         try:
-            res = browse(a.browse, site_lang(a.lang) if a.lang else cfg["lang"], now)
+            res = browse(a.browse, page_lang(ui_lang(a.lang) if a.lang else cfg["lang"]), now)
         except Exception as e:
             res = {"ok": False, "error": short_error(e)}
         print(json.dumps(res, ensure_ascii=False))
@@ -3136,7 +3288,7 @@ def main():
     # только проверка страницы: ничего не пишем, результат — JSON в stdout
     if a.check is not None:
         try:
-            d, canon = load_and_build(a.check, site_lang(a.lang) if a.lang else cfg["lang"], now)
+            d, canon = load_and_build(a.check, ui_lang(a.lang) if a.lang else cfg["lang"], now)
             res = {"ok": True, "place": d["place"], "region": d["region"],
                    "temp": d["current"]["temp"], "city": canon}
         except Exception as e:
@@ -3152,7 +3304,7 @@ def main():
     old = read_old(a.out)
     lang_changed = False
     if a.lang:
-        new_lang = site_lang(a.lang)
+        new_lang = ui_lang(a.lang)
         lang_changed = new_lang != cfg["lang"]
         cfg["lang"] = new_lang
 

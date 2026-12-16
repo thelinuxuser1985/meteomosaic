@@ -11,8 +11,8 @@ import "Strings.js" as S
 KCM.SimpleKCM {
     id: page
 
-    // арабский: страница настроек зеркалится по выбранному языку виджета
-    LayoutMirroring.enabled: lang === "ar"
+    // письмо справа налево: страница настроек зеркалится по выбранному языку виджета
+    LayoutMirroring.enabled: S.isRtl(lang)
     LayoutMirroring.childrenInherit: true
 
     property string cfg_language
@@ -41,9 +41,12 @@ KCM.SimpleKCM {
     property string cfg_cityUrlDefault
 
     // язык самой страницы настроек — сохранённый: меняется после «Применить», как и виджет
-    readonly property string lang: S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language,
-                                                   Qt.locale().name)
-    function tr(k) { return S.tr(lang, k) }
+    LangLoader { id: userLangs }
+    readonly property string lang: {
+        userLangs.rev
+        return S.effectiveLang(Plasmoid.configuration ? Plasmoid.configuration.language : cfg_language, Qt.locale().name)
+    }
+    function tr(k) { userLangs.rev; return S.tr(lang, k) }
 
     property int seq: 0
     // ---- точность прогноза: verify.json пишет скрипт при каждом обновлении ----

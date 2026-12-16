@@ -11,6 +11,8 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `feels` | feels like | sensación térmica | “feels like −5°” | |
 | `wind` | Wind | Viento |  | |
 | `gusts` | gusts | ráfagas | wind gusts, e.g. “gusts 9 m/s” | |
+| `calm` | calm | calma |  | |
+| `dew` | Dew point | Punto de rocío |  | |
 | `pressure` | Pressure | Presión |  | |
 | `humidity` | Humidity | Humedad |  | |
 | `precip` | Precipitation | Precipitación |  | |
@@ -23,6 +25,9 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_min` | {n} min ago | hace {n} min | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | hace {n} h | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | hace {n} d | {n} is replaced by a number — keep it | |
+| `settings` | Widget settings… | Ajustes del widget… |  | |
+| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} no responde. Próximo intento después de las {time}. |  | |
+| `fresh` | Data is up to date | Datos actualizados |  | |
 | `refresh` | Refresh now | Actualizar ahora | tooltip of the refresh button | |
 | `updating` | Updating… | Actualizando… |  | |
 | `nodata` | No data yet | Aún no hay datos |  | |
@@ -46,6 +51,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_language` | Language: | Idioma: |  | |
 | `c_auto` | Auto (system) | Automático (sistema) | language/unit choice “follow the system” | |
 | `c_units` | Units | Unidades |  | |
+| `c_dim` | Desktop look: | Aspecto en el escritorio: |  | |
+| `c_dim_off` | Normal | Normal |  | |
+| `c_dim_always` | Always dimmed | Siempre atenuado |  | |
+| `c_p_place` | Place and units | Lugar y unidades |  | |
+| `c_p_look` | Appearance | Apariencia |  | |
+| `c_sec_window` | Widget window | Ventana del widget |  | |
+| `c_sec_desktop` | Desktop | Escritorio |  | |
+| `c_p_alv` | Alerts and accuracy | Alertas y precisión |  | |
+| `c_auto_short` | Auto | Auto |  | |
+| `c_sec_panel` | Panel look | Aspecto en el panel |  | |
+| `c_pshow` | Show: | Mostrar: |  | |
+| `c_pshow_both` | Icon and temperature | Icono y temperatura |  | |
+| `c_pshow_temp` | Temperature only | Solo temperatura |  | |
+| `c_pshow_icon` | Icon only | Solo icono |  | |
+| `c_font` | Font: | Tipo de letra: |  | |
+| `c_font_manual` | Manual | Manual |  | |
+| `c_font_choose` | Choose font… | Elegir letra… |  | |
+| `c_dim_tr` | Dimmed transparency: | Transparencia atenuada: |  | |
+| `c_dim_sat` | Color fade: | Pérdida de color: |  | |
+| `c_dim_hover` | Dimmed unless the pointer is over it | Atenuado hasta pasar el cursor |  | |
+| `c_hshow` | Show hourly forecast | Mostrar pronóstico por horas |  | |
+| `c_hstep` | Hourly forecast step: | Paso del pronóstico por horas: |  | |
+| `u_h` | h | h |  | |
 | `c_temp` | Temperature: | Temperatura: |  | |
 | `c_windu` | Wind speed: | Velocidad del viento: |  | |
 | `c_pressu` | Pressure: | Presión: |  | |
@@ -110,7 +138,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Comprobar el pronóstico con la estación meteorológica |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Una vez al día se guarda el pronóstico para mañana y pasado mañana y después se compara con lo que midió la estación de rp5. Todo queda en este ordenador. Los días con el ordenador apagado se omiten; la precipitación solo se comprueba en las horas de observación. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Comparar con modelos meteorológicos (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Once a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Una vez al día se envían a api.open-meteo.com las coordenadas de la ciudad (redondeadas a ~1 km) y su dirección IP. Mientras esté desactivado, no se envía nada. Datos meteorológicos de Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Dos veces al día se envían a api.open-meteo.com las coordenadas de la ciudad (redondeadas a ~1 km) y su dirección IP. Mientras esté desactivado, no se envía nada. Datos meteorológicos de Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | para mañana | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | a 2 días | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | error ±{e}, sesgo {b}, dentro de {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |
@@ -135,3 +163,36 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_mmhg` | mmHg | mmHg |  | |
 | `u_hpa` | hPa | hPa |  | |
 | `u_inhg` | inHg | inHg |  | |
+| `weather.clear` | Clear | Despejado | weather description | |
+| `weather.mainly_clear` | Mostly clear | Mayormente despejado | weather description | |
+| `weather.partly` | Partly cloudy | Parcialmente nublado | weather description | |
+| `weather.overcast` | Overcast | Cubierto | weather description | |
+| `weather.fog` | Fog | Niebla | weather description | |
+| `weather.rime_fog` | Freezing fog | Niebla helada | weather description | |
+| `weather.drizzle` | Drizzle | Llovizna | weather description | |
+| `weather.drizzle_h` | Heavy drizzle | Llovizna intensa | weather description | |
+| `weather.fz_drizzle` | Freezing drizzle | Llovizna helada | weather description | |
+| `weather.rain_l` | Light rain | Lluvia ligera | weather description | |
+| `weather.rain` | Rain | Lluvia | weather description | |
+| `weather.rain_h` | Heavy rain | Lluvia intensa | weather description | |
+| `weather.fz_rain` | Freezing rain | Lluvia helada | weather description | |
+| `weather.snow_l` | Light snow | Nevada ligera | weather description | |
+| `weather.snow` | Snow | Nieve | weather description | |
+| `weather.snow_h` | Heavy snow | Nevada intensa | weather description | |
+| `weather.grains` | Snow grains | Cinarra | weather description | |
+| `weather.shower_l` | Light showers | Chubascos ligeros | weather description | |
+| `weather.shower` | Showers | Chubascos | weather description | |
+| `weather.shower_h` | Heavy showers | Chubascos intensos | weather description | |
+| `weather.snowsh_l` | Light snow showers | Chubascos de nieve ligeros | weather description | |
+| `weather.snowsh_h` | Heavy snow showers | Chubascos de nieve intensos | weather description | |
+| `weather.thunder` | Thunderstorm | Tormenta | weather description | |
+| `weather.thunder_hail` | Thunderstorm with hail | Tormenta con granizo | weather description | |
+| `weather.mixed` | Rain and snow |  | weather description | |
+| `wind_dirs` | N | N | wind direction | |
+| `wind_dirs` | NE | N-E | wind direction | |
+| `wind_dirs` | E | E | wind direction | |
+| `wind_dirs` | SE | S-E | wind direction | |
+| `wind_dirs` | S | S | wind direction | |
+| `wind_dirs` | SW | S-O | wind direction | |
+| `wind_dirs` | W | O | wind direction | |
+| `wind_dirs` | NW | N-O | wind direction | |
