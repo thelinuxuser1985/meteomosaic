@@ -40,7 +40,9 @@ Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
 ## How it works
 
 `truecast` (Python, one request every 30 min via a systemd **user** timer, plus the station archive page once a day for the accuracy check; gzip, no retries) parses the page and writes
-`~/.cache/truecast/data.json`; the widget only reads that file. Settings of the script: `~/.config/truecast/config.json`.
+`~/.cache/truecast/data.json`; the widget reads the file only when it changes (no polling). Each installation has its own fixed
+offset within the half hour, so that all widgets do not contact the sites at the same moment. The code is in `src/lib/truecast`
+(installed to `~/.local/lib/truecast`), one module per source. Settings of the script: `~/.config/truecast/config.json`.
 Parsing is language-independent (CSS classes, not words).
 
 ## Privacy: what is sent where
@@ -48,7 +50,7 @@ Parsing is language-independent (CSS classes, not words).
 * **rp5** (the domains in `RP5_DOMAINS`): the city page, every 30 minutes. For alerts, once per city, the English page of the same city.
 * **Alerts** (only when the source is enabled): public feeds are downloaded whole and filtered **on your computer**;
   your city's coordinates are not sent. Hosts: `feeds.meteoalarm.org` (the feed is named after your country),
-  `earthquake.usgs.gov`, `severeweather.wmo.int` (feed catalog) and the alert feed of your country's weather service.
+  `earthquake.usgs.gov` (once an hour), `severeweather.wmo.int` (feed catalog) and the alert feed of your country's weather service.
   MeteoAlarm: the smaller of your country's two feeds (Atom or JSON; sizes are compared once a week with HEAD requests)
   and, for Atom, the full text of the warnings that match your area. While the weather is calm the feed is checked
   once an hour (feeds over 300 KB every 2 hours); while a MeteoAlarm warning is active or the forecast shows dangerous

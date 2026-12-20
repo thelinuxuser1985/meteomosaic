@@ -1,18 +1,21 @@
 """Сравнение rp5 и моделей Open-Meteo по дням на своей истории (для подсказки на завтра).
 Запуск из папки проекта: python3 -B tools/compare_sources.py"""
-import importlib.util,time,json,os
+import json,os,sys,time
 from datetime import datetime
-sp=importlib.util.spec_from_file_location("tc","src/truecast.py"); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-R=lambda f:m._read_jsonl(os.path.join(m.VERIFY_DIR,f)); C=m.load_config()["city"]
+sys.path.insert(0,"src/lib")
+from truecast import metrics as m
+from truecast.common import VERIFY_DIR,read_jsonl
+from truecast.config import load_config
+R=lambda f:read_jsonl(os.path.join(VERIFY_DIR,f)); C=load_config()["city"]
 fc=[x for x in R("forecasts.jsonl") if x["city"]==C]; obs=[x for x in R("observations.jsonl") if x["city"]==C]
 obs=m.unique_obs(obs); fact=m.day_facts(fc,obs)
 T={}; P={}
 for r in sorted(fc,key=lambda x:x["ts"]):
     s=r.get("src") or "rp5"; g=datetime.fromtimestamp(r["ts"]).date()
     for d in r.get("days",[]):
-        if (datetime.fromisoformat(d["d"]).date()-g).days==1: P.setdefault(d["d"],{}).setdefault(s,(m._forecast_precip(d,s),d.get("pr"),d.get("tmin"),d.get("tmax")))
+        if (datetime.fromisoformat(d["d"]).date()-g).days==1: P.setdefault(d["d"],{}).setdefault(s,(m.forecast_precip(d,s),d.get("pr"),d.get("tmin"),d.get("tmax")))
     for p in r["points"]:
-        ts=m._point_ts(p["d"],p["h"])
+        ts=m.point_ts(p["d"],p["h"])
         if m._bucket((ts-r["ts"])/3600)=="24": T.setdefault(int(ts),{}).setdefault(s,p["temp"])
 print("ОСАДКИ накануне (прогноз, мм, мин, макс) и факт")
 for d in sorted(P):

@@ -21,7 +21,7 @@
         "Description[zh_CN]": "会自我检验准确度的天气预报：气象站数据、预警、旅行模式",
         "Icon": "weather-few-clouds",
         "Id": "org.iura.truecast",
-        "License": "GPL-3.0+",
+        "License": "GPL-3.0-or-later",
         "Name": "Truecast",
         "Version": "1.0"
     },

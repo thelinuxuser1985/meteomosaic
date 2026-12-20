@@ -2,9 +2,11 @@
 Description=Truecast: refresh every 30 minutes
 
 [Timer]
-OnBootSec=1min
+# У каждой установки свой постоянный сдвиг внутри получаса, чтобы все виджеты не обращались к сайтам одновременно.
+# После включения компьютера первое обновление просит сам виджет, если данные устарели.
 OnCalendar=*:0/30
-RandomizedDelaySec=60
+RandomizedDelaySec=30min
+FixedRandomDelay=yes
 AccuracySec=1min
 
 [Install]

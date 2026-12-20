@@ -16,7 +16,11 @@ if ! systemctl --user show-environment >/dev/null 2>&1; then
   echo "The systemd user session is not available (are you logged in graphically?)." >&2
   exit 1
 fi
-install -Dm755 "$D/src/truecast.py" "$HOME/.local/bin/truecast"
+LIB="$HOME/.local/lib/truecast"
+install -Dm755 "$D/src/bin/truecast" "$HOME/.local/bin/truecast"
+mkdir -p "$LIB"
+rm -f "$LIB"/*.py "$LIB"/__pycache__/*.pyc  # модули прежней версии
+install -m644 "$D"/src/lib/truecast/*.py "$LIB/"
 install -Dm644 "$D/systemd/truecast.service" "$HOME/.config/systemd/user/truecast.service"
 install -Dm644 "$D/systemd/truecast.timer" "$HOME/.config/systemd/user/truecast.timer"
 # Виджет — до первого запуска скрипта: в его папке лежат файлы переводов.

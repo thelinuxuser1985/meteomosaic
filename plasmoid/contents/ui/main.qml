@@ -56,7 +56,7 @@ PlasmoidItem {
     // Подсказка на завтра — из того же verify.json, только для текущего города.
     readonly property bool verifyOwn: hasData && !!verifyRaw && verifyRaw.enabled === true && verifyRaw.city === weather.city
     readonly property var tomorrowHint: {
-        var t = new Date(alertsTick)
+        var t = new Date(slowTick)
         t.setDate(t.getDate() + 1)
         var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
         return h && h.day === isoDate(t) ? h : null  // вчерашний вывод после полуночи не показываем
@@ -74,8 +74,10 @@ PlasmoidItem {
     // Предупреждения (alerts.json); относятся только к текущему городу и ещё не истекли.
     property var alertsRaw: null
     property double alertsTick: Date.now()
+    // то же время, но с шагом 5 минут: от него зависят списки (часы, дни, предупреждения), и они не пересобираются каждую минуту
+    readonly property double slowTick: Math.floor(alertsTick / 300000) * 300000
     readonly property var alerts: {
-        var t = alertsTick / 1000
+        var t = slowTick / 1000
         if (!alertsRaw || !weather || alertsRaw.city !== weather.city || !alertsRaw.items) return []
         return alertsRaw.items.filter(function (a) { return !a.end || a.end > t }).slice(0, 6)
     }
@@ -86,7 +88,7 @@ PlasmoidItem {
     // Туман по замеру станции (current.fog): rp5 в описании о нём не пишет. Замер живёт до следующего срока (3 ч 20 мин).
     readonly property var fog: {
         var f = hasData ? weather.current.fog : null
-        return f && f.ts && alertsTick / 1000 - f.ts < 12000 ? f : null
+        return f && f.ts && slowTick / 1000 - f.ts < 12000 ? f : null
     }
     readonly property string skyText: !hasData ? "" : fog ? tr("ev_fog") : weather.current.description
     readonly property string skyIcon: !hasData ? "" : fog && !weather.current.phenomena ? "weather-fog" : weather.current.icon
@@ -111,10 +113,10 @@ PlasmoidItem {
     function shellQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
 
     function isoDate(d) { return Qt.formatDate(d, "yyyy-MM-dd") }
-    // «Сегодня/завтра» считаются от alertsTick (обновляется раз в минуту), а не от new Date(): пока данные те же, Repeater
+    // «Сегодня/завтра» считаются от slowTick (обновляется сам), а не от new Date(): пока данные те же, Repeater
     // не пересоздаёт строки, и без этой зависимости подпись «завтра» переживала полночь.
     function dayLabel(iso) {
-        var t = new Date(alertsTick)
+        var t = new Date(slowTick)
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
@@ -124,7 +126,7 @@ PlasmoidItem {
 
     // заголовок строки дня: «Сегодня» / «Завтра» / день недели; ниже — дата (всегда две короткие строки, ничего не обрезается)
     function dayTitle(iso) {
-        var t = new Date(alertsTick)
+        var t = new Date(slowTick)
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
@@ -137,7 +139,7 @@ PlasmoidItem {
 
     function ageText(ts) {
         if (!ts) return ""
-        var m = Math.round((Date.now() / 1000 - ts) / 60)
+        var m = Math.round((alertsTick / 1000 - ts) / 60)  // alertsTick: подпись сама обновляется раз в минуту
         if (m < 1) return tr("now")
         if (m < 60) return tr("ago_min").replace("{n}", m)
         var h = Math.floor(m / 60)
@@ -151,10 +153,11 @@ PlasmoidItem {
     property int seq: 0
     function unique(cmd) { seq++; return cmd + " #" + seq }
 
+    function read(source, cmd) { source.connectSource(unique(cmd)) }
     function reload() {
-        reader.connectSource(unique(readCmd))
-        alertsReader.connectSource(unique(alertsCmd))
-        verifyReader.connectSource(unique(verifyCmd))
+        read(reader, readCmd)
+        read(alertsReader, alertsCmd)
+        read(verifyReader, verifyCmd)
     }
 
     function run(cmd) {
@@ -162,12 +165,31 @@ PlasmoidItem {
         runner.connectSource(unique(cmd))
     }
 
+    // Файлы перечитываются, только когда скрипт их изменил (FileWatch). Раз в минуту обновляются подписи времени и
+    // проверяется, не пора ли просить новые данные; если слежение недоступно, файлы читаются здесь же.
+    Loader { id: watch; source: "FileWatch.qml" }
+    Connections {
+        target: watch.item
+        function onChanged(name) {
+            if (name === "data.json") root.read(reader, root.readCmd)
+            else if (name === "alerts.json") root.read(alertsReader, root.alertsCmd)
+            else if (name === "verify.json") root.read(verifyReader, root.verifyCmd)
+        }
+    }
     Timer {
         interval: 60000
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: root.reload()
+        onTriggered: {
+            root.alertsTick = Date.now()
+            if (watch.item && watch.item.working && root.weather !== null) {
+                root.notifyNew()
+                root.maintain()
+            } else {
+                root.reload()
+            }
+        }
     }
 
     // Все команды к скрипту (обновить, сменить город, сменить язык) идут через один исполнитель.
@@ -196,6 +218,7 @@ PlasmoidItem {
                 root.readError = root.tr("nodata")
                 return
             }
+            root.alertsTick = Date.now()
             try {
                 var obj = JSON.parse(out)
                 if (obj.current !== undefined || root.weather === null || obj.no_city) {
@@ -314,7 +337,7 @@ PlasmoidItem {
     function alertTime(ts) {
         var d = new Date(ts * 1000)
         var hm = d.toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
-        var iso = isoDate(d), t = new Date(alertsTick)
+        var iso = isoDate(d), t = new Date(slowTick)
         if (iso === isoDate(t)) return hm
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("al_tomorrow") + " " + hm
@@ -323,7 +346,7 @@ PlasmoidItem {
     function alertWhen(a) {
         if (a.kind === "quake") return a.start ? ageText(a.start) : ""
         if (a.date) return dayLabel(a.date)
-        var now = alertsTick / 1000
+        var now = slowTick / 1000
         if (a.start && a.start > now)
             return a.end ? tr("al_from_to").replace("{a}", alertTime(a.start)).replace("{b}", alertTime(a.end))
                          : tr("al_from").replace("{a}", alertTime(a.start))
@@ -484,7 +507,7 @@ PlasmoidItem {
     }
     // Пауза после сбоя: до retryTs скрипт сайт не трогает. Кнопка пропускает её один раз (--retry).
     readonly property real retryTs: stale && weather.retry_ts ? weather.retry_ts : 0
-    readonly property bool paused: retryTs > 0 && retryTs * 1000 > Date.now()
+    readonly property bool paused: retryTs > 0 && retryTs * 1000 > alertsTick
     readonly property bool refreshBlocked: paused && (weather.manual_used === true || (weather.retry_after || 0) > 0)
     // «rp5 не отвечает (503). Следующая попытка — после 18:40.»
     readonly property string pauseText: {
@@ -931,7 +954,7 @@ PlasmoidItem {
             spacing: 0
             model: {
                 if (!root.hasData || !root.weather.hourly) return []
-                var now = new Date(root.alertsTick)
+                var now = new Date(root.slowTick)
                 if (typeof root.weather.utc_offset === "number")  // время города: часы ленты идут по его поясу
                     now = new Date(now.getTime() + (root.weather.utc_offset + now.getTimezoneOffset() * 60) * 1000)
                 var today = root.isoDate(now), h = now.getHours()
@@ -1115,7 +1138,7 @@ PlasmoidItem {
             interactive: false
             // показываемые дни; общий диапазон температур нужен, чтобы полоски дней были сопоставимы между строками
             readonly property var shown: root.hasData
-                   ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(new Date(root.alertsTick)) }).slice(0, rows)
+                   ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(new Date(root.slowTick)) }).slice(0, rows)
                    : []
             readonly property real tLo: shown.length ? Math.min.apply(null, shown.map(function (d) { return d.tmin })) : 0
             readonly property real tHi: shown.length ? Math.max.apply(null, shown.map(function (d) { return d.tmax })) : 1
