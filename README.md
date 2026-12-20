@@ -1,13 +1,14 @@
-# Truecast — a weather forecast you can check (KDE Plasma 6 widget)
+# Moldova Weather — a weather forecast you can check (KDE Plasma 6 widget)
 
 Weather on your Plasma panel: now, hourly and for the week ahead, based on real weather stations
-(data from [rp5](https://rp5.md)). What sets it apart: **Truecast checks itself** — every day it compares its 1- and
+(data from [rp5](https://rp5.md)). What sets it apart: **Moldova Weather checks itself** — every day it compares its 1- and
 2-day forecasts with what the station actually measured and shows how accurate it has been over the last 30 days.
 Optionally it adds the ECMWF, ICON and GFS models to the check, so you can see which one works best where you live.
 
 Погодный виджет для KDE Plasma 6, который сам проверяет точность своего прогноза (русское описание ниже).
 
-Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
+Moldova Weather is an independent project. It is not an official app of the weather service of Moldova and is not affiliated with
+rp5, Open-Meteo or meteo.md. It works for places all over the world; for Moldova it can also show the national forecast (meteo.md).
 
 * Panel: icon + temperature (under the icon on a vertical panel).
 * Click: current weather; one button expands a 7-day forecast. The popup always fits its content.
@@ -42,8 +43,8 @@ Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
 Everything is inside the widget package: the QML part and a Python script (`contents/code`, standard library only, one module
 per source). The widget starts the script every 30 minutes (Open-Meteo: once an hour) and right after sleep or login if the
 data is old; there are no background services. The script makes one gzip request for the city page, plus the station archive
-page once a day for the accuracy check, and writes `~/.cache/truecast/data.json`; the widget reads the file only when it
-changes. Settings of the script: `~/.config/truecast/config.json`.
+page once a day for the accuracy check, and writes `~/.cache/moldova-weather/data.json`; the widget reads the file only when it
+changes. Settings of the script: `~/.config/moldova-weather/config.json`.
 Parsing is language-independent (CSS classes, not words).
 
 ## Privacy: what is sent where
@@ -62,7 +63,7 @@ Parsing is language-independent (CSS classes, not words).
 * **United States only, and only if you allow it** (settings checkbox or the button in the popup): official NWS alerts are
   available per point, so the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.weather.gov`.
   Without the permission nothing is sent and official US alerts are not shown.
-* **Forecast accuracy check with weather models, only if you allow it** (off by default; settings → Forecast accuracy, or `truecast --verify-models 1`):
+* **Forecast accuracy check with weather models, only if you allow it** (off by default; settings → Forecast accuracy, or `moldova-weather --verify-models 1`):
   twice a day the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.open-meteo.com` to save
   the ECMWF, ICON and GFS forecasts next to the rp5 forecast and compare them with the station. Weather data by
   [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
@@ -81,10 +82,10 @@ Parsing is language-independent (CSS classes, not words).
 
 Needs Plasma 6 and `python3` (no extra Python packages). Any of these, no sudo:
 
-    kpackagetool6 -t Plasma/Applet -i truecast-1.0.plasmoid   # a ready package
-    ./install.sh                                              # from this folder; also adds the `truecast` console command
+    kpackagetool6 -t Plasma/Applet -i moldova-weather-1.0.plasmoid   # a ready package
+    ./install.sh                                              # from this folder; also adds the `moldova-weather` console command
 
-Then: right-click panel → *Add Widgets* → "Truecast". To update, use `-u` instead of `-i` (or run `./install.sh` again) and
+Then: right-click panel → *Add Widgets* → "Moldova Weather". To update, use `-u` instead of `-i` (or run `./install.sh` again) and
 restart the shell: `systemctl --user restart plasma-plasmashell`. To remove: `./uninstall.sh`.
 To build the package: `python3 -I tools/build_package.py` (the file appears in `dist/`).
 
@@ -97,10 +98,10 @@ To build the package: `python3 -I tools/build_package.py` (the file appears in `
   are best-effort outside MeteoAlarm countries; this is not a replacement for official emergency channels.
 * **Time zone.** With rp5, the hourly strip, "today" and the forecast-based alerts use the clock of your computer. If the city you
   follow is in another time zone, these may be shifted by the difference. With Open-Meteo the hours are in the city's time.
-* **Forecast accuracy** (tooltip line and settings → Forecast accuracy; `truecast --verify-report`; `~/.cache/truecast/verify.json`): the forecasts for +24 and
+* **Forecast accuracy** (tooltip line and settings → Forecast accuracy; `moldova-weather --verify-report`; `~/.cache/moldova-weather/verify.json`): the forecasts for +24 and
   +48 h are compared with the rp5 weather station (which may stand outside the city) over the last 30 days; figures appear
   after 7 days of data. Days when the computer was off are skipped. Precipitation is judged from the station's reports at
-  observation times only, so a short shower between them can be missed. History: `~/.local/share/truecast/verify/`.
+  observation times only, so a short shower between them can be missed. History: `~/.local/share/moldova-weather/verify/`.
 * After a failed request the script waits 10, 20, 40, then 60 minutes before asking rp5 again, so a broken page or a
   block does not turn into a flood of requests.
 * **Translations.** To add or correct a language, see [translations/README.md](translations/README.md); translators are
@@ -109,11 +110,12 @@ To build the package: `python3 -I tools/build_package.py` (the file appears in `
 
 ## По-русски
 
-Truecast показывает погоду на панели Plasma: сейчас, по часам и на неделю, по данным метеостанций (rp5).
+Moldova Weather показывает погоду на панели Plasma: сейчас, по часам и на неделю, по данным метеостанций (rp5).
 Главное отличие — виджет каждый день сравнивает свой прогноз на завтра и послезавтра с замером станции и показывает
-точность за 30 дней; по желанию — и моделей ECMWF, ICON, GFS. Проект независимый, не связан с rp5 и Open-Meteo.
+точность за 30 дней; по желанию — и моделей ECMWF, ICON, GFS. Проект независимый: это не официальное приложение
+метеослужбы Молдовы, с rp5, Open-Meteo и meteo.md он не связан. Показывает погоду по всему миру, а для Молдовы — ещё и прогноз meteo.md.
 
-Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → Truecast. Настройки: ПКМ по виджету →
+Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → Moldova Weather. Настройки: ПКМ по виджету →
 «Настроить»: город (список, выбор по странам или ссылка на страницу rp5 / номер страницы), язык, единицы, предупреждения.
 Нужны Plasma 6 и python3. Данные раз в 30 минут обновляет сам виджет; при сбое показываются последние сохранённые.
 

@@ -87,7 +87,7 @@ KCM.SimpleKCM {
     property bool homeDone: false
     Component.onCompleted: {
         showPresets = homeCountry === "MD" || indexOfCity(cfg_cityUrl) >= 0
-        if (srcOm) placeReader.connectSource("cat \"${XDG_CONFIG_HOME:-$HOME/.config}/truecast/config.json\" #" + (++seq))
+        if (srcOm) placeReader.connectSource("cat \"${XDG_CONFIG_HOME:-$HOME/.config}/moldova-weather/config.json\" #" + (++seq))
         else if (cfg_cityUrl === "") startBrowse()  // город ещё не выбран: сразу открываем выбор со страны пользователя
     }
 

@@ -13,13 +13,13 @@ from . import __version__
 # Города по умолчанию нет: пока пользователь его не выбрал, скрипт ничего не скачивает.
 DEFAULT_LANG = "en"
 MIN_INTERVAL = 600  # секунд между сетевыми запросами
-USER_AGENT = "truecast/%s (KDE Plasma widget)" % __version__  # честное имя клиента
-CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "truecast")
+USER_AGENT = "moldova-weather/%s (KDE Plasma widget)" % __version__  # честное имя клиента
+CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "moldova-weather")
 OUT_PATH = os.path.join(CACHE_DIR, "data.json")
-CONFIG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "truecast")
+CONFIG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "moldova-weather")
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
 # проверка точности прогноза: история не в кэше, чтобы переживала очистку ~/.cache
-VERIFY_DIR = os.path.join(DATA_HOME, "truecast", "verify")
+VERIFY_DIR = os.path.join(DATA_HOME, "moldova-weather", "verify")
 SLEEP_GAP = 60  # с: сон длиннее этого посреди запроса — время запуска больше не годится
 VERIFY_KEEP_DAYS = 90  # записи старше — удаляются
 VERIFY_LEAD = (12, 60)  # часов вперёд: какие точки прогноза запоминать (для сравнений +24 и +48 ч)

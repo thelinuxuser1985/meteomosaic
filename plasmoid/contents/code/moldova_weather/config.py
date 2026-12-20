@@ -1,4 +1,4 @@
-"""Настройки (~/.config/truecast/config.json) и ключ текущего места."""
+"""Настройки (~/.config/moldova-weather/config.json) и ключ текущего места."""
 import json
 import os
 import re

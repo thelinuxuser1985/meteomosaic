@@ -2,19 +2,19 @@
 
 Один запрос к сайту за запуск. Если запрос или разбор не удался, прежний data.json остаётся (с пометкой stale/error),
 поэтому виджет показывает последние сохранённые данные. Значения хранятся в метрических единицах (°C, м/с, мм рт. ст.),
-пересчёт в другие единицы делает виджет. Настройки (город и язык) лежат в ~/.config/truecast/config.json.
+пересчёт в другие единицы делает виджет. Настройки (город и язык) лежат в ~/.config/moldova-weather/config.json.
 
 Использование:
-  truecast                        обновить данные (не чаще раза в 10 минут)
-  truecast --city ССЫЛКА|НОМЕР    проверить страницу, запомнить город, обновить данные
-  truecast --check ССЫЛКА|НОМЕР   только проверить страницу, вывести JSON, ничего не менять
-  truecast --lang ru_RU           сменить язык данных (код локали или код языка) и обновить
-  truecast --check-lang ФАЙЛ      проверить файл перевода (см. translations/README.md)
-  truecast --verify-report        точность прогноза за 30 дней (rp5 и модели) по замерам станции
-  truecast --auto-location 1|0    определять город по IP (для поездок; запрос к free.freeipapi.com)
-  truecast --verify 1|0           вести историю точности прогноза (по умолчанию вкл.)
-  truecast --verify-models 1|0    снимки прогнозов моделей Open-Meteo для проверки точности (уходят координаты города)
-  truecast --national 1|0         прогноз метеослужбы страны в окне (пока только Молдова, meteo.md)
+  moldova-weather                        обновить данные (не чаще раза в 10 минут)
+  moldova-weather --city ССЫЛКА|НОМЕР    проверить страницу, запомнить город, обновить данные
+  moldova-weather --check ССЫЛКА|НОМЕР   только проверить страницу, вывести JSON, ничего не менять
+  moldova-weather --lang ru_RU           сменить язык данных (код локали или код языка) и обновить
+  moldova-weather --check-lang ФАЙЛ      проверить файл перевода (см. translations/README.md)
+  moldova-weather --verify-report        точность прогноза за 30 дней (rp5 и модели) по замерам станции
+  moldova-weather --auto-location 1|0    определять город по IP (для поездок; запрос к free.freeipapi.com)
+  moldova-weather --verify 1|0           вести историю точности прогноза (по умолчанию вкл.)
+  moldova-weather --verify-models 1|0    снимки прогнозов моделей Open-Meteo для проверки точности (уходят координаты города)
+  moldova-weather --national 1|0         прогноз метеослужбы страны в окне (пока только Молдова, meteo.md)
   --html ФАЙЛ  разобрать локальный файл (отладка);  --force  не ждать 10 минут;  --out ФАЙЛ
 """
 import argparse
@@ -42,7 +42,7 @@ NET_WAIT_STEP = 5  # секунд между попытками, пока сет
 
 
 def parse_args(argv=None):
-    ap = argparse.ArgumentParser(prog="truecast")
+    ap = argparse.ArgumentParser(prog="moldova-weather")
     ap.add_argument("--city")
     ap.add_argument("--check")
     ap.add_argument("--browse", nargs="?", const="")

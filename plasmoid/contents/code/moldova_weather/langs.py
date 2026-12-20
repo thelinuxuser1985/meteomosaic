@@ -7,7 +7,7 @@ import unicodedata
 
 from .common import DATA_HOME, DEFAULT_LANG
 
-USER_LANG_DIR = os.path.join(DATA_HOME, "truecast", "lang")
+USER_LANG_DIR = os.path.join(DATA_HOME, "moldova-weather", "lang")
 LANG_MAX_BYTES = 256 * 1024
 LANG_MAX_STR = 1000
 

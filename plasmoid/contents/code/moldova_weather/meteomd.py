@@ -19,6 +19,7 @@ from .net import fetch_raw, is_offline, retry_after, short_error
 
 SRC = "meteo.md"
 AMM_URL = "https://www.meteo.md/index.php/ru/weather/current-forecast/%d"
+PAGE_URL = "https://www.meteo.md/index.php/%s/weather/current-forecast/%d"  # страница района для человека
 AMM_STATE = os.path.join(VERIFY_DIR, "meteomd_state.json")
 AMM_LOG = os.path.join(VERIFY_DIR, "meteomd.jsonl")  # все ответы целиком — для окна; метрики его не читают
 AMM_DAY_HOUR = 16        # второй запрос — с 16:00
@@ -174,7 +175,10 @@ def national_state(data, cfg, now):
         res["national_src"] = {"src": SRC, "place": DISTRICTS[pid][1 if data.get("lang") == "ru" else 0]}
         if cfg.get("national"):
             try:
-                res["national"] = national_hint(data["city"], pid, now)
+                hint = res["national"] = national_hint(data["city"], pid, now)
+                if hint:
+                    lang = data.get("lang")
+                    hint["url"] = PAGE_URL % (lang if lang in ("ru", "ro") else "en", pid)
             except Exception as e:
                 print("national hint error:", short_error(e), file=sys.stderr)
     return res

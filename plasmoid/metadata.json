@@ -6,7 +6,7 @@
                 "Name": "Юра"
             }
         ],
-        "Category": "Environment",
+        "Category": "Environment and Weather",
         "Description": "Weather forecast that checks its own accuracy: weather stations, alerts, travel mode",
         "Description[ar]": "توقعات طقس تتحقق من دقتها بنفسها: محطات أرصاد وتنبيهات ووضع السفر",
         "Description[be]": "Прагноз надвор’я, які сам правярае сваю дакладнасць: метэастанцыі, папярэджанні, рэжым паездак",
@@ -22,7 +22,7 @@
         "Icon": "weather-few-clouds",
         "Id": "org.iura.truecast",
         "License": "GPL-3.0-or-later",
-        "Name": "Truecast",
+        "Name": "Moldova Weather",
         "Version": "1.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

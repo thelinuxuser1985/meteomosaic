@@ -36,9 +36,9 @@ PlasmoidItem {
 
     Script { id: runScript }
     readonly property string script: "timeout 120 " + runScript.cmd
-    readonly property string readCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/data.json\""
-    readonly property string alertsCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/alerts.json\" 2>/dev/null"
-    readonly property string verifyCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/verify.json\" 2>/dev/null"
+    readonly property string readCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/data.json\""
+    readonly property string alertsCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/alerts.json\" 2>/dev/null"
+    readonly property string verifyCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/verify.json\" 2>/dev/null"
     // Точность прогноза (verify.json): метрики и настоящее состояние включателей в скрипте.
     property var verifyRaw: null
     property bool verifyAdopted: false
@@ -296,7 +296,7 @@ PlasmoidItem {
             try { v = out.length > 0 ? JSON.parse(out) : null } catch (e) { v = null }
             root.verifyRaw = v
             // Первое чтение после запуска: включатели виджета берут состояние скрипта (согласие могло быть
-            // дано из консоли: truecast --verify-models 1). Дальше — наоборот, виджет передаёт выбор скрипту.
+            // дано из консоли: moldova-weather --verify-models 1). Дальше — наоборот, виджет передаёт выбор скрипту.
             if (!root.verifyAdopted && v && v.enabled !== undefined) {
                 root.verifyAdopted = true
                 if (Plasmoid.configuration.verifyEnabled !== v.enabled) Plasmoid.configuration.verifyEnabled = v.enabled
@@ -729,7 +729,7 @@ PlasmoidItem {
             WText {
                 textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
                 id: placeLabel
-                readonly property string place: root.hasData && root.weather.place ? root.weather.place : "Truecast"
+                readonly property string place: root.hasData && root.weather.place ? root.weather.place : "Moldova Weather"
                 // регион — только если помещается: название города важнее
                 text: placeFull.advanceWidth <= width ? placeFull.text : place
                 TextMetrics {

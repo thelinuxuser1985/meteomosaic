@@ -1,5 +1,5 @@
 #!/bin/sh
-# Установка виджета Truecast из папки проекта в профиль пользователя (sudo не нужен).
+# Установка виджета Moldova Weather из папки проекта в профиль пользователя (sudo не нужен).
 # Нужны: Plasma 6 и python3 (только стандартная библиотека). Повторный запуск — обновление.
 set -e
 D="$(cd "$(dirname "$0")" && pwd)"
@@ -31,8 +31,16 @@ if [ -d "$LIB" ]; then
   rmdir "$LIB/__pycache__" "$LIB" 2>/dev/null || true
 fi
 
-# Команда truecast для консоли (например, truecast --verify-report); виджету она не нужна.
+# До 2026-12-20 виджет назывался Truecast: настройки, кэш и история точности переезжают в папки с новым именем.
+for base in "${XDG_CONFIG_HOME:-$HOME/.config}" "${XDG_CACHE_HOME:-$HOME/.cache}" "${XDG_DATA_HOME:-$HOME/.local/share}"; do
+  if [ -d "$base/truecast" ] && [ ! -e "$base/moldova-weather" ]; then
+    mv -n "$base/truecast" "$base/moldova-weather"
+  fi
+done
+[ -L "$HOME/.local/bin/truecast" ] && rm -f "$HOME/.local/bin/truecast"
+
+# Команда moldova-weather для консоли (например, moldova-weather --verify-report); виджету она не нужна.
 mkdir -p "$HOME/.local/bin"
-ln -sf "$PKG/contents/code/run.py" "$HOME/.local/bin/truecast"
-echo "Done. Add the widget: right-click the panel or desktop -> Add Widgets -> \"Truecast\"."
+ln -sf "$PKG/contents/code/run.py" "$HOME/.local/bin/moldova-weather"
+echo "Done. Add the widget: right-click the panel or desktop -> Add Widgets -> \"Moldova Weather\"."
 echo "After an update restart Plasma: systemctl --user restart plasma-plasmashell"

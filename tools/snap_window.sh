@@ -4,7 +4,7 @@
 # Код 124 — прожила до конца (хорошо).
 D="$(cd "$(dirname "$0")/.." && pwd)"; OUT="$(realpath -m "$2")"; N=$(mktemp -d); trap 'rm -rf "$N"' EXIT
 P=$N/data/plasma/plasmoids/org.iura.truecast
-mkdir -p $N/config $N/cache/truecast $N/state
+mkdir -p $N/config $N/cache/moldova-weather $N/state
 cat > $N/session.sh <<R
 #!/bin/bash
 dbus-update-activation-environment --all 2>/dev/null
@@ -16,9 +16,9 @@ echo \$? > $N/rc
 kill \$KAM
 R
 chmod +x $N/session.sh
-mkdir -p $P; cp -r "$D"/plasmoid/. $P/; rm -rf $P/contents/code/truecast/__pycache__; cp ~/.cache/truecast/*.json $N/cache/truecast/
+mkdir -p $P; cp -r "$D"/plasmoid/. $P/; rm -rf $P/contents/code/moldova_weather/__pycache__; cp ~/.cache/moldova-weather/*.json $N/cache/moldova-weather/
 cp ~/.config/kdeglobals $N/config/
-mkdir -p $N/config/truecast; cp ~/.config/truecast/config.json $N/config/truecast/
+mkdir -p $N/config/moldova-weather; cp ~/.config/moldova-weather/config.json $N/config/moldova-weather/
 python3 - "$OUT" "${3:-pass}" <<X
 import sys,json
 p='$P/contents/ui/main.qml'; s=open(p).read()
@@ -26,8 +26,8 @@ a='        Component.onCompleted: clampTimer.restart()\n'; assert s.count(a)==1
 s=s.replace(a,a+'''        Timer { interval: 5000; running: true; onTriggered: { root.expanded = true; root.showForecast = true } }
         Timer { interval: 12000; running: true; onTriggered: { console.log("SNAP", fullRep.width, fullRep.height); fullRep.grabToImage(function(r) { r.saveToFile("%s") }) } }
 '''%sys.argv[1]); open(p,'w').write(s)
-p='$N/cache/truecast/data.json'; d=json.load(open(p)); v=json.load(open('$N/cache/truecast/verify.json'))
-exec(sys.argv[2]); json.dump(d,open(p,'w')); json.dump(v,open('$N/cache/truecast/verify.json','w'))
+p='$N/cache/moldova-weather/data.json'; d=json.load(open(p)); v=json.load(open('$N/cache/moldova-weather/verify.json'))
+exec(sys.argv[2]); json.dump(d,open(p,'w')); json.dump(v,open('$N/cache/moldova-weather/verify.json','w'))
 X
 cat > $N/config/plasma-org.kde.plasma.desktop-appletsrc <<C
 [Containments][1]
@@ -52,4 +52,4 @@ windowFont=$1
 AppletOrder=2
 C
 XDG_DATA_HOME=$N/data XDG_CONFIG_HOME=$N/config XDG_CACHE_HOME=$N/cache XDG_STATE_HOME=$N/state XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6 KDE_FULL_SESSION=true env -u WAYLAND_DISPLAY -u DISPLAY timeout 60 dbus-run-session kwin_wayland --virtual --no-lockscreen --socket wayland-tctest --exit-with-session $N/session.sh > $N/kwin.log 2>&1
-echo "$2 код $(cat $N/rc)"; grep -iE "truecast|SNAP" $N/shell.log | grep -v '"expanded"' | head
+echo "$2 код $(cat $N/rc)"; grep -iE "moldova-weather|SNAP" $N/shell.log | grep -v '"expanded"' | head

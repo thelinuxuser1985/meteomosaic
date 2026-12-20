@@ -11,7 +11,7 @@ Rectangle {
     id: card
     property var hint: null
     property var accuracy: null   // verify.json → sources.rp5["24"]: mae, precip_ok, precip_n
-    property var national: null   // verify.json → national: {day, lang, tmin, tmax, text, src}
+    property var national: null   // verify.json → national: {day, lang, tmin, tmax, text, src, url}
     property string lang
     property string tempUnit
     property var tr: k => k
@@ -48,11 +48,13 @@ Rectangle {
     }
 
     // прогноз национальной метеослужбы, подписан её сайтом («meteo.md: …»); слова погоды — с её сайта, поэтому только на том же языке
-    readonly property string natLine: {
+    readonly property string natLine: natText ? national.src + ": " + natText : ""
+    readonly property string natUrl: national && /^https:\/\/[^\s"<>]+$/.test(national.url || "") ? national.url : ""
+    readonly property string natText: {
         if (!national || !national.src) return ""
         var d = national, a = S.temp(d.tmin, tempUnit), b = S.temp(d.tmax, tempUnit)
         var t = d.tmin === null || d.tmin === undefined || a === b ? b : tr("nat_range").replace("{a}", a.replace("°", "")).replace("{b}", b)
-        return d.src + ": " + t + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
+        return t + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
     }
     // не поместилось в одну строку — полностью в подсказке
     readonly property string cut: (head.truncated ? headline + "\n" : "") + (nat.truncated ? natLine + "\n" : "")
@@ -86,15 +88,30 @@ Rectangle {
                 font.bold: true
                 text: card.headline
             }
-            WText {
+            RowLayout {
                 Layout.fillWidth: true
-                visible: text !== ""
-                textFormat: Text.PlainText
-                id: nat
-                elide: Text.ElideRight
-                opacity: 0.8
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                text: card.natLine
+                visible: card.natText !== ""
+                spacing: 0
+                // название сайта — ссылка на страницу района
+                WText {
+                    text: card.national ? card.national.src : ""
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    font.underline: card.natUrl !== ""
+                    color: natHover.hovered ? Kirigami.Theme.linkColor : Kirigami.Theme.textColor
+                    opacity: natHover.hovered ? 1 : 0.8
+                    HoverHandler { id: natHover; enabled: card.natUrl !== ""; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { enabled: card.natUrl !== ""; onTapped: Qt.openUrlExternally(card.natUrl) }
+                    Accessible.role: Accessible.Link
+                    Accessible.name: text
+                }
+                WText {
+                    id: nat
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    opacity: 0.8
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    text: ": " + card.natText
+                }
             }
         }
         PlasmaComponents.ToolButton {

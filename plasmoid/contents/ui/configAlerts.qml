@@ -93,7 +93,7 @@ KCM.SimpleKCM {
     }
     Component.onCompleted: {
         seq++
-        verifyReader.connectSource("cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/verify.json\" 2>/dev/null #" + seq)
+        verifyReader.connectSource("cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/verify.json\" 2>/dev/null #" + seq)
     }
 
     // прогноз метеослужбы предлагаем, только если она есть для выбранного города (определяет скрипт, см. meteomd.py)

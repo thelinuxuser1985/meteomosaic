@@ -1,4 +1,4 @@
-// Переводы из папки пользователя (~/.local/share/truecast/lang): их читает и проверяет скрипт, сам QML файлы JSON не читает.
+// Переводы из папки пользователя (~/.local/share/moldova-weather/lang): их читает и проверяет скрипт, сам QML файлы JSON не читает.
 import QtQuick
 import org.kde.plasma.plasma5support as P5Support
 import "Strings.js" as S

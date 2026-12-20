@@ -1,4 +1,4 @@
-// Сообщает, что скрипт изменил свои файлы в ~/.cache/truecast: система сама присылает событие, опрашивать не нужно.
+// Сообщает, что скрипт изменил свои файлы в ~/.cache/moldova-weather: система сама присылает событие, опрашивать не нужно.
 // Отдельным файлом через Loader: если этих модулей Qt в системе нет, виджет читает файлы раз в минуту.
 import QtQuick
 import QtCore
@@ -10,7 +10,7 @@ FolderListModel {
     readonly property bool working: status === FolderListModel.Ready && count > 0
     property var seen: ({})
 
-    folder: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/truecast"
+    folder: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/moldova-weather"
     nameFilters: ["data.json", "alerts.json", "verify.json"]
     showDirs: false
     onStatusChanged: check()
