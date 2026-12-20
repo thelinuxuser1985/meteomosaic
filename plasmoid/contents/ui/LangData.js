@@ -69,9 +69,13 @@ var data = {
    "c_pshow_both": "Icon and temperature",
    "c_pshow_temp": "Temperature only",
    "c_pshow_icon": "Icon only",
-   "c_font": "Font:",
    "c_font_manual": "Manual",
    "c_font_choose": "Choose font…",
+   "c_wfont_sys": "System",
+   "c_wfont": "Font in the window:",
+   "c_pfont": "Font in the panel:",
+   "dry": "dry",
+   "wet": "wet",
    "c_dim_tr": "Dimmed transparency:",
    "c_dim_sat": "Color fade:",
    "c_dim_hover": "Dimmed unless the pointer is over it",
@@ -168,7 +172,7 @@ var data = {
    "u_mmhg_s": "mmHg",
    "u_hpa": "hPa",
    "u_inhg": "inHg",
-   "hint_t": "Tomorrow {a} to {b}, {p}",
+   "hint_t": "Tomorrow {a}…{b}, {p}",
    "hint_t1": "Tomorrow {a}, {p}",
    "hint_dry": "no precipitation",
    "hint_maybe": "precipitation possible",
@@ -184,7 +188,7 @@ var data = {
    "fog_tip": "Station reading at {t}: visibility {v} km",
    "fog_fc": "rp5 forecast: {d}",
    "nat_line": "Weather service: {t}",
-   "nat_range": "{a} to {b}"
+   "nat_range": "{a}…{b}"
   }
  },
  "ru": {
@@ -258,9 +262,13 @@ var data = {
    "c_pshow_both": "Значок и температуру",
    "c_pshow_temp": "Только температуру",
    "c_pshow_icon": "Только значок",
-   "c_font": "Шрифт:",
    "c_font_manual": "Вручную",
    "c_font_choose": "Выбрать шрифт…",
+   "c_wfont_sys": "Системный",
+   "c_wfont": "Шрифт в окне:",
+   "c_pfont": "Шрифт в панели:",
+   "dry": "сухо",
+   "wet": "осадки",
    "c_dim_tr": "Прозрачность в приглушённом виде:",
    "c_dim_sat": "Обесцвечивание:",
    "c_dim_hover": "Приглушён, пока не наведён курсор",
@@ -357,7 +365,7 @@ var data = {
    "u_mmhg_s": "мм",
    "u_hpa": "гПа",
    "u_inhg": "дюймы рт. ст.",
-   "hint_t": "Завтра от {a} до {b}, {p}",
+   "hint_t": "Завтра {a}…{b}, {p}",
    "hint_t1": "Завтра {a}, {p}",
    "hint_dry": "без осадков",
    "hint_maybe": "возможны осадки",
@@ -373,7 +381,7 @@ var data = {
    "fog_tip": "Замер станции в {t}: видимость {v} км",
    "fog_fc": "Прогноз rp5: {d}",
    "nat_line": "Метеослужба: {t}",
-   "nat_range": "от {a} до {b}"
+   "nat_range": "{a}…{b}"
   }
  }
 }

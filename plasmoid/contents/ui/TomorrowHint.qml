@@ -29,7 +29,8 @@ Rectangle {
         if (!hint) return ""
         var a = S.temp(hint.tmin, tempUnit), b = S.temp(hint.tmax, tempUnit)
         var p = wet ? lower(hint.precip || tr("hint_" + hint.ptype)) : tr(yes > 0 ? "hint_maybe" : "hint_dry")
-        return tr(a === b ? "hint_t1" : "hint_t").replace("{a}", a).replace("{b}", b).replace("{p}", p)
+        return tr(a === b ? "hint_t1" : "hint_t").replace("{a}", a === b ? a : a.replace("°", ""))  // «+2…+10°»
+            .replace("{b}", b).replace("{p}", p)
     }
     readonly property string verdict: {  // простыми словами, при наведении
         if (!hint) return ""
@@ -49,10 +50,12 @@ Rectangle {
     readonly property string natLine: {
         if (!national) return ""
         var d = national, a = S.temp(d.tmin, tempUnit), b = S.temp(d.tmax, tempUnit)
-        var t = d.tmin === null || d.tmin === undefined || a === b ? b : tr("nat_range").replace("{a}", a).replace("{b}", b)
+        var t = d.tmin === null || d.tmin === undefined || a === b ? b : tr("nat_range").replace("{a}", a.replace("°", "")).replace("{b}", b)
         return tr("nat_line").replace("{t}", t) + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
     }
-    readonly property string tip: verdict + (usual ? "\n\n" + usual : "")
+    // не поместилось в одну строку — полностью в подсказке
+    readonly property string cut: (head.truncated ? headline + "\n" : "") + (nat.truncated ? natLine + "\n" : "")
+    readonly property string tip: (cut ? cut + "\n" : "") + verdict + (usual ? "\n\n" + usual : "")
 
     implicitHeight: row.implicitHeight + Kirigami.Units.largeSpacing * 2
     radius: Kirigami.Units.cornerRadius
@@ -73,18 +76,20 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
-            PlasmaComponents.Label {
+            WText {
                 Layout.fillWidth: true
                 textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
+                id: head
+                elide: Text.ElideRight
                 font.bold: true
                 text: card.headline
             }
-            PlasmaComponents.Label {
+            WText {
                 Layout.fillWidth: true
                 visible: text !== ""
                 textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
+                id: nat
+                elide: Text.ElideRight
                 opacity: 0.8
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 text: card.natLine

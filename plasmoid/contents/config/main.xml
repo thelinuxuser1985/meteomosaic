@@ -48,6 +48,10 @@
       <label>Panel font italic</label>
       <default>false</default>
     </entry>
+    <entry name="windowFont" type="String">
+      <label>Widget window font family (empty = system)</label>
+      <default></default>
+    </entry>
     <entry name="dimMode" type="String">
       <label>Desktop look: off, hover (dim unless the pointer is over it), always</label>
       <default>off</default>

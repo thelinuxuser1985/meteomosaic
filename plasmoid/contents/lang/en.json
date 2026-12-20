@@ -178,9 +178,13 @@
   "c_pshow_both": "Icon and temperature",
   "c_pshow_temp": "Temperature only",
   "c_pshow_icon": "Icon only",
-  "c_font": "Font:",
   "c_font_manual": "Manual",
   "c_font_choose": "Choose font…",
+  "c_wfont_sys": "System",
+  "c_wfont": "Font in the window:",
+  "c_pfont": "Font in the panel:",
+  "dry": "dry",
+  "wet": "wet",
   "c_dim_tr": "Dimmed transparency:",
   "c_dim_sat": "Color fade:",
   "c_dim_hover": "Dimmed unless the pointer is over it",
@@ -277,7 +281,7 @@
   "u_mmhg_s": "mmHg",
   "u_hpa": "hPa",
   "u_inhg": "inHg",
-  "hint_t": "Tomorrow {a} to {b}, {p}",
+  "hint_t": "Tomorrow {a}…{b}, {p}",
   "hint_t1": "Tomorrow {a}, {p}",
   "hint_dry": "no precipitation",
   "hint_maybe": "precipitation possible",
@@ -293,6 +297,6 @@
   "fog_tip": "Station reading at {t}: visibility {v} km",
   "fog_fc": "rp5 forecast: {d}",
   "nat_line": "Weather service: {t}",
-  "nat_range": "{a} to {b}"
+  "nat_range": "{a}…{b}"
  }
 }

@@ -29,6 +29,8 @@ KCM.SimpleKCM {
     property int cfg_panelFontWeightDefault
     property bool cfg_panelFontItalic
     property bool cfg_panelFontItalicDefault
+    property string cfg_windowFont
+    property string cfg_windowFontDefault
     property bool cfg_showHourly
     property bool cfg_showHourlyDefault
     property int cfg_hourStep
@@ -74,7 +76,7 @@ KCM.SimpleKCM {
         }
         RadioOptions {
             enabled: page.cfg_panelShow !== "icon"
-            Kirigami.FormData.label: page.tr("c_font")
+            Kirigami.FormData.label: page.tr("c_pfont")
             items: [
                 { value: "auto", text: page.tr("c_auto") },
                 { value: "manual", text: page.tr("c_font_manual") }]
@@ -112,6 +114,16 @@ KCM.SimpleKCM {
             items: [1, 2, 3, 6].map(function (n) { return { value: String(n), text: n + " " + page.tr("u_h") } })
             value: String(page.cfg_hourStep)
             onPicked: v => page.cfg_hourStep = parseInt(v)
+        }
+
+        QQC2.ComboBox {
+            // только гарнитура: размеры и жирность в окне свои
+            Kirigami.FormData.label: page.tr("c_wfont")
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+            readonly property var families: Qt.fontFamilies()
+            model: [page.tr("c_wfont_sys")].concat(families)
+            currentIndex: page.cfg_windowFont === "" ? 0 : families.indexOf(page.cfg_windowFont) + 1
+            onActivated: i => page.cfg_windowFont = i === 0 ? "" : families[i - 1]
         }
 
         // ---- рабочий стол ----

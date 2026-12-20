@@ -589,12 +589,14 @@ PlasmoidItem {
         readonly property real hourCellW: Kirigami.Units.gridUnit * 3
         readonly property real dayRowH: Kirigami.Units.gridUnit * 2.2
         readonly property real daysBaseH: dayRowH * 3   // высота списка дней в предпочтительном размере
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 22
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 22
+        // с запасом: самые длинные надписи карточек помещаются в одну строку и моноширинным шрифтом
+        readonly property real baseW: Kirigami.Units.gridUnit * 23
+        Layout.minimumWidth: baseW
+        Layout.preferredWidth: baseW
         // без почасовой ленты шире минимума растягивать нечем: максимум равен минимуму
         Layout.maximumWidth: adaptive && Plasmoid.configuration.showHourly
-            ? Kirigami.Units.gridUnit * 22 + Math.max(0, hourlyView.count - 7) * hourCellW
-            : Kirigami.Units.gridUnit * 22
+            ? baseW + Math.max(0, hourlyView.count - 8) * hourCellW
+            : baseW
         Layout.minimumHeight: adaptive ? implicitHeight - daysBaseH : implicitHeight
         Layout.preferredHeight: implicitHeight
         Layout.maximumHeight: adaptive ? implicitHeight - daysBaseH + dayRowH * 7 : implicitHeight
@@ -668,7 +670,7 @@ PlasmoidItem {
         // заголовок
         RowLayout {
             Layout.fillWidth: true
-            PlasmaComponents.Label {
+            WText {
                 textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
                 id: placeLabel
                 readonly property string place: root.hasData && root.weather.place ? root.weather.place : "Truecast"
@@ -684,7 +686,7 @@ PlasmoidItem {
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
-            PlasmaComponents.Label {
+            WText {
                 textFormat: Text.PlainText
                 visible: root.freshNote
                 text: root.tr("fresh")
@@ -714,7 +716,7 @@ PlasmoidItem {
             }
         }
 
-        PlasmaComponents.Label {
+        WText {
             textFormat: Text.PlainText
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
@@ -803,7 +805,7 @@ PlasmoidItem {
                         Layout.preferredWidth: Kirigami.Units.iconSizes.medium * 0.875
                         Layout.preferredHeight: Kirigami.Units.iconSizes.medium * 0.875
                     }
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         // «Ветер · жёлтый»: тип явления жирным, уровень — цветом уровня;
@@ -813,13 +815,13 @@ PlasmoidItem {
                         Layout.preferredWidth: implicitWidth
                         Layout.minimumWidth: Math.min(implicitWidth, Kirigami.Units.gridUnit * 4)
                     }
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         text: "· " + root.tr("lvl" + Math.max(1, Math.min(3, card.modelData.level)))
                         color: card.accent
                     }
                     Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         text: root.alertWhen(card.modelData)
                         elide: Text.ElideRight
@@ -857,7 +859,7 @@ PlasmoidItem {
                     id: details
                     width: parent.width
                     spacing: Kirigami.Units.smallSpacing
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
@@ -873,7 +875,7 @@ PlasmoidItem {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        PlasmaComponents.Label {
+                        WText {
                             textFormat: Text.PlainText
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
@@ -958,10 +960,10 @@ PlasmoidItem {
             delegate: ColumnLayout {
                 required property var modelData
                 required property int index
-                width: fullRep.adaptive ? ListView.view.width / Math.max(1, Math.min(ListView.view.count, Math.floor(ListView.view.width / fullRep.hourCellW))) : ListView.view.width / 7  // в панели ровно 7 часов, остальные — прокруткой
+                width: fullRep.adaptive ? ListView.view.width / Math.max(1, Math.min(ListView.view.count, Math.floor(ListView.view.width / fullRep.hourCellW))) : ListView.view.width / 8  // в панели ровно 8 часов, остальные — прокруткой
                 height: ListView.view.height
                 spacing: 2
-                PlasmaComponents.Label {
+                WText {
                     textFormat: Text.PlainText
                     Layout.alignment: Qt.AlignLeft
                     // первая ячейка нового дня подписана днём, остальные — часом
@@ -971,7 +973,7 @@ PlasmoidItem {
                     font.bold: true
                     opacity: 0.8
                 }
-                PlasmaComponents.Label {
+                WText {
                     textFormat: Text.PlainText
                     Layout.alignment: Qt.AlignHCenter
                     text: (modelData.hour < 10 ? "0" : "") + modelData.hour + ":00"
@@ -984,7 +986,7 @@ PlasmoidItem {
                     Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                     Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
                 }
-                PlasmaComponents.Label {
+                WText {
                     textFormat: Text.PlainText
                     Layout.alignment: Qt.AlignHCenter
                     text: S.temp(modelData.temp, root.units.temp)
@@ -1007,7 +1009,7 @@ PlasmoidItem {
                         deg: windMark.hasDeg ? modelData.wind_deg : 0
                     }
                     CalmMark { anchors.centerIn: parent; visible: windMark.calm }
-                    PlasmaComponents.Label {
+                    WText {
                         anchors.centerIn: parent
                         visible: !windMark.hasDeg && !windMark.calm
                         textFormat: Text.PlainText
@@ -1158,14 +1160,14 @@ PlasmoidItem {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 6.5
                     Layout.minimumWidth: Kirigami.Units.gridUnit * 4
                     spacing: 0
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         text: root.dayTitle(modelData.date)
                         font.bold: index === 0
                     }
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                         elide: Text.ElideRight
@@ -1178,7 +1180,7 @@ PlasmoidItem {
                 RowLayout {
                     id: dayWind
                     readonly property bool calm: S.isCalm(modelData.wind_max, modelData.wind_dir, modelData.wind_deg)
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3.4
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.maximumWidth: Layout.preferredWidth
                     spacing: Kirigami.Units.smallSpacing
@@ -1193,7 +1195,7 @@ PlasmoidItem {
                         }
                         CalmMark { anchors.centerIn: parent; visible: dayWind.calm; opacity: 0.9 }
                     }
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
@@ -1208,7 +1210,7 @@ PlasmoidItem {
                 }
                 // влажность дня: капля и процент, фиксированные места (помещается и в окне минимальной ширины)
                 RowLayout {
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.9
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3.5
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.maximumWidth: Layout.preferredWidth
                     spacing: Kirigami.Units.smallSpacing
@@ -1221,7 +1223,7 @@ PlasmoidItem {
                             percent: typeof modelData.humidity === "number" ? modelData.humidity : 0
                         }
                     }
-                    PlasmaComponents.Label {
+                    WText {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
@@ -1233,14 +1235,14 @@ PlasmoidItem {
                     }
                 }
                 // температура дня: минимум — полоска диапазона на общей шкале недели — максимум
-                PlasmaComponents.Label {
+                WText {
                     textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
                     text: S.temp(modelData.tmin, root.units.temp)
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize
                     opacity: 0.6
                     horizontalAlignment: Text.AlignRight
                     font.features: { "tnum": 1 }
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 1.9
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.2
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.alignment: Qt.AlignVCenter
                 }
@@ -1271,14 +1273,14 @@ PlasmoidItem {
                         }
                     }
                 }
-                PlasmaComponents.Label {
+                WText {
                     textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
                     text: S.temp(modelData.tmax, root.units.temp)
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize
                     font.bold: true
                     horizontalAlignment: Text.AlignRight
                     font.features: { "tnum": 1 }   // цифры одной ширины — столбец ровный
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 1.9
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 2.2
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.alignment: Qt.AlignVCenter
                 }
