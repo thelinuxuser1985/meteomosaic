@@ -61,6 +61,11 @@ PlasmoidItem {
         var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
         return h && h.day === isoDate(t) ? h : null  // вчерашний вывод после полуночи не показываем
     }
+    // прогноз национальной метеослужбы на завтра (пока только meteo.md, включается из консоли)
+    readonly property var tomorrowNational: {
+        var n = verifyOwn ? verifyRaw.national : null
+        return tomorrowHint && n && n.day === tomorrowHint.day ? n : null
+    }
     // обычная точность rp5 на завтра за 30 дней — для той же подсказки; null, пока данных мало
     readonly property var tomorrowAccuracy: {
         var r = verifyOwn && Plasmoid.configuration.verifyEnabled && verifyRaw.sources ? verifyRaw.sources.rp5 : null
@@ -1002,6 +1007,7 @@ PlasmoidItem {
             visible: root.tomorrowHint !== null
             hint: root.tomorrowHint
             accuracy: root.tomorrowAccuracy
+            national: root.tomorrowNational
             lang: root.lang
             tempUnit: root.units.temp
             tr: root.tr

@@ -991,12 +991,16 @@ def try_verify(extra, data, cfg, now):
 
 # ---------- проверка точности: прогноз метеослужбы Молдовы (meteo.md) ----------
 # Выключено по умолчанию, включается только командой `truecast --verify-amm 1779` (номер района на meteo.md; 1779 — Гагаузия)
-# и относится к городу, выбранному в этот момент. Одна страница в сутки (~9 КБ, в ней все районы); о городе и месте
-# ничего не передаётся. На сайте «All rights reserved»: перед публикацией виджета нужно разрешение службы.
+# и относится к городу, выбранному в этот момент. Одна страница два раза в сутки (~9 КБ, в ней все районы): утром — для
+# сравнения точности (тогда на сайте ещё вчерашний выпуск), днём — свежий выпуск для строки «Метеослужба» в окне.
+# О городе и месте ничего не передаётся. На сайте «All rights reserved»: перед публикацией виджета нужно разрешение службы.
 # Прогноз только по дням (мин/макс и погода), без часов, поэтому в часовых метриках источника нет.
 
 AMM_URL = "https://www.meteo.md/index.php/ru/weather/current-forecast/%d"
 AMM_STATE = os.path.join(VERIFY_DIR, "meteomd_state.json")
+AMM_LOG = os.path.join(VERIFY_DIR, "meteomd.jsonl")  # все ответы целиком — для окна; метрики его не читают
+AMM_DAY_HOUR = 16        # второй запрос — с 16:00
+AMM_STALE_DAYS = 2      # выпуск старше — не показываем
 AMM_RETRY = 3 * 3600    # после сбоя; дальше 6 → 12 ч
 AMM_WET = re.compile(r"rain|snow|sleet|shower|drizzle|hail|storm|thunder")
 AMM_DRY = re.compile(r"cloud|clear|sun|fog|mist|haze|wind")
@@ -1008,7 +1012,7 @@ def amm_cfg(v):
 
 
 def parse_amm(text, pid, now):
-    """Страница прогноза → {issued, days: [{d, tmin, tmax, icon}]} для района pid. Погода — по имени значка (без слов)."""
+    """Страница прогноза → {issued, days: [{d, tmin, tmax, icon, text}]} для района pid. text — погода словами, по-русски."""
     soup = BeautifulSoup(text, PARSER)
     a = soup.find("a", href=re.compile(r"/weather/forecast/%d$" % pid))
     box = a.find_parent("li") if a else None
@@ -1035,7 +1039,10 @@ def parse_amm(text, pid, now):
         ts = [int(x.replace("\u2212", "-")) for x in re.findall(r"([-\u2212]?\d+)\s*°", temp.get_text(" "))] if temp else []
         if d and ts and all(-50 <= x <= 55 for x in ts):
             icon = re.sub(r"(_white)?\.\w+$", "", (img.get("src") or "").rsplit("/", 1)[-1]) if img else ""
-            days.append({"d": d.isoformat(), "tmax": max(ts), "tmin": min(ts) if len(ts) > 1 else None, "icon": icon[:40]})
+            word = li.select_one(".icon > span")
+            word = re.sub(r"\s+", " ", clean_text(word.get_text(" "), 200))[:60].strip() if word else ""
+            days.append({"d": d.isoformat(), "tmax": max(ts), "tmin": min(ts) if len(ts) > 1 else None,
+                         "icon": icon[:40], "text": word})
     if not days:
         raise ParseError("meteo.md: no forecast days")
     h = box.find("h2")
@@ -1044,10 +1051,15 @@ def parse_amm(text, pid, now):
 
 
 def record_amm(city, pid, now):
-    """Раз в сутки, после снимка rp5 — прогноз на завтра и послезавтра (в тот же forecasts.jsonl, src = amm)."""
+    """Утром, после снимка rp5, — прогноз на завтра и послезавтра (в тот же forecasts.jsonl, src = amm); с 16:00 — ещё один
+    запрос, только для окна. Компьютер включили после 16:00 — хватает одного."""
     fpath, today, ts = os.path.join(VERIFY_DIR, "forecasts.jsonl"), now.date().isoformat(), now.timestamp()
     have = {x.get("src") for x in _read_jsonl(fpath) if x.get("city") == city and x.get("got", "")[:10] == today}
-    if None not in have or "amm" in have:
+    first = "amm" not in have
+    second = now.hour >= AMM_DAY_HOUR and not any(
+        x.get("city") == city and x.get("place") == pid and x.get("got", "")[:10] == today
+        and int(x["got"][11:13]) >= AMM_DAY_HOUR for x in _read_jsonl(AMM_LOG))
+    if None not in have or not (first or second):
         return
     st = read_old(AMM_STATE) or {}
     if ts < (st.get("next_ts") or 0):
@@ -1065,10 +1077,27 @@ def record_amm(city, pid, now):
         write_atomic(AMM_STATE, {"errors": 0, "next_ts": 0})
     if suspended_s() - slept > SLEEP_GAP:
         return
-    want = [(now.date() + timedelta(days=k)).isoformat() for k in (1, 2)]
-    _append_jsonl(fpath, {"city": city, "src": "amm", "got": now.isoformat(timespec="seconds"), "ts": int(ts),
-                          "place": pid, "issued": res["issued"], "points": [],
-                          "days": [x for x in res["days"] if x["d"] in want]})
+    rec = {"city": city, "got": now.isoformat(timespec="seconds"), "ts": int(ts), "place": pid, "issued": res["issued"]}
+    _append_jsonl(AMM_LOG, dict(rec, days=res["days"]))
+    _prune_jsonl(AMM_LOG, now)
+    if first:
+        want = [(now.date() + timedelta(days=k)).isoformat() for k in (1, 2)]
+        _append_jsonl(fpath, dict(rec, src="amm", points=[], days=[
+            {k: v for k, v in x.items() if k != "text"} for x in res["days"] if x["d"] in want]))
+
+
+def national_hint(city, pid, now):
+    """Строка «Метеослужба» в окне: {day, tmin, tmax, text, lang} на завтра из последнего ответа; нет свежего — None."""
+    rows = [x for x in _read_jsonl(AMM_LOG) if x.get("city") == city and x.get("place") == pid]
+    if not rows:
+        return None
+    last, today = max(rows, key=lambda x: x.get("ts") or 0), now.date()
+    issued = last.get("issued") or last["got"][:10]
+    if (today - datetime.fromisoformat(issued).date()).days > AMM_STALE_DAYS:
+        return None
+    day = (today + timedelta(days=1)).isoformat()
+    x = next((x for x in last.get("days") or [] if x.get("d") == day and x.get("tmax") is not None), None)
+    return {"day": day, "tmin": x.get("tmin"), "tmax": x["tmax"], "text": x.get("text") or "", "lang": "ru"} if x else None
 
 
 # ---------- проверка точности: второй источник — модели Open-Meteo ----------
@@ -1505,6 +1534,12 @@ def try_verify_metrics(city, cfg, now, data=None):
                     res["hint"] = tomorrow_hint(data, now)
                 except Exception as e:  # подсказка не должна отменять метрики
                     print("hint error:", short_error(e), file=sys.stderr)
+        amm = cfg.get("verify_amm")
+        if amm and amm["city"] == city:
+            try:
+                res["national"] = national_hint(city, amm["id"], now)
+            except Exception as e:
+                print("national hint error:", short_error(e), file=sys.stderr)
         write_atomic(VERIFY_OUT, res)
         return res
     except Exception as e:
@@ -3509,6 +3544,7 @@ def main():
     if a.verify_amm is not None:
         cfg["verify_amm"] = amm_cfg({"city": cfg["city"], "id": a.verify_amm})
         save_config(cfg)
+        try_verify_metrics(current_city(cfg), cfg, now)  # виджет сразу видит новое состояние
         print("meteo.md: %s" % (cfg["verify_amm"]["id"] if cfg["verify_amm"] else "off"))
         return 0
     if a.alert_sources is not None:

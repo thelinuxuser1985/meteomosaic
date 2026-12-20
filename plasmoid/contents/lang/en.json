@@ -69,7 +69,9 @@
    "hint_acc": "tooltip of the forecast card: rp5 accuracy over the last 30 days",
    "hint_acc_pr": "tooltip, next line; {n} of {m} = numbers of days",
    "fog_tip": "tooltip of “Fog” (current weather)",
-   "fog_fc": "tooltip, next line; {d} = sky description from the forecast"
+   "fog_fc": "tooltip, next line; {d} = sky description from the forecast",
+   "nat_line": "forecast card, second line: tomorrow by the national weather service; {t} = nat_range or one temperature",
+   "nat_range": "temperatures, inserted as {t} into nat_line"
   }
  },
  "code": "en",
@@ -288,6 +290,8 @@
   "hint_acc": "The usual temperature error is about {e}",
   "hint_acc_pr": "Precipitation was right on {n} of {m} days",
   "fog_tip": "Station reading at {t}: visibility {v} km",
-  "fog_fc": "rp5 forecast: {d}"
+  "fog_fc": "rp5 forecast: {d}",
+  "nat_line": "Weather service: {t}",
+  "nat_range": "{a} to {b}"
  }
 }

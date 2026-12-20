@@ -11,6 +11,7 @@ Rectangle {
     id: card
     property var hint: null
     property var accuracy: null   // verify.json → sources.rp5["24"]: mae, precip_ok, precip_n
+    property var national: null   // verify.json → national: {day, lang, tmin, tmax, text}
     property string lang
     property string tempUnit
     property var tr: k => k
@@ -40,6 +41,14 @@ Rectangle {
         if (accuracy.precip_n) s += "\n" + tr("hint_acc_pr").replace("{n}", Math.round(accuracy.precip_ok * accuracy.precip_n)).replace("{m}", accuracy.precip_n)
         return s
     }
+
+    // прогноз национальной метеослужбы; слова погоды — с её сайта, поэтому только на том же языке
+    readonly property string natLine: {
+        if (!national) return ""
+        var d = national, a = S.temp(d.tmin, tempUnit), b = S.temp(d.tmax, tempUnit)
+        var t = d.tmin === null || d.tmin === undefined || a === b ? b : tr("nat_range").replace("{a}", a).replace("{b}", b)
+        return tr("nat_line").replace("{t}", t) + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
+    }
     readonly property string tip: verdict + (usual ? "\n\n" + usual : "")
 
     implicitHeight: row.implicitHeight + Kirigami.Units.largeSpacing * 2
@@ -58,19 +67,44 @@ Rectangle {
             Layout.preferredWidth: Kirigami.Units.iconSizes.medium * 0.875
             Layout.preferredHeight: Layout.preferredWidth
         }
-        PlasmaComponents.Label {
+        ColumnLayout {
             Layout.fillWidth: true
-            textFormat: Text.PlainText
-            wrapMode: Text.WordWrap
-            font.bold: true
-            text: card.headline
+            spacing: 0
+            PlasmaComponents.Label {
+                Layout.fillWidth: true
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                font.bold: true
+                text: card.headline
+            }
+            PlasmaComponents.Label {
+                Layout.fillWidth: true
+                visible: text !== ""
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                opacity: 0.8
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                text: card.natLine
+            }
         }
     }
     Accessible.role: Accessible.StaticText
-    Accessible.name: headline
+    Accessible.name: headline + (natLine ? ". " + natLine : "")
     Accessible.description: tip
     HoverHandler { id: hover }
-    QQC2.ToolTip.visible: hover.hovered && tip !== ""
-    QQC2.ToolTip.delay: 400
-    QQC2.ToolTip.text: tip
+    // своя подсказка: стандартная не шире 14 gridUnit и переносит последнее слово строки
+    QQC2.ToolTip {
+        id: bubble
+        visible: hover.hovered && card.tip !== ""
+        delay: 400
+        text: card.tip
+        contentWidth: Math.min(Math.ceil(tipLabel.implicitWidth), Kirigami.Units.gridUnit * 24)
+        contentItem: QQC2.Label {
+            id: tipLabel
+            text: bubble.text
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font: bubble.font
+        }
+    }
 }

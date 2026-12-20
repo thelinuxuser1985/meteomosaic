@@ -181,7 +181,9 @@ var data = {
    "hint_acc": "The usual temperature error is about {e}",
    "hint_acc_pr": "Precipitation was right on {n} of {m} days",
    "fog_tip": "Station reading at {t}: visibility {v} km",
-   "fog_fc": "rp5 forecast: {d}"
+   "fog_fc": "rp5 forecast: {d}",
+   "nat_line": "Weather service: {t}",
+   "nat_range": "{a} to {b}"
   }
  },
  "ru": {
@@ -367,7 +369,9 @@ var data = {
    "hint_acc": "Обычно ошибка температуры около {e}",
    "hint_acc_pr": "Осадки угаданы: {n} из {m} дней",
    "fog_tip": "Замер станции в {t}: видимость {v} км",
-   "fog_fc": "Прогноз rp5: {d}"
+   "fog_fc": "Прогноз rp5: {d}",
+   "nat_line": "Метеослужба: {t}",
+   "nat_range": "от {a} до {b}"
   }
  }
 }
