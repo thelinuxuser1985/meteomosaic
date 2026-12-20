@@ -1,19 +1,28 @@
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
-// Значок подробности текущей погоды (ветер, влажность, давление, осадки); данные — в подсказке при наведении.
-Item {
+// Подробность текущей погоды (ветер, влажность, давление, осадки): значок и короткое значение; полностью — в подсказке при наведении.
+RowLayout {
     id: tile
     property string tip: ""
+    property string value: ""
     default property alias iconSlot: slot.data
-    implicitWidth: slot.width
-    implicitHeight: slot.height
+    spacing: Kirigami.Units.smallSpacing * 1.5
     Item {
         id: slot
-        anchors.centerIn: parent
-        width: Math.round(Kirigami.Units.iconSizes.smallMedium * 1.15)
-        height: width
+        Layout.preferredWidth: Math.round(Kirigami.Units.iconSizes.small * 1.15)
+        Layout.preferredHeight: Layout.preferredWidth
+    }
+    PlasmaComponents.Label {
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 5.5  // длинные единицы («баллов по Бофорту») обрезаются, полностью — в подсказке
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        opacity: 0.85
+        text: tile.value
     }
     Accessible.role: Accessible.StaticText
     Accessible.name: tip

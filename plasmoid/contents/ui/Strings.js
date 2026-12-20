@@ -147,3 +147,10 @@ function pressure(mmhg, unit, lang) {
     default: return mmhg + " " + tr(lang, "u_mmhg")
     }
 }
+
+// Коротко для карточки «сейчас»: «749 мм» вместо «749 мм рт. ст.»; полностью — в подсказке
+function pressureShort(mmhg, unit, lang) {
+    if (mmhg === null || mmhg === undefined) return "—"
+    if (unit === "inhg") return (mmhg * 0.0393701).toFixed(2) + "″"
+    return unit === "hpa" ? pressure(mmhg, unit, lang) : mmhg + " " + tr(lang, "u_mmhg_s")
+}

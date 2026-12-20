@@ -15,6 +15,9 @@ Rectangle {
     property string lang
     property string tempUnit
     property var tr: k => k
+    property bool foldable: false  // стрелка «Прогноз на 7 дней»
+    property real foldFrac: 0      // насколько раскрыт список дней (0–1): поворот стрелки
+    signal toggled()
     property var levelColor: l => Kirigami.Theme.textColor
 
     readonly property bool wet: !!hint && !!hint.ptype  // осадки обещает rp5
@@ -87,6 +90,28 @@ Rectangle {
                 text: card.natLine
             }
         }
+        PlasmaComponents.ToolButton {
+            id: fold
+            visible: card.foldable
+            text: card.tr(card.foldFrac > 0.5 ? "collapse" : "forecast")
+            display: QQC2.AbstractButton.IconOnly
+            Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+            Layout.preferredHeight: Layout.preferredWidth
+            contentItem: Item {
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: Kirigami.Units.iconSizes.small
+                    height: width
+                    source: "arrow-down"
+                    opacity: fold.hovered ? 1 : 0.7
+                    rotation: 180 * card.foldFrac
+                }
+            }
+            onClicked: card.toggled()
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: 400
+            QQC2.ToolTip.text: text
+        }
     }
     Accessible.role: Accessible.StaticText
     Accessible.name: headline + (natLine ? ". " + natLine : "")
@@ -95,7 +120,7 @@ Rectangle {
     // своя подсказка: стандартная не шире 14 gridUnit и переносит последнее слово строки
     QQC2.ToolTip {
         id: bubble
-        visible: hover.hovered && card.tip !== ""
+        visible: hover.hovered && !fold.hovered && card.tip !== ""
         delay: 400
         text: card.tip
         contentWidth: Math.min(Math.ceil(tipLabel.implicitWidth), Kirigami.Units.gridUnit * 24)

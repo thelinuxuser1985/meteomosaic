@@ -670,9 +670,15 @@ PlasmoidItem {
             Layout.fillWidth: true
             PlasmaComponents.Label {
                 textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                text: root.hasData && root.weather.place
-                      ? root.weather.place + (root.weather.region ? ", " + root.weather.region : "")
-                      : "Truecast"
+                id: placeLabel
+                readonly property string place: root.hasData && root.weather.place ? root.weather.place : "Truecast"
+                // регион — только если помещается: название города важнее
+                text: placeFull.advanceWidth <= width ? placeFull.text : place
+                TextMetrics {
+                    id: placeFull
+                    font: placeLabel.font
+                    text: placeLabel.place + (root.hasData && root.weather.place && root.weather.region ? ", " + root.weather.region : "")
+                }
                 font.bold: true
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.2
                 elide: Text.ElideRight
@@ -895,123 +901,19 @@ PlasmoidItem {
         }
 
         // текущая погода
-        RowLayout {
+        CurrentCard {
             Layout.fillWidth: true
             visible: root.hasData
-            spacing: Kirigami.Units.largeSpacing
-            Kirigami.Icon {
-                source: root.skyIcon
-                Layout.preferredWidth: Kirigami.Units.iconSizes.huge
-                Layout.preferredHeight: Kirigami.Units.iconSizes.huge
-            }
-            ColumnLayout {
-                spacing: 0
-                PlasmaComponents.Label {
-                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                    text: root.hasData ? S.tempBig(root.weather.current.temp, root.units.temp) : ""
-                    font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.6
-                    font.bold: true
-                }
-                PlasmaComponents.Label {
-                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                    // rp5 показывает «ощущается как» не всегда: без значения строки нет
-                    visible: root.hasData && typeof root.weather.current.feels === "number"
-                    text: visible ? root.tr("feels") + " " + S.temp(root.weather.current.feels, root.units.temp) : ""
-                    opacity: 0.75
-                }
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                Layout.minimumWidth: details.implicitWidth
-                spacing: 0
-                PlasmaComponents.Label {
-                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    horizontalAlignment: Text.AlignRight
-                    text: root.skyText
-                    HoverHandler { id: skyHover }
-                    QQC2.ToolTip.visible: skyHover.hovered && root.fogTip !== ""
-                    QQC2.ToolTip.delay: 300
-                    QQC2.ToolTip.text: root.fogTip
-                }
-                PlasmaComponents.Label {
-                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    horizontalAlignment: Text.AlignRight
-                    opacity: 0.75
-                    text: root.hasData ? root.weather.current.phenomena : ""
-                    visible: text !== ""
-                }
-                // подробности: ряд значков (ветер, влажность, давление, осадки); данные — в подсказках при наведении
-                RowLayout {
-                    id: details
-                    Layout.alignment: Qt.AlignRight
-                    Layout.topMargin: Kirigami.Units.smallSpacing * 2
-                    spacing: Kirigami.Units.largeSpacing * 1.5
-                    readonly property var cur: root.hasData ? root.weather.current : ({})
-                    readonly property bool hasDeg: typeof cur.wind_deg === "number"
-                    readonly property bool calm: S.isCalm(cur.wind, cur.wind_dir, cur.wind_deg)
-                    readonly property var dew: S.dewPoint(cur.temp, cur.humidity)
-                    function line(key, value) {
-                        var k = root.tr(key)
-                        return k.charAt(0).toUpperCase() + k.slice(1) + ": " + value
-                    }
-
-                    // ветер: стрелка направления
-                    DetailTile {
-                        tip: details.line("wind", details.calm ? root.tr("calm") : (details.cur.wind_dir ? details.cur.wind_dir + ", " : "")
-                                          + S.wind(details.cur.wind, root.units.wind, root.lang))
-                             + (details.cur.gust ? "\n" + details.line("gusts", S.wind(details.cur.gust, root.units.wind, root.lang)) : "")
-                        WindArrow { anchors.centerIn: parent; width: parent.width * 0.8; visible: details.hasDeg && !details.calm
-                                    deg: details.hasDeg ? details.cur.wind_deg : 0 }
-                        CalmMark { anchors.centerIn: parent; width: parent.width * 0.8; visible: details.calm }
-                        PlasmaComponents.Label { anchors.centerIn: parent; visible: !details.hasDeg && !details.calm; text: "≋"; textFormat: Text.PlainText
-                                                 font.pixelSize: parent.height * 0.8 }
-                    }
-                    // влажность: капля, заполненная по проценту; в подсказке — и точка росы
-                    DetailTile {
-                        tip: details.line("humidity", typeof details.cur.humidity === "number" ? details.cur.humidity + " %" : "—")
-                             + (details.dew !== null ? "\n" + details.line("dew", S.temp(details.dew, root.units.temp)) : "")
-                        HumidityDrop {
-                            anchors.fill: parent
-                            percent: typeof details.cur.humidity === "number" ? details.cur.humidity : 0
-                        }
-                    }
-                    // давление: барометр со стрелкой
-                    DetailTile {
-                        tip: details.line("pressure", S.pressure(details.cur.pressure, root.units.press, root.lang))
-                        PressureGauge {
-                            anchors.fill: parent
-                            mmhg: typeof details.cur.pressure === "number" ? details.cur.pressure : 760
-                        }
-                    }
-                    // осадки и явления
-                    DetailTile {
-                        tip: details.line("precip", details.cur.phenomena ? details.cur.phenomena : root.tr("none"))
-                        PrecipCloud {
-                            anchors.fill: parent
-                            wet: !!details.cur.phenomena
-                        }
-                    }
-                }
-            }
-        }
-
-        TomorrowHint {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.smallSpacing
-            Layout.bottomMargin: Kirigami.Units.smallSpacing
-            visible: root.tomorrowHint !== null
-            hint: root.tomorrowHint
-            accuracy: root.tomorrowAccuracy
-            national: root.tomorrowNational
+            cur: root.hasData ? root.weather.current : ({})
+            units: root.units
             lang: root.lang
-            tempUnit: root.units.temp
+            skyText: root.skyText
+            skyIcon: root.skyIcon
+            fogTip: root.fogTip
+            age: root.hasData ? (root.alertsTick, root.ageText(root.weather.updated_ts)) : ""  // alertsTick — раз в минуту
+            openMeteo: root.hasData && root.weather.source === "openmeteo"
+            sourceUrl: root.hasData && /^https:\/\/[^\s"<>]+$/.test(root.weather.source_url || "") ? root.weather.source_url : "https://rp5.md"
             tr: root.tr
-            levelColor: root.levelColor
         }
 
         // почасовой прогноз: лента на ближайшие сутки, колесо мыши листает по горизонтали
@@ -1148,9 +1050,28 @@ PlasmoidItem {
             }
         }
 
+        // завтра; стрелка в карточке раскрывает прогноз на 7 дней прямо под ней
+        TomorrowHint {
+            Layout.fillWidth: true
+            Layout.topMargin: Kirigami.Units.smallSpacing
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
+            visible: root.tomorrowHint !== null
+            hint: root.tomorrowHint
+            accuracy: root.tomorrowAccuracy
+            national: root.tomorrowNational
+            lang: root.lang
+            tempUnit: root.units.temp
+            tr: root.tr
+            levelColor: root.levelColor
+            foldable: !fullRep.adaptive
+            foldFrac: daysBox.openFrac
+            onToggled: root.showForecast = !root.showForecast
+        }
+
+        // карточки «Завтра» нет (мало данных) — список дней открывает обычная кнопка
         PlasmaComponents.Button {
             Layout.fillWidth: true
-            visible: root.hasData && !fullRep.adaptive
+            visible: root.hasData && !fullRep.adaptive && root.tomorrowHint === null
             flat: true
             icon.name: root.showForecast ? "arrow-up" : "arrow-down"
             text: root.showForecast ? root.tr("collapse") : root.tr("forecast")
@@ -1363,34 +1284,6 @@ PlasmoidItem {
                 }
             }
         }
-            }
-        }
-
-        // подвал: источник
-        RowLayout {
-            Layout.fillWidth: true
-            PlasmaComponents.Label {
-                textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
-                text: root.hasData ? root.tr("updated") + " " + root.ageText(root.weather.updated_ts) : ""
-                opacity: 0.6
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                Layout.fillWidth: true
-            }
-            // ссылка на источник в стиле подвала: приглушённый текст, при наведении — цвет ссылок темы и подчёркивание
-            PlasmaComponents.Label {
-                id: srcLink
-                readonly property string url: root.hasData && /^https:\/\/[^\s"<>]+$/.test(root.weather.source_url || "")
-                                              ? root.weather.source_url : "https://rp5.md"
-                textFormat: Text.PlainText
-                text: root.tr(root.hasData && root.weather.source === "openmeteo" ? "src_om" : "source")
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                font.underline: srcHover.hovered
-                color: srcHover.hovered ? Kirigami.Theme.linkColor : Kirigami.Theme.textColor
-                opacity: srcHover.hovered ? 1 : 0.6
-                Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
-                Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
-                HoverHandler { id: srcHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: Qt.openUrlExternally(srcLink.url) }
             }
         }
 
