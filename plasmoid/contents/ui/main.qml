@@ -34,7 +34,8 @@ PlasmoidItem {
                                          Plasmoid.configuration.pressUnit, lang, localeName)
     function tr(key) { userLangs.rev; return S.tr(lang, key) }
 
-    readonly property string script: "timeout 120 python3 -I \"$HOME/.local/bin/truecast\""
+    Script { id: runScript }
+    readonly property string script: "timeout 120 " + runScript.cmd
     readonly property string readCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/data.json\""
     readonly property string alertsCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/alerts.json\" 2>/dev/null"
     readonly property string verifyCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/verify.json\" 2>/dev/null"
@@ -61,10 +62,18 @@ PlasmoidItem {
         var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
         return h && h.day === isoDate(t) ? h : null  // вчерашний вывод после полуночи не показываем
     }
-    // прогноз национальной метеослужбы на завтра (пока только meteo.md, включается из консоли)
+    // прогноз национальной метеослужбы на завтра (пока только Молдова, meteo.md; галочка в настройках)
     readonly property var tomorrowNational: {
-        var n = verifyOwn ? verifyRaw.national : null
-        return tomorrowHint && n && n.day === tomorrowHint.day ? n : null
+        var n = hasData && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
+        var t = new Date(slowTick)
+        t.setDate(t.getDate() + 1)
+        return n && n.day === isoDate(t) ? n : null
+    }
+    // карточка «Завтра»: с оценкой прогноза, а без неё (сравнение с моделями выключено) — ради строки метеослужбы
+    readonly property var tomorrowCard: {
+        if (tomorrowHint || !tomorrowNational) return tomorrowHint
+        var d = weather.days.filter(function (x) { return x.date === tomorrowNational.day })[0]
+        return d ? { day: d.date, tmin: d.tmin, tmax: d.tmax, ptype: d.pint > 0 ? d.ptype : null, precip: d.precip, yes: -1 } : null
     }
     // обычная точность rp5 на завтра за 30 дней — для той же подсказки; null, пока данных мало
     readonly property var tomorrowAccuracy: {
@@ -192,6 +201,24 @@ PlasmoidItem {
         }
     }
 
+    // Обновление по расписанию (см. maintain): в фоне, без значка занятости — окно обновится само, когда изменятся файлы.
+    property bool updating: false
+    function update() {
+        if (updating) return
+        updating = true
+        lastKick = Date.now()
+        updater.connectSource(unique("timeout 150 nice -n 10 " + runScript.cmd))
+    }
+    P5Support.DataSource {
+        id: updater
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            root.updating = false
+            if (!watch.item || !watch.item.working) root.reload()
+        }
+    }
+
     // Все команды к скрипту (обновить, сменить город, сменить язык) идут через один исполнитель.
     P5Support.DataSource {
         id: runner
@@ -216,6 +243,8 @@ PlasmoidItem {
             var out = data["stdout"] || ""
             if (out.length === 0) {
                 root.readError = root.tr("nodata")
+                // новая установка: файла ещё нет — первый запуск скрипта его создаст
+                if (root.weather === null && Date.now() - root.lastKick > 600000) root.update()
                 return
             }
             root.alertsTick = Date.now()
@@ -272,6 +301,7 @@ PlasmoidItem {
                 root.verifyAdopted = true
                 if (Plasmoid.configuration.verifyEnabled !== v.enabled) Plasmoid.configuration.verifyEnabled = v.enabled
                 if (Plasmoid.configuration.verifyModels !== v.models) Plasmoid.configuration.verifyModels = v.models
+                if (v.national_on !== undefined) Plasmoid.configuration.national = v.national_on
             }
         }
     }
@@ -423,8 +453,7 @@ PlasmoidItem {
     readonly property bool autoLocation: Plasmoid.configuration.autoLocation
     onAutoLocationChanged: {
         if (!ready) return
-        run(script + " --auto-location=" + (autoLocation ? "1" : "0")
-            + (autoLocation ? " && systemctl --user start --no-block truecast.service" : ""))
+        run(script + " --auto-location=" + (autoLocation ? "1" : "0") + (autoLocation ? " && " + script : ""))
     }
     // Строка под заголовком: где определено место (или что найти не удалось).
     readonly property string locationLine: {
@@ -441,6 +470,11 @@ PlasmoidItem {
         if (!ready) return  // при первом чтении verify.json сюда приходят значения самого скрипта — повтор безвреден
         run(script + verifyArgs)
     }
+    readonly property bool national: Plasmoid.configuration.national
+    onNationalChanged: {
+        if (!ready || (verifyRaw && verifyRaw.national_on === national)) return
+        run(script + " --national=" + (national ? "1" : "0"))
+    }
     // Для города США без согласия официальных предупреждений нет — объясняем и предлагаем включить.
     readonly property bool needsConsent: alertsRaw !== null && weather !== null && alertsRaw.city === weather.city
         && alertsRaw.status !== undefined && alertsRaw.status.meteoalarm === "needs_coords"
@@ -450,9 +484,10 @@ PlasmoidItem {
         run(script + " --alert-sources=" + shellQuote(alertSources))
     }
 
-    // Самообслуживание: данные на другом языке или устарели (например, после сна) — просим скрипт обновить.
+    // Расписание: раз в минуту (и при чтении данных) смотрим, не пора ли обновить погоду. После сна и включения компьютера
+    // устаревшие данные обновляются сразу; у каждого пользователя свой отсчёт, поэтому запросы к сайтам не совпадают.
     function maintain() {
-        if (!weather || busy || !userLangs.ready) return  // пока переводы не прочитаны, язык ещё не окончательный
+        if (!weather || busy || updating || !userLangs.ready) return  // пока переводы не прочитаны, язык ещё не окончательный
         var now = Date.now()
         // автоповтор при несовпадении языка — не чаще раза в 10 минут и не при свежей ошибке (сеть, защита rp5)
         var recentError = weather.error_ts !== undefined && now / 1000 - weather.error_ts < 600
@@ -465,12 +500,10 @@ PlasmoidItem {
         var age = now / 1000 - (weather.updated_ts || 0)
         // последний сбой — «нет сети» (обычно сразу после сна): повторяем чаще, сайт при этом не нагружается
         var retry = weather.offline === true ? 120000 : 600000
-        // Open-Meteo скрипт запрашивает раз в час (rp5 — раз в 30 мин): устаревшими данные считаются позже
-        var stale = weather.source === "openmeteo" ? 4000 : 2400
-        if (age > stale && now - lastKick > retry) {
-            lastKick = now
-            run("systemctl --user start --no-block truecast.service")
-        }
+        if (paused) return  // после сбоя сайта — не раньше срока, который назначил скрипт
+        // rp5 — раз в 30 минут, Open-Meteo — раз в час (чаще скрипт и сам не спросит: OM_EVERY)
+        var every = weather.source === "openmeteo" ? 3360 : 1790
+        if ((age >= every || age < -60) && now - lastKick > retry) update()
     }
     // Смена языка в настройках — сразу, без ограничения по времени. Запуски скрипта идут по очереди
     // (блокировка в скрипте), поэтому при быстром переключении туда-обратно побеждает последний.
@@ -769,6 +802,13 @@ PlasmoidItem {
                                                                   + "," + root.weather.lon.toFixed(2)
                 }
             ]
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: userLangs.noPython
+            type: Kirigami.MessageType.Error
+            text: root.tr("no_python")
         }
 
         // город не выбран: предлагаем открыть настройки
@@ -1080,8 +1120,8 @@ PlasmoidItem {
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.smallSpacing
             Layout.bottomMargin: Kirigami.Units.smallSpacing
-            visible: root.tomorrowHint !== null
-            hint: root.tomorrowHint
+            visible: root.tomorrowCard !== null
+            hint: root.tomorrowCard
             accuracy: root.tomorrowAccuracy
             national: root.tomorrowNational
             lang: root.lang
@@ -1096,7 +1136,7 @@ PlasmoidItem {
         // карточки «Завтра» нет (мало данных) — список дней открывает обычная кнопка
         PlasmaComponents.Button {
             Layout.fillWidth: true
-            visible: root.hasData && !fullRep.adaptive && root.tomorrowHint === null
+            visible: root.hasData && !fullRep.adaptive && root.tomorrowCard === null
             flat: true
             icon.name: root.showForecast ? "arrow-up" : "arrow-down"
             text: root.showForecast ? root.tr("collapse") : root.tr("forecast")

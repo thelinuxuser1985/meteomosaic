@@ -453,7 +453,7 @@ def build(html_text, now, city, lang, final_url, soup=None):
     return {
         "_verify": verify,  # для записи истории; в data.json не попадает
         "ok": True, "stale": False, "error": "",
-        "place": place, "region": region,
+        "place": place, "region": region, "country": (crumbs(soup) + ["", ""])[1],
         "city": city, "lang": lang,
         "source": SOURCE_NAME, "source_url": final_url,
         "updated": now.isoformat(timespec="seconds"),

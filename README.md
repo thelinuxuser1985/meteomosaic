@@ -39,10 +39,11 @@ Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
 
 ## How it works
 
-`truecast` (Python, one request every 30 min via a systemd **user** timer, plus the station archive page once a day for the accuracy check; gzip, no retries) parses the page and writes
-`~/.cache/truecast/data.json`; the widget reads the file only when it changes (no polling). Each installation has its own fixed
-offset within the half hour, so that all widgets do not contact the sites at the same moment. The code is in `src/lib/truecast`
-(installed to `~/.local/lib/truecast`), one module per source. Settings of the script: `~/.config/truecast/config.json`.
+Everything is inside the widget package: the QML part and a Python script (`contents/code`, standard library only, one module
+per source). The widget starts the script every 30 minutes (Open-Meteo: once an hour) and right after sleep or login if the
+data is old; there are no background services. The script makes one gzip request for the city page, plus the station archive
+page once a day for the accuracy check, and writes `~/.cache/truecast/data.json`; the widget reads the file only when it
+changes. Settings of the script: `~/.config/truecast/config.json`.
 Parsing is language-independent (CSS classes, not words).
 
 ## Privacy: what is sent where
@@ -69,6 +70,8 @@ Parsing is language-independent (CSS classes, not words).
   rp5 does not respond): about once an hour the city's coordinates (rounded to ~1 km) and your IP address are sent to
   `api.open-meteo.com`; when you search for a place, the typed text is sent to `geocoding-api.open-meteo.com`.
   Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use.
+* **Moldova only, and only if you turn it on** (settings → the page with alerts and accuracy): tomorrow's forecast of the national weather
+  service. One page of `www.meteo.md` is loaded twice a day; it contains all districts, yours is picked on your computer.
 * **Travel mode, only if you turn it on** (settings → City): your IP address is sent to `free.freeipapi.com`, which
   returns the city (the service keeps request logs). At most every 6 hours or after a network change; coordinates are
   not sent anywhere. While it is on, a city chosen by hand is replaced by the detected one.
@@ -76,13 +79,14 @@ Parsing is language-independent (CSS classes, not words).
 
 ## Install
 
-Needs Plasma 6, `python3` (no extra Python packages), systemd user session.
+Needs Plasma 6 and `python3` (no extra Python packages). Any of these, no sudo:
 
-    ./install.sh        # user-level, no sudo
-    ./uninstall.sh
+    kpackagetool6 -t Plasma/Applet -i truecast-1.0.plasmoid   # a ready package
+    ./install.sh                                              # from this folder; also adds the `truecast` console command
 
-Then: right-click panel → *Add Widgets* → "Truecast". Restart the shell if it does not show up:
-`systemctl --user restart plasma-plasmashell`.
+Then: right-click panel → *Add Widgets* → "Truecast". To update, use `-u` instead of `-i` (or run `./install.sh` again) and
+restart the shell: `systemctl --user restart plasma-plasmashell`. To remove: `./uninstall.sh`.
+To build the package: `python3 -I tools/build_package.py` (the file appears in `dist/`).
 
 ## Notes
 
@@ -111,7 +115,7 @@ Truecast показывает погоду на панели Plasma: сейча�
 
 Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → Truecast. Настройки: ПКМ по виджету →
 «Настроить»: город (список, выбор по странам или ссылка на страницу rp5 / номер страницы), язык, единицы, предупреждения.
-Данные обновляются раз в 30 минут таймером systemd пользователя; при сбое показываются последние сохранённые.
+Нужны Plasma 6 и python3. Данные раз в 30 минут обновляет сам виджет; при сбое показываются последние сохранённые.
 
 Предупреждения: официальные (MeteoAlarm в Европе, для других стран каталог Alert Hub ВМО), землетрясения (USGS) и резкие
 изменения по прогнозу rp5; каждый источник отключается в настройках. Ленты скачиваются целиком и отбираются на вашем

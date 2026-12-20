@@ -4,3 +4,4 @@ __pycache__/
 КОНТЕКСТ.md
 Журнал.md
 *.bak
+dist/

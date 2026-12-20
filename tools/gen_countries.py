@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Таблица «код страны ISO 3166-1 → английский адрес страны на rp5» для выбора страны пользователя по системной локали.
 Источники: /usr/share/iso-codes/json/iso_3166-1.json (пакет iso-codes) и английский список стран rp5
-(кэш скрипта: truecast --browse --lang=en). Результат вписывается в src/lib/truecast/countries.py между метками COUNTRY_PATHS.
+(кэш скрипта: truecast --browse --lang=en). Результат вписывается в plasmoid/contents/code/truecast/countries.py между метками COUNTRY_PATHS.
 Запуск: python3 -I tools/gen_countries.py"""
 import glob
 import json
@@ -68,7 +68,7 @@ lines.append(row)
 lines.append("}")
 block = "\n".join(lines)
 
-p = os.path.join(ROOT, "src", "lib", "truecast", "countries.py")
+p = os.path.join(ROOT, "plasmoid/contents/code/truecast/countries.py")
 src = open(p, encoding="utf-8").read()
 a, b = "# --- COUNTRY_PATHS begin ---\n", "\n# --- COUNTRY_PATHS end ---"
 i, j = src.index(a) + len(a), src.index(b)

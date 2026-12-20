@@ -9,7 +9,7 @@ The widget ships with English and Russian. Any other language is one JSON file.
    The `_help` block explains where each text appears; delete it from your file. Labels should stay short.
    Plain text only: no HTML, no line breaks.
    Fill in `name`, `locale` (e.g. `pl_PL`), `decimal` (`.` or `,`), `rtl`, `wind_dirs`.
-3. Check the file: `truecast --check-lang pl.json` (or `python3 src/bin/truecast --check-lang pl.json`).
+3. Check the file: `truecast --check-lang pl.json` (or `python3 plasmoid/contents/code/run.py --check-lang pl.json`).
 4. Try it: put the file into `~/.local/share/truecast/lang/`, log out and in (or restart Plasma), then choose the language
    in the widget settings. Anything missing is shown in English.
 5. Send the file as an issue or a pull request. Checked languages are added to the widget in the next release, with credit.

@@ -27,6 +27,8 @@ KCM.SimpleKCM {
     property bool cfg_verifyEnabledDefault
     property bool cfg_verifyModels
     property bool cfg_verifyModelsDefault
+    property bool cfg_national
+    property bool cfg_nationalDefault
     property bool cfg_alertOfficial
     property bool cfg_alertOfficialDefault
     property bool cfg_alertQuake
@@ -94,7 +96,28 @@ KCM.SimpleKCM {
         verifyReader.connectSource("cat \"${XDG_CACHE_HOME:-$HOME/.cache}/truecast/verify.json\" 2>/dev/null #" + seq)
     }
 
+    // прогноз метеослужбы предлагаем, только если она есть для выбранного города (определяет скрипт, см. meteomd.py)
+    readonly property var natSrc: verify && verify.national_src ? verify.national_src : null
+
     Kirigami.FormLayout {
+        // ---- прогноз метеослужбы ----
+        Item { visible: page.natSrc !== null; Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_nat") }
+        QQC2.CheckBox {
+            visible: page.natSrc !== null
+            text: page.natSrc ? page.tr("c_nat_on").replace("{s}", page.natSrc.src) : ""
+            checked: page.cfg_national
+            onToggled: page.cfg_national = checked
+        }
+        QQC2.Label {
+            visible: page.natSrc !== null
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            opacity: 0.7
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            text: page.natSrc ? page.tr("c_nat_hint").replace("{p}", page.natSrc.place) : ""
+        }
+
         // ---- оповещения ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_alerts") }
         QQC2.CheckBox {

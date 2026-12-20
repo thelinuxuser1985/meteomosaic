@@ -2,7 +2,7 @@
 Запуск из папки проекта: python3 -B tools/compare_sources.py"""
 import json,os,sys,time
 from datetime import datetime
-sys.path.insert(0,"src/lib")
+sys.path.insert(0,"plasmoid/contents/code")
 from truecast import metrics as m
 from truecast.common import VERIFY_DIR,read_jsonl
 from truecast.config import load_config

@@ -24,7 +24,6 @@
    "ago_h": "{n} is replaced by a number — keep it",
    "ago_d": "{n} is replaced by a number — keep it",
    "refresh": "tooltip of the refresh button",
-   "nodata_hint": "contains a command — do NOT translate the command",
    "stale": "{age} is replaced by e.g. “5 min ago” — keep it",
    "city_failed": "error message",
    "c_city": "settings: dropdown label",
@@ -70,7 +69,11 @@
    "hint_acc_pr": "tooltip, next line; {n} of {m} = numbers of days",
    "fog_tip": "tooltip of “Fog” (current weather)",
    "fog_fc": "tooltip, next line; {d} = sky description from the forecast",
-   "nat_range": "forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site"
+   "nat_range": "forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site",
+   "c_nat": "settings, section title",
+   "c_nat_on": "settings checkbox; {s} = name of the site, e.g. meteo.md",
+   "c_nat_hint": "settings; {p} = name of the district",
+   "no_python": "shown in the window when python3 is missing; keep “python3” unchanged"
   }
  },
  "code": "en",
@@ -143,7 +146,7 @@
   "refresh": "Refresh now",
   "updating": "Updating…",
   "nodata": "No data yet",
-  "nodata_hint": "Run: systemctl --user start truecast.service",
+  "nodata_hint": "Press “Refresh” or wait a minute",
   "stale": "Could not refresh, showing saved data ({age})",
   "city_failed": "City not changed",
   "c_city": "City:",
@@ -152,7 +155,7 @@
   "c_checking": "Checking…",
   "c_found": "Found",
   "c_unsuitable": "Not suitable",
-  "c_cant": "Could not check (is ~/.local/bin/truecast installed?)",
+  "c_cant": "Could not check",
   "c_hint": "Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too.",
   "b_browse": "Choose by country…",
   "b_country": "— country —",
@@ -295,6 +298,10 @@
   "hint_acc_pr": "Precipitation: right on {n} of {m} days",
   "fog_tip": "Station reading at {t}: visibility {v} km",
   "fog_fc": "rp5 forecast: {d}",
-  "nat_range": "{a}…{b}"
+  "nat_range": "{a}…{b}",
+  "c_nat": "National weather service",
+  "c_nat_on": "Show tomorrow’s forecast from {s}",
+  "c_nat_hint": "District: {p}. The page is loaded twice a day; your city is not sent.",
+  "no_python": "The widget needs Python 3: install the python3 package and restart Plasma."
  }
 }

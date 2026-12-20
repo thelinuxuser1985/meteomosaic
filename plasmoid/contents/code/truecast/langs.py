@@ -8,7 +8,6 @@ import unicodedata
 from .common import DATA_HOME, DEFAULT_LANG
 
 USER_LANG_DIR = os.path.join(DATA_HOME, "truecast", "lang")
-LANG_PKG = os.path.join("plasma", "plasmoids", "org.iura.truecast", "contents", "lang")
 LANG_MAX_BYTES = 256 * 1024
 LANG_MAX_STR = 1000
 
@@ -24,14 +23,8 @@ def norm_lang(code):
 
 
 def package_lang_dir():
-    """Папка переводов установленного виджета (или папки проекта, если скрипт запущен из неё)."""
-    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-    dev = os.path.join(root, "plasmoid", "contents", "lang")
-    shared = (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
-    for d in [dev] + [os.path.join(x, LANG_PKG) for x in [DATA_HOME] + shared if x]:
-        if os.path.isdir(d):
-            return d
-    return ""
+    """Папка переводов виджета: contents/lang рядом с contents/code."""
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "lang"))
 
 
 def lang_files(folder):

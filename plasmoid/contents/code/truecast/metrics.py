@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from .common import CACHE_DIR, OUT_PATH, VERIFY_DIR, VERIFY_LEAD, read_jsonl, read_old, write_atomic
 from .config import OM_SOURCE, current_city
 from .history import OBS_COVER, record_archive, record_verify, unique_obs
-from .meteomd import national_hint, record_amm
+from .meteomd import national_state
 from .models import OM_MODELS, record_evening, record_models
 from .net import short_error
 from .rp5 import WIND_TAIL
@@ -30,13 +30,6 @@ def try_verify(extra, data, cfg, now):
             record_evening(extra, data, now)
         except Exception as e:  # сбой Open-Meteo не мешает ни погоде, ни истории rp5
             print("verify models error:", short_error(e), file=sys.stderr)
-    amm = cfg.get("verify_amm")
-    if amm and amm["city"] == data["city"]:
-        try:
-            record_amm(data["city"], amm["id"], now)
-        except Exception as e:
-            print("verify meteo.md error:", short_error(e), file=sys.stderr)
-    try_verify_metrics(data["city"], cfg, now, data)
 AMM_WET = re.compile(r"rain|snow|sleet|shower|drizzle|hail|storm|thunder")
 AMM_DRY = re.compile(r"cloud|clear|sun|fog|mist|haze|wind")
 
@@ -318,33 +311,24 @@ def verify_report(res):
     return "\n".join(lines)
 
 
-def try_verify_metrics(city, cfg, now, data=None):
-    """Пишет verify.json; флаги enabled/models — для виджета (он показывает настоящее состояние согласия)."""
+def try_verify_metrics(cfg, now, data=None):
+    """Пишет verify.json: точность, подсказка на завтра, прогноз метеослужбы. Флаги enabled/models/national_on — для виджета
+    (он показывает настоящее состояние согласия)."""
+    city = current_city(cfg)
     try:
-        if cfg.get("source") == OM_SOURCE:  # у Open-Meteo нет станции-эталона — проверка недоступна
-            write_atomic(VERIFY_OUT, {"city": current_city(cfg), "enabled": bool(cfg.get("verify")),
-                                      "models": bool(cfg.get("verify_models")), "unavailable": "source"})
-            return None
-        if not cfg.get("verify"):
-            write_atomic(VERIFY_OUT, {"city": city, "enabled": False, "models": bool(cfg.get("verify_models"))})
-            return None
-        res = compute_verify(city, now)
-        res.update(enabled=True, models=bool(cfg.get("verify_models")))
-        if cfg.get("verify_models"):
-            data = data or read_old(OUT_PATH) or {}
-            if data.get("city") == city:
+        data = data or read_old(OUT_PATH) or {}
+        data = data if data.get("city") == city else {}
+        res = {"city": city}
+        if cfg.get("source") == OM_SOURCE:
+            res["unavailable"] = "source"  # у Open-Meteo нет станции-эталона — проверка недоступна
+        elif cfg.get("verify"):
+            res = compute_verify(city, now)
+            if cfg.get("verify_models") and data:
                 try:
                     res["hint"] = tomorrow_hint(data, now)
                 except Exception as e:  # подсказка не должна отменять метрики
                     print("hint error:", short_error(e), file=sys.stderr)
-        amm = cfg.get("verify_amm")
-        if amm and amm["city"] == city:
-            try:
-                res["national"] = national_hint(city, amm["id"], now)
-            except Exception as e:
-                print("national hint error:", short_error(e), file=sys.stderr)
+        res.update(national_state(data, cfg, now), enabled=bool(cfg.get("verify")), models=bool(cfg.get("verify_models")))
         write_atomic(VERIFY_OUT, res)
-        return res
     except Exception as e:
         print("verify metrics error:", short_error(e), file=sys.stderr)
-        return None

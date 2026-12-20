@@ -16,8 +16,9 @@ echo \$? > $N/rc
 kill \$KAM
 R
 chmod +x $N/session.sh
-mkdir -p $P; cp -r "$D"/plasmoid/. $P/; cp ~/.cache/truecast/*.json $N/cache/truecast/
+mkdir -p $P; cp -r "$D"/plasmoid/. $P/; rm -rf $P/contents/code/truecast/__pycache__; cp ~/.cache/truecast/*.json $N/cache/truecast/
 cp ~/.config/kdeglobals $N/config/
+mkdir -p $N/config/truecast; cp ~/.config/truecast/config.json $N/config/truecast/
 python3 - "$OUT" "${3:-pass}" <<X
 import sys,json
 p='$P/contents/ui/main.qml'; s=open(p).read()

@@ -35,7 +35,7 @@ var data = {
    "refresh": "Refresh now",
    "updating": "Updating…",
    "nodata": "No data yet",
-   "nodata_hint": "Run: systemctl --user start truecast.service",
+   "nodata_hint": "Press “Refresh” or wait a minute",
    "stale": "Could not refresh, showing saved data ({age})",
    "city_failed": "City not changed",
    "c_city": "City:",
@@ -44,7 +44,7 @@ var data = {
    "c_checking": "Checking…",
    "c_found": "Found",
    "c_unsuitable": "Not suitable",
-   "c_cant": "Could not check (is ~/.local/bin/truecast installed?)",
+   "c_cant": "Could not check",
    "c_hint": "Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too.",
    "b_browse": "Choose by country…",
    "b_country": "— country —",
@@ -187,7 +187,11 @@ var data = {
    "hint_acc_pr": "Precipitation: right on {n} of {m} days",
    "fog_tip": "Station reading at {t}: visibility {v} km",
    "fog_fc": "rp5 forecast: {d}",
-   "nat_range": "{a}…{b}"
+   "nat_range": "{a}…{b}",
+   "c_nat": "National weather service",
+   "c_nat_on": "Show tomorrow’s forecast from {s}",
+   "c_nat_hint": "District: {p}. The page is loaded twice a day; your city is not sent.",
+   "no_python": "The widget needs Python 3: install the python3 package and restart Plasma."
   }
  },
  "ru": {
@@ -227,7 +231,7 @@ var data = {
    "refresh": "Обновить сейчас",
    "updating": "Обновление…",
    "nodata": "Данных пока нет",
-   "nodata_hint": "Запустите: systemctl --user start truecast.service",
+   "nodata_hint": "Нажмите «Обновить» или подождите минуту",
    "stale": "Не удалось обновить данные, показаны сохранённые ({age})",
    "city_failed": "Город не изменён",
    "c_city": "Город:",
@@ -236,7 +240,7 @@ var data = {
    "c_checking": "Проверяю…",
    "c_found": "Найдено",
    "c_unsuitable": "Не подходит",
-   "c_cant": "Не удалось проверить (установлен ли ~/.local/bin/truecast?)",
+   "c_cant": "Не удалось проверить",
    "c_hint": "Подойдёт любой город мира с rp5: выберите его кнопкой «Выбрать по странам…». Не нашли? Найдите город на rp5 в браузере (поиск там работает только в браузере), откройте его страницу и вставьте адрес сюда. Подойдёт и просто номер страницы.",
    "b_browse": "Выбрать по странам…",
    "b_country": "— страна —",
@@ -379,7 +383,11 @@ var data = {
    "hint_acc_pr": "Осадки: совпали в {n} из {m} дней",
    "fog_tip": "Замер станции в {t}: видимость {v} км",
    "fog_fc": "Прогноз rp5: {d}",
-   "nat_range": "{a}…{b}"
+   "nat_range": "{a}…{b}",
+   "c_nat": "Прогноз метеослужбы",
+   "c_nat_on": "Показывать прогноз на завтра с {s}",
+   "c_nat_hint": "Район: {p}. Страница сайта загружается два раза в сутки, ваш город при этом не передаётся.",
+   "no_python": "Виджету нужен Python 3: установите пакет python3 и перезапустите Plasma."
   }
  }
 }

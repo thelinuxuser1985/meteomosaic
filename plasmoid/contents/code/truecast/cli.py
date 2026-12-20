@@ -14,6 +14,7 @@
   truecast --auto-location 1|0    определять город по IP (для поездок; запрос к free.freeipapi.com)
   truecast --verify 1|0           вести историю точности прогноза (по умолчанию вкл.)
   truecast --verify-models 1|0    снимки прогнозов моделей Open-Meteo для проверки точности (уходят координаты города)
+  truecast --national 1|0         прогноз метеослужбы страны в окне (пока только Молдова, meteo.md)
   --html ФАЙЛ  разобрать локальный файл (отладка);  --force  не ждать 10 минут;  --out ФАЙЛ
 """
 import argparse
@@ -27,9 +28,10 @@ from datetime import datetime
 from .alerts import try_alerts, update_alerts
 from .browse import browse, home_country
 from .common import MIN_INTERVAL, OUT_PATH, SLEEP_GAP, lock, read_old, suspended_s, write_atomic
-from .config import ALERT_SOURCES, OM_SOURCE, amm_cfg, current_city, load_config, save_config
+from .config import ALERT_SOURCES, OM_SOURCE, current_city, load_config, save_config
 from .langs import check_lang, page_lang, ui_lang, user_langs
 from .location import LOC_PATH, try_locate
+from .meteomd import try_national
 from .metrics import compute_verify, try_verify, try_verify_metrics, verify_report
 from .net import is_offline, retry_after, retry_time, short_error
 from .openmeteo import OM_EVERY, om_city_arg, om_load, om_search
@@ -59,7 +61,7 @@ def parse_args(argv=None):
     ap.add_argument("--alert-precise")  # 1 — разрешить запросы с координатами города (США, NWS); 0 — запретить
     ap.add_argument("--verify")  # 1/0 — вести историю и считать точность прогноза (по умолчанию вкл.)
     ap.add_argument("--verify-models")  # 1 — разрешить снимки моделей Open-Meteo (уходят координаты города); 0 — запретить
-    ap.add_argument("--verify-amm", type=int)  # номер района meteo.md — раз в сутки запоминать его прогноз; 0 — нет
+    ap.add_argument("--national")  # 1/0 — прогноз метеослужбы страны в окне (пока только Молдова, meteo.md)
     ap.add_argument("--verify-report", action="store_true")  # пересчитать точность прогноза и вывести таблицу
     ap.add_argument("--alerts", action="store_true")  # пересчитать предупреждения по текущим данным
     ap.add_argument("--user-langs", action="store_true")  # переводы из папки пользователя — JSON для виджета
@@ -91,7 +93,7 @@ def main(argv=None):
     _lock = lock()  # noqa: F841 — держим до конца процесса; настройки читаем уже под замком
     cfg = load_config()
     if a.verify_report:
-        try_verify_metrics(cfg["city"], cfg, now)
+        try_verify_metrics(cfg, now)
         print(verify_report(compute_verify(cfg["city"], now)))
         return 0
     code = settings_command(a, cfg, now)
@@ -141,14 +143,17 @@ def settings_command(a, cfg, now):
         if a.verify_models is not None:
             cfg["verify_models"] = a.verify_models == "1"
         save_config(cfg)
-        try_verify_metrics(cfg["city"], cfg, now)  # виджет сразу видит новое состояние
+        try_verify_metrics(cfg, now)  # виджет сразу видит новое состояние
         print("verify: %s, models: %s" % ("on" if cfg["verify"] else "off", "on" if cfg["verify_models"] else "off"))
         return 0
-    if a.verify_amm is not None:
-        cfg["verify_amm"] = amm_cfg({"city": cfg["city"], "id": a.verify_amm})
+    if a.national is not None:
+        cfg["national"] = a.national == "1"
         save_config(cfg)
-        try_verify_metrics(current_city(cfg), cfg, now)  # виджет сразу видит новое состояние
-        print("meteo.md: %s" % (cfg["verify_amm"]["id"] if cfg["verify_amm"] else "off"))
+        old = read_old(a.out) or {}
+        if old.get("current") and old.get("city") == current_city(cfg):
+            try_national(old, cfg, now)
+        try_verify_metrics(cfg, now)  # виджет сразу видит новое состояние
+        print("national forecast: %s" % ("on" if cfg["national"] else "off"))
         return 0
     if a.alert_sources is not None:
         cfg["alert_sources"] = [x for x in a.alert_sources.split(",") if x in ALERT_SOURCES]
@@ -330,9 +335,10 @@ def finish(data, cfg, a, now):
     extra = data.pop("_verify", None)
     data["location"] = location_note(cfg)
     write_atomic(a.out, data)
-    if data.get("source") == OM_SOURCE:
-        try_verify_metrics(data["city"], cfg, now)  # эталона нет: пометка «недоступно» для виджета
-    elif not a.html:  # разбор сохранённой страницы — не настоящий замер
-        try_verify(extra, data, cfg, now)
+    if not a.html:  # разбор сохранённой страницы — не настоящий замер
+        if data.get("source") != OM_SOURCE:  # у Open-Meteo нет станции, сравнивать не с чем
+            try_verify(extra, data, cfg, now)
+        try_national(data, cfg, now)
+        try_verify_metrics(cfg, now, data)
     try_alerts(data, cfg, now)
     print("ok: %s, now %s°C, forecast days: %d" % (data["place"], data["current"]["temp"], len(data["days"])))

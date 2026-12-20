@@ -104,6 +104,10 @@
       <label>Compare with weather models via Open-Meteo (sends city coordinates once a day)</label>
       <default>false</default>
     </entry>
+    <entry name="national" type="Bool">
+      <label>Show the forecast of the national weather service (Moldova only: meteo.md)</label>
+      <default>false</default>
+    </entry>
     <entry name="alertsSeen" type="String">
       <label>Identifiers of alerts already notified (JSON list)</label>
       <default>[]</default>

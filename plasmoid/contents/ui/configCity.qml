@@ -58,6 +58,7 @@ KCM.SimpleKCM {
     }
 
     property string checking: ""
+    Script { id: script }
 
     // ---- источник: rp5 или Open-Meteo (место Open-Meteo хранится в cityUrl как «om:<id>») ----
     property bool srcOm: cfg_cityUrl.indexOf("om:") === 0
@@ -70,7 +71,7 @@ KCM.SimpleKCM {
         omBusy = true
         omStatus.text = ""
         seq++
-        omFinder.connectSource("timeout 60 python3 -I \"$HOME/.local/bin/truecast\" --search=" + shellQuote(q)
+        omFinder.connectSource("timeout 60 " + script.cmd + " --search=" + shellQuote(q)
                                + " --lang=" + shellQuote(lang) + " #" + seq)
     }
     function omLabel(it) {
@@ -97,7 +98,7 @@ KCM.SimpleKCM {
         loadLevel(0, "")
         if (!homeDone) {
             seq++
-            homeFinder.connectSource("timeout 60 python3 -I \"$HOME/.local/bin/truecast\" --home-country=" + shellQuote(homeCountry)
+            homeFinder.connectSource("timeout 60 " + script.cmd + " --home-country=" + shellQuote(homeCountry)
                                      + " --lang=" + shellQuote(lang) + " #" + seq)
         }
     }
@@ -118,7 +119,7 @@ KCM.SimpleKCM {
         status.ok = true
         // уникальный комментарий: DataSource кэширует результат по тексту команды
         seq++
-        checker.connectSource("timeout 120 python3 -I \"$HOME/.local/bin/truecast\" --check=" + shellQuote(u)
+        checker.connectSource("timeout 120 " + script.cmd + " --check=" + shellQuote(u)
                               + " --lang=" + shellQuote(lang) + " #" + seq)
     }
 
@@ -132,7 +133,7 @@ KCM.SimpleKCM {
     function loadLevel(k, path) {
         browseBusy = true
         seq++
-        var cmd = "timeout 120 python3 -I \"$HOME/.local/bin/truecast\" --browse" + (path !== "" ? "=" + shellQuote(path) : "")
+        var cmd = "timeout 120 " + script.cmd + " --browse" + (path !== "" ? "=" + shellQuote(path) : "")
                   + " --lang=" + shellQuote(lang) + " #" + seq
         pendingBrowse[cmd] = { k: k, token: browseToken }
         browser.connectSource(cmd)

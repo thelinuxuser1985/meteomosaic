@@ -21,7 +21,8 @@ Rectangle {
     property var levelColor: l => Kirigami.Theme.textColor
 
     readonly property bool wet: !!hint && !!hint.ptype  // осадки обещает rp5
-    readonly property int yes: hint ? hint.yes : 0      // сколько моделей из трёх обещают осадки
+    readonly property int yes: hint ? hint.yes : 0      // сколько моделей из трёх обещают осадки; -1 — сравнения нет
+    readonly property bool judged: yes >= 0
     readonly property string kind: wet ? (yes >= 2 ? "ok" : "doubt") : (yes > 0 ? "umbrella" : "ok")
     readonly property color accent: kind === "ok" ? Kirigami.Theme.positiveTextColor : levelColor(kind === "doubt" ? 1 : 2)
     function lower(s) { return s.charAt(0).toLowerCase() + s.slice(1) }
@@ -33,7 +34,7 @@ Rectangle {
             .replace("{b}", b).replace("{p}", p)
     }
     readonly property string verdict: {  // простыми словами, при наведении
-        if (!hint) return ""
+        if (!hint || !judged) return ""
         var k = wet ? ["doubt", "doubt", "most", "ok"][yes] : ["ok", "wet", "wet", "most"][yes]
         return tr("hint_" + k).replace("{p}", tr("hint_" + hint.ptype))
     }
@@ -55,7 +56,7 @@ Rectangle {
     }
     // не поместилось в одну строку — полностью в подсказке
     readonly property string cut: (head.truncated ? headline + "\n" : "") + (nat.truncated ? natLine + "\n" : "")
-    readonly property string tip: (cut ? cut + "\n" : "") + verdict + (usual ? "\n\n" + usual : "")
+    readonly property string tip: [cut.trim(), verdict, usual].filter(function (x) { return x !== "" }).join("\n\n")
 
     implicitHeight: row.implicitHeight + Kirigami.Units.largeSpacing * 2
     radius: Kirigami.Units.cornerRadius
@@ -68,6 +69,7 @@ Rectangle {
         anchors.margins: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.largeSpacing
         Mark {
+            visible: card.judged
             kind: card.kind
             color: card.accent
             Layout.preferredWidth: Kirigami.Units.iconSizes.medium * 0.875
