@@ -187,7 +187,6 @@ var data = {
    "hint_acc_pr": "Precipitation: right on {n} of {m} days",
    "fog_tip": "Station reading at {t}: visibility {v} km",
    "fog_fc": "rp5 forecast: {d}",
-   "nat_line": "Weather service: {t}",
    "nat_range": "{a}…{b}"
   }
  },
@@ -380,7 +379,6 @@ var data = {
    "hint_acc_pr": "Осадки: совпали в {n} из {m} дней",
    "fog_tip": "Замер станции в {t}: видимость {v} км",
    "fog_fc": "Прогноз rp5: {d}",
-   "nat_line": "Метеослужба: {t}",
    "nat_range": "{a}…{b}"
   }
  }

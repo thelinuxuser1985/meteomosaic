@@ -11,7 +11,7 @@ Rectangle {
     id: card
     property var hint: null
     property var accuracy: null   // verify.json → sources.rp5["24"]: mae, precip_ok, precip_n
-    property var national: null   // verify.json → national: {day, lang, tmin, tmax, text}
+    property var national: null   // verify.json → national: {day, lang, tmin, tmax, text, src}
     property string lang
     property string tempUnit
     property var tr: k => k
@@ -46,12 +46,12 @@ Rectangle {
         return s
     }
 
-    // прогноз национальной метеослужбы; слова погоды — с её сайта, поэтому только на том же языке
+    // прогноз национальной метеослужбы, подписан её сайтом («meteo.md: …»); слова погоды — с её сайта, поэтому только на том же языке
     readonly property string natLine: {
-        if (!national) return ""
+        if (!national || !national.src) return ""
         var d = national, a = S.temp(d.tmin, tempUnit), b = S.temp(d.tmax, tempUnit)
         var t = d.tmin === null || d.tmin === undefined || a === b ? b : tr("nat_range").replace("{a}", a.replace("°", "")).replace("{b}", b)
-        return tr("nat_line").replace("{t}", t) + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
+        return d.src + ": " + t + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
     }
     // не поместилось в одну строку — полностью в подсказке
     readonly property string cut: (head.truncated ? headline + "\n" : "") + (nat.truncated ? natLine + "\n" : "")

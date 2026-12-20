@@ -70,8 +70,7 @@
    "hint_acc_pr": "tooltip, next line; {n} of {m} = numbers of days",
    "fog_tip": "tooltip of “Fog” (current weather)",
    "fog_fc": "tooltip, next line; {d} = sky description from the forecast",
-   "nat_line": "forecast card, second line: tomorrow by the national weather service; {t} = nat_range or one temperature",
-   "nat_range": "temperatures, inserted as {t} into nat_line"
+   "nat_range": "forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site"
   }
  },
  "code": "en",
@@ -296,7 +295,6 @@
   "hint_acc_pr": "Precipitation: right on {n} of {m} days",
   "fog_tip": "Station reading at {t}: visibility {v} km",
   "fog_fc": "rp5 forecast: {d}",
-  "nat_line": "Weather service: {t}",
   "nat_range": "{a}…{b}"
  }
 }

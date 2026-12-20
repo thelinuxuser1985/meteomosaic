@@ -100,7 +100,7 @@ def record_amm(city, pid, now):
 
 
 def national_hint(city, pid, now):
-    """Строка «Метеослужба» в окне: {day, tmin, tmax, text, lang} на завтра из последнего ответа; нет свежего — None."""
+    """Строка «Метеослужба» в окне: {day, tmin, tmax, text, lang, src} на завтра из последнего ответа; нет свежего — None."""
     rows = [x for x in read_jsonl(AMM_LOG) if x.get("city") == city and x.get("place") == pid]
     if not rows:
         return None
@@ -110,4 +110,5 @@ def national_hint(city, pid, now):
         return None
     day = (today + timedelta(days=1)).isoformat()
     x = next((x for x in last.get("days") or [] if x.get("d") == day and x.get("tmax") is not None), None)
-    return {"day": day, "tmin": x.get("tmin"), "tmax": x["tmax"], "text": x.get("text") or "", "lang": "ru"} if x else None
+    return {"day": day, "tmin": x.get("tmin"), "tmax": x["tmax"], "text": x.get("text") or "", "lang": "ru",
+            "src": "meteo.md"} if x else None
