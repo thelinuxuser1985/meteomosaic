@@ -107,10 +107,10 @@ function tempOne(c, unit, lang) {
 }
 function tempDeltaOne(c, unit, lang) { return oneDigit(unit === "f" ? c * 9 / 5 : c, lang) + "°" }
 
-// Штиль: скорость 0 или rp5 вместо направления пишет «ШТЛ» (на своём языке) и не даёт скорости.
+// Штиль: скорость 0 или rp5 вместо направления пишет «ШТЛ» (на своём языке), а скорости не даёт или даёт 1 м/с.
 function isCalm(ms, dir, deg) {
-    if (ms === null || ms === undefined) return !!dir && typeof deg !== "number"
-    return ms === 0
+    if (ms === 0) return true
+    return (ms === null || ms === undefined || ms <= 1) && !!dir && typeof deg !== "number"
 }
 
 function windValue(ms, unit) {
