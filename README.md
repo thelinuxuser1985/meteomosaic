@@ -26,9 +26,7 @@ Truecast is an independent project and is not affiliated with rp5 or Open-Meteo.
   an hour. Pressure is shown at station level, as on rp5. The accuracy check needs a station, so it works with rp5 only.
   If rp5 keeps failing, the popup offers a button to show Open-Meteo weather for the same place.
 * **Tomorrow at a glance**: one line with tomorrow's forecast and how far to trust it — whether rp5 and three weather models
-  (ECMWF, ICON, GFS) agree about precipitation. Needs "Compare with weather models" in the settings; makes no extra requests.
-* **Forecast vs. actual**: a table of the last 7 days — what rp5 promised the day before, what the station measured, the error,
-  and whether precipitation was predicted correctly; click a day to see it by hours (panel popup only).
+  (ECMWF, ICON, GFS) agree about precipitation; hover it for the usual accuracy at your place. Needs "Compare with weather models" in the settings; makes no extra requests.
 * **Travel mode** (off by default): the city is chosen automatically by your IP address — when the network changes or
   every 6 hours — and looked up in rp5's lists (by name; the nearest main place of the region if the town is not listed).
 * Hourly strip for the next 24 hours (scroll with the mouse wheel); Arabic is shown right-to-left.

@@ -1,45 +1,24 @@
 import QtQuick
-import QtQuick.Layouts
-import org.kde.plasma.components as PlasmaComponents
+import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-// Плитка «значок — значение — подпись» для блока подробностей текущей погоды.
-RowLayout {
+// Значок подробности текущей погоды (ветер, влажность, давление, осадки); данные — в подсказке при наведении.
+Item {
     id: tile
-    property string value: ""
-    property string caption: ""
+    property string tip: ""
     default property alias iconSlot: slot.data
-    spacing: Kirigami.Units.smallSpacing * 2
+    implicitWidth: slot.width
+    implicitHeight: slot.height
     Item {
         id: slot
-        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-        Layout.alignment: Qt.AlignTop
+        anchors.centerIn: parent
+        width: Math.round(Kirigami.Units.iconSizes.smallMedium * 1.15)
+        height: width
     }
-    ColumnLayout {
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1
-        Layout.minimumWidth: 0
-        spacing: 0
-        PlasmaComponents.Label {
-            textFormat: Text.PlainText
-            Layout.fillWidth: true
-            text: tile.value
-            font.bold: true
-            wrapMode: Text.Wrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
-        }
-        PlasmaComponents.Label {
-            textFormat: Text.PlainText
-            Layout.fillWidth: true
-            text: tile.caption
-            visible: text !== ""
-            opacity: 0.65
-            font.pointSize: Kirigami.Theme.smallFont.pointSize
-            wrapMode: Text.Wrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
-        }
-    }
+    Accessible.role: Accessible.StaticText
+    Accessible.name: tip
+    HoverHandler { id: hover }
+    QQC2.ToolTip.visible: hover.hovered && tip !== ""
+    QQC2.ToolTip.delay: 300
+    QQC2.ToolTip.text: tip
 }

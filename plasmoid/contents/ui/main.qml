@@ -24,8 +24,7 @@ PlasmoidItem {
     property int busyCount: 0
     property double lastKick: 0
     property double lastLangKick: 0
-    property bool showFacts: false
-    onExpandedChanged: if (!expanded) { showForecast = false; showFacts = false }
+    onExpandedChanged: if (!expanded) showForecast = false
 
     // Язык и единицы: из настроек, «авто» — по системе.
     readonly property string localeName: Qt.locale().name
@@ -54,7 +53,7 @@ PlasmoidItem {
         if (d.precip_ok !== undefined) s += ", " + tr("v_tip_pr").replace("{p}", Math.round(d.precip_ok * 100))
         return s
     }
-    // Подсказка на завтра и таблица «Прогноз и факт» — из того же verify.json, только для текущего города.
+    // Подсказка на завтра — из того же verify.json, только для текущего города.
     readonly property bool verifyOwn: hasData && !!verifyRaw && verifyRaw.enabled === true && verifyRaw.city === weather.city
     readonly property var tomorrowHint: {
         var t = new Date(alertsTick)
@@ -62,7 +61,11 @@ PlasmoidItem {
         var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
         return h && h.day === isoDate(t) ? h : null  // вчерашний вывод после полуночи не показываем
     }
-    readonly property var factDays: verifyOwn && Plasmoid.configuration.verifyEnabled && verifyRaw.days ? verifyRaw.days : []
+    // обычная точность rp5 на завтра за 30 дней — для той же подсказки; null, пока данных мало
+    readonly property var tomorrowAccuracy: {
+        var r = verifyOwn && Plasmoid.configuration.verifyEnabled && verifyRaw.sources ? verifyRaw.sources.rp5 : null
+        return r && r.ready && r["24"] && r["24"].mae !== undefined ? r["24"] : null
+    }
     // Предупреждения (alerts.json); относятся только к текущему городу и ещё не истекли.
     property var alertsRaw: null
     property double alertsTick: Date.now()
@@ -92,8 +95,10 @@ PlasmoidItem {
     function shellQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
 
     function isoDate(d) { return Qt.formatDate(d, "yyyy-MM-dd") }
+    // «Сегодня/завтра» считаются от alertsTick (обновляется раз в минуту), а не от new Date(): пока данные те же, Repeater
+    // не пересоздаёт строки, и без этой зависимости подпись «завтра» переживала полночь.
     function dayLabel(iso) {
-        var t = new Date()
+        var t = new Date(alertsTick)
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
@@ -103,7 +108,7 @@ PlasmoidItem {
 
     // заголовок строки дня: «Сегодня» / «Завтра» / день недели; ниже — дата (всегда две короткие строки, ничего не обрезается)
     function dayTitle(iso) {
-        var t = new Date()
+        var t = new Date(alertsTick)
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
@@ -293,7 +298,7 @@ PlasmoidItem {
     function alertTime(ts) {
         var d = new Date(ts * 1000)
         var hm = d.toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
-        var iso = isoDate(d), t = new Date()
+        var iso = isoDate(d), t = new Date(alertsTick)
         if (iso === isoDate(t)) return hm
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("al_tomorrow") + " " + hm
@@ -302,7 +307,7 @@ PlasmoidItem {
     function alertWhen(a) {
         if (a.kind === "quake") return a.start ? ageText(a.start) : ""
         if (a.date) return dayLabel(a.date)
-        var now = Date.now() / 1000
+        var now = alertsTick / 1000
         if (a.start && a.start > now)
             return a.end ? tr("al_from_to").replace("{a}", alertTime(a.start)).replace("{b}", alertTime(a.end))
                          : tr("al_from").replace("{a}", alertTime(a.start))
@@ -902,7 +907,7 @@ PlasmoidItem {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
-                Layout.minimumWidth: 0
+                Layout.minimumWidth: details.implicitWidth
                 spacing: 0
                 PlasmaComponents.Label {
                     textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
@@ -920,6 +925,58 @@ PlasmoidItem {
                     text: root.hasData ? root.weather.current.phenomena : ""
                     visible: text !== ""
                 }
+                // подробности: ряд значков (ветер, влажность, давление, осадки); данные — в подсказках при наведении
+                RowLayout {
+                    id: details
+                    Layout.alignment: Qt.AlignRight
+                    Layout.topMargin: Kirigami.Units.smallSpacing * 2
+                    spacing: Kirigami.Units.largeSpacing * 1.5
+                    readonly property var cur: root.hasData ? root.weather.current : ({})
+                    readonly property bool hasDeg: typeof cur.wind_deg === "number"
+                    readonly property bool calm: S.isCalm(cur.wind, cur.wind_dir, cur.wind_deg)
+                    readonly property var dew: S.dewPoint(cur.temp, cur.humidity)
+                    function line(key, value) {
+                        var k = root.tr(key)
+                        return k.charAt(0).toUpperCase() + k.slice(1) + ": " + value
+                    }
+
+                    // ветер: стрелка направления
+                    DetailTile {
+                        tip: details.line("wind", details.calm ? root.tr("calm") : (details.cur.wind_dir ? details.cur.wind_dir + ", " : "")
+                                          + S.wind(details.cur.wind, root.units.wind, root.lang))
+                             + (details.cur.gust ? "\n" + details.line("gusts", S.wind(details.cur.gust, root.units.wind, root.lang)) : "")
+                        WindArrow { anchors.centerIn: parent; width: parent.width * 0.8; visible: details.hasDeg && !details.calm
+                                    deg: details.hasDeg ? details.cur.wind_deg : 0 }
+                        CalmMark { anchors.centerIn: parent; width: parent.width * 0.8; visible: details.calm }
+                        PlasmaComponents.Label { anchors.centerIn: parent; visible: !details.hasDeg && !details.calm; text: "≋"; textFormat: Text.PlainText
+                                                 font.pixelSize: parent.height * 0.8 }
+                    }
+                    // влажность: капля, заполненная по проценту; в подсказке — и точка росы
+                    DetailTile {
+                        tip: details.line("humidity", typeof details.cur.humidity === "number" ? details.cur.humidity + " %" : "—")
+                             + (details.dew !== null ? "\n" + details.line("dew", S.temp(details.dew, root.units.temp)) : "")
+                        HumidityDrop {
+                            anchors.fill: parent
+                            percent: typeof details.cur.humidity === "number" ? details.cur.humidity : 0
+                        }
+                    }
+                    // давление: барометр со стрелкой
+                    DetailTile {
+                        tip: details.line("pressure", S.pressure(details.cur.pressure, root.units.press, root.lang))
+                        PressureGauge {
+                            anchors.fill: parent
+                            mmhg: typeof details.cur.pressure === "number" ? details.cur.pressure : 760
+                        }
+                    }
+                    // осадки и явления
+                    DetailTile {
+                        tip: details.line("precip", details.cur.phenomena ? details.cur.phenomena : root.tr("none"))
+                        PrecipCloud {
+                            anchors.fill: parent
+                            wet: !!details.cur.phenomena
+                        }
+                    }
+                }
             }
         }
 
@@ -929,89 +986,11 @@ PlasmoidItem {
             Layout.bottomMargin: Kirigami.Units.smallSpacing
             visible: root.tomorrowHint !== null
             hint: root.tomorrowHint
+            accuracy: root.tomorrowAccuracy
             lang: root.lang
             tempUnit: root.units.temp
             tr: root.tr
             levelColor: root.levelColor
-        }
-
-        // подробности: плитки 2×2 «значок — значение — подпись» (ветер, влажность, давление, осадки);
-        // длинный текст переносится внутри плитки и не раздвигает окно
-        GridLayout {
-            id: details
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            visible: root.hasData
-            columns: 2
-            columnSpacing: Kirigami.Units.largeSpacing * 2
-            rowSpacing: Kirigami.Units.largeSpacing
-            readonly property var cur: root.hasData ? root.weather.current : ({})
-            readonly property bool hasDeg: typeof cur.wind_deg === "number"
-            readonly property bool calm: S.isCalm(cur.wind, cur.wind_dir, cur.wind_deg)
-            readonly property var dew: S.dewPoint(cur.temp, cur.humidity)
-            readonly property string windFull:
-                (calm ? root.tr("calm") : (cur.wind_dir ? cur.wind_dir + ", " : "") + S.wind(cur.wind, root.units.wind, root.lang))
-                + (cur.gust ? ", " + root.tr("gusts") + " " + S.wind(cur.gust, root.units.wind, root.lang) : "")
-
-            // ветер: стрелка направления; полный текст — в подсказке
-            DetailTile {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                Layout.alignment: Qt.AlignTop
-                value: details.calm ? root.tr("calm") : (details.hasDeg || !details.cur.wind_dir ? "" : details.cur.wind_dir + ", ")
-                       + S.wind(details.cur.wind, root.units.wind, root.lang)
-                caption: root.tr("wind") + (details.cur.gust ? " · " + root.tr("gusts") + " "
-                         + S.wind(details.cur.gust, root.units.wind, root.lang) : "")
-                Item {
-                    anchors.fill: parent
-                    WindArrow { anchors.centerIn: parent; visible: details.hasDeg && !details.calm
-                                deg: details.hasDeg ? details.cur.wind_deg : 0 }
-                    CalmMark { anchors.centerIn: parent; visible: details.calm }
-                    PlasmaComponents.Label { anchors.centerIn: parent; visible: !details.hasDeg && !details.calm; text: "≋"; textFormat: Text.PlainText }
-                }
-                HoverHandler { id: windTileHover }
-                QQC2.ToolTip.visible: windTileHover.hovered && details.windFull !== ""
-                QQC2.ToolTip.delay: 300
-                QQC2.ToolTip.text: details.windFull
-            }
-            // влажность: капля, заполненная по проценту; в подписи — точка росы
-            DetailTile {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                Layout.alignment: Qt.AlignTop
-                value: details.cur.humidity !== null && details.cur.humidity !== undefined ? details.cur.humidity + " %" : "—"
-                caption: root.tr("humidity") + (details.dew !== null ? " · " + root.tr("dew") + " "
-                         + S.temp(details.dew, root.units.temp) : "")
-                HumidityDrop {
-                    anchors.fill: parent
-                    percent: typeof details.cur.humidity === "number" ? details.cur.humidity : 0
-                }
-            }
-            // давление: барометр со стрелкой
-            DetailTile {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                Layout.alignment: Qt.AlignTop
-                value: S.pressure(details.cur.pressure, root.units.press, root.lang)
-                caption: root.tr("pressure")
-                PressureGauge {
-                    anchors.fill: parent
-                    mmhg: typeof details.cur.pressure === "number" ? details.cur.pressure : 760
-                }
-            }
-            // осадки и явления
-            DetailTile {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                Layout.alignment: Qt.AlignTop
-                value: details.cur.phenomena ? details.cur.phenomena : root.tr("none")
-                caption: root.tr("precip")
-                Kirigami.Icon {
-                    anchors.fill: parent
-                    source: "weather-showers-scattered-symbolic"
-                    opacity: details.cur.phenomena ? 1 : 0.45
-                }
-            }
         }
 
         // почасовой прогноз: лента на ближайшие сутки, колесо мыши листает по горизонтали
@@ -1027,7 +1006,7 @@ PlasmoidItem {
             spacing: 0
             model: {
                 if (!root.hasData || !root.weather.hourly) return []
-                var now = new Date()
+                var now = new Date(root.alertsTick)
                 if (typeof root.weather.utc_offset === "number")  // время города: часы ленты идут по его поясу
                     now = new Date(now.getTime() + (root.weather.utc_offset + now.getTimezoneOffset() * 60) * 1000)
                 var today = root.isoDate(now), h = now.getHours()
@@ -1192,7 +1171,7 @@ PlasmoidItem {
             interactive: false
             // показываемые дни; общий диапазон температур нужен, чтобы полоски дней были сопоставимы между строками
             readonly property var shown: root.hasData
-                   ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(new Date()) }).slice(0, rows)
+                   ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(new Date(root.alertsTick)) }).slice(0, rows)
                    : []
             readonly property real tLo: shown.length ? Math.min.apply(null, shown.map(function (d) { return d.tmin })) : 0
             readonly property real tHi: shown.length ? Math.max.apply(null, shown.map(function (d) { return d.tmax })) : 1
@@ -1364,20 +1343,6 @@ PlasmoidItem {
             }
         }
             }
-        }
-
-        // на рабочем столе высоту окна выбирает пользователь — там таблицы нет, как и кнопки прогноза
-        FactTable {
-            Layout.fillWidth: true
-            visible: root.factDays.length > 0 && !fullRep.adaptive
-            days: root.factDays
-            open: root.showFacts
-            onToggled: root.showFacts = !root.showFacts
-            foldMs: root.foldMs
-            lang: root.lang
-            tempUnit: root.units.temp
-            tr: root.tr
-            levelColor: root.levelColor
         }
 
         // подвал: источник

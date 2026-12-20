@@ -348,6 +348,7 @@ def load_config():
             "alert_precise": cfg.get("alert_precise") is True,
             "verify": cfg.get("verify") is not False,
             "verify_models": cfg.get("verify_models") is True,
+            "verify_amm": amm_cfg(cfg.get("verify_amm")),
             "auto_location": cfg.get("auto_location") is True}
 
 
@@ -952,7 +953,95 @@ def try_verify(extra, data, cfg, now):
             record_evening(extra, data, now)
         except Exception as e:  # сбой Open-Meteo не мешает ни погоде, ни истории rp5
             print("verify models error:", short_error(e), file=sys.stderr)
+    amm = cfg.get("verify_amm")
+    if amm and amm["city"] == data["city"]:
+        try:
+            record_amm(data["city"], amm["id"], now)
+        except Exception as e:
+            print("verify meteo.md error:", short_error(e), file=sys.stderr)
     try_verify_metrics(data["city"], cfg, now, data)
+
+
+# ---------- проверка точности: прогноз метеослужбы Молдовы (meteo.md) ----------
+# Выключено по умолчанию, включается только командой `truecast --verify-amm 1779` (номер района на meteo.md; 1779 — Гагаузия)
+# и относится к городу, выбранному в этот момент. Одна страница в сутки (~9 КБ, в ней все районы); о городе и месте
+# ничего не передаётся. На сайте «All rights reserved»: перед публикацией виджета нужно разрешение службы.
+# Прогноз только по дням (мин/макс и погода), без часов, поэтому в часовых метриках источника нет.
+
+AMM_URL = "https://www.meteo.md/index.php/ru/weather/current-forecast/%d"
+AMM_STATE = os.path.join(VERIFY_DIR, "meteomd_state.json")
+AMM_RETRY = 3 * 3600    # после сбоя; дальше 6 → 12 ч
+AMM_WET = re.compile(r"rain|snow|sleet|shower|drizzle|hail|storm|thunder")
+AMM_DRY = re.compile(r"cloud|clear|sun|fog|mist|haze|wind")
+
+
+def amm_cfg(v):
+    ok = isinstance(v, dict) and isinstance(v.get("city"), str) and type(v.get("id")) is int and 0 < v["id"] < 100000
+    return {"city": v["city"], "id": v["id"]} if ok else None
+
+
+def parse_amm(text, pid, now):
+    """Страница прогноза → {issued, days: [{d, tmin, tmax, icon}]} для района pid. Погода — по имени значка (без слов)."""
+    soup = BeautifulSoup(text, PARSER)
+    a = soup.find("a", href=re.compile(r"/weather/forecast/%d$" % pid))
+    box = a.find_parent("li") if a else None
+    if box is None:
+        raise ParseError("meteo.md: no such district")
+
+    def to_date(s):  # «20.12» — год ближайший к сегодняшнему дню
+        m = re.search(r"(\d{1,2})\.(\d{1,2})\b", s)
+        if not m:
+            return None
+        ds = []
+        for y in (now.year - 1, now.year, now.year + 1):
+            try:
+                ds.append(datetime(y, int(m[2]), int(m[1])).date())
+            except ValueError:
+                pass
+        return min(ds, key=lambda x: abs((x - now.date()).days)) if ds else None
+
+    days = []
+    for li in box.select(".forecast-list ul > li"):
+        d = to_date(li.select_one(".date").get_text(" ")) if li.select_one(".date") else None
+        temp, img = li.select_one(".temp"), li.select_one(".icon img")
+        # классы min/max на сайте перепутаны, поэтому просто меньшее и большее
+        ts = [int(x.replace("\u2212", "-")) for x in re.findall(r"([-\u2212]?\d+)\s*°", temp.get_text(" "))] if temp else []
+        if d and ts and all(-50 <= x <= 55 for x in ts):
+            icon = re.sub(r"(_white)?\.\w+$", "", (img.get("src") or "").rsplit("/", 1)[-1]) if img else ""
+            days.append({"d": d.isoformat(), "tmax": max(ts), "tmin": min(ts) if len(ts) > 1 else None, "icon": icon[:40]})
+    if not days:
+        raise ParseError("meteo.md: no forecast days")
+    h = box.find("h2")
+    issued = to_date(h.get_text(" ")) if h else None
+    return {"issued": issued.isoformat() if issued else None, "days": days}
+
+
+def record_amm(city, pid, now):
+    """Раз в сутки, после снимка rp5 — прогноз на завтра и послезавтра (в тот же forecasts.jsonl, src = amm)."""
+    fpath, today, ts = os.path.join(VERIFY_DIR, "forecasts.jsonl"), now.date().isoformat(), now.timestamp()
+    have = {x.get("src") for x in _read_jsonl(fpath) if x.get("city") == city and x.get("got", "")[:10] == today}
+    if None not in have or "amm" in have:
+        return
+    st = read_old(AMM_STATE) or {}
+    if ts < (st.get("next_ts") or 0):
+        return
+    slept = suspended_s()
+    try:
+        res = parse_amm(fetch_raw(AMM_URL % pid), pid, now)
+    except Exception as e:
+        if not is_offline(e):  # «нет сети» паузу не включает
+            n = int(st.get("errors") or 0) + 1
+            write_atomic(AMM_STATE, {"errors": n, "next_ts": int(ts + min(AMM_RETRY * 2 ** (n - 1), 12 * 3600)),
+                                     "error": short_error(e)})
+        raise
+    if st.get("errors"):
+        write_atomic(AMM_STATE, {"errors": 0, "next_ts": 0})
+    if suspended_s() - slept > SLEEP_GAP:
+        return
+    want = [(now.date() + timedelta(days=k)).isoformat() for k in (1, 2)]
+    _append_jsonl(fpath, {"city": city, "src": "amm", "got": now.isoformat(timespec="seconds"), "ts": int(ts),
+                          "place": pid, "issued": res["issued"], "points": [],
+                          "days": [x for x in res["days"] if x["d"] in want]})
 
 
 # ---------- проверка точности: второй источник — модели Open-Meteo ----------
@@ -1076,7 +1165,7 @@ def record_evening(extra, data, now):
     today = now.date().isoformat()
     if any(x.get("city") == city and x.get("got", "")[:10] == today for x in _read_jsonl(path)):
         return
-    if any(x.get("city") == city and x.get("src") and now.timestamp() - x.get("ts", 0) < EVENING_FRESH
+    if any(x.get("city") == city and str(x.get("src", "")).startswith("om:") and now.timestamp() - x.get("ts", 0) < EVENING_FRESH
            for x in _read_jsonl(os.path.join(VERIFY_DIR, "forecasts.jsonl"))):
         return  # компьютер включили вечером: дневной снимок моделей и так свежий
     got = fetch_models(lat, lon, now)
@@ -1165,6 +1254,9 @@ def _bucket(lead_h):
 def _forecast_precip(day, src):
     if src == "rp5":
         return bool(day.get("pt")) and (day.get("pi") or 0) > 0
+    if src == "amm":
+        icon = day.get("icon") or ""
+        return True if AMM_WET.search(icon) else False if AMM_DRY.search(icon) else None
     pr = day.get("pr")
     return None if pr is None else pr >= OM_PRECIP_MM
 
@@ -1216,6 +1308,16 @@ def day_facts(fc, obs):
     return out
 
 
+def day_extremes(obs):
+    """День → (мин, макс) по замерам станции; мин — только если есть замер в 3–8 ч, макс — в 12–16 ч (иначе None)."""
+    days = {}
+    for x in obs:
+        t = datetime.fromtimestamp(x["ts"]).astimezone()
+        days.setdefault(t.date().isoformat(), []).append((t.hour, x["temp"]))
+    return {d: (min(v for _, v in xs) if any(3 <= h <= 8 for h, _ in xs) else None,
+                max(v for _, v in xs) if any(12 <= h <= 16 for h, _ in xs) else None) for d, xs in days.items()}
+
+
 def compute_verify(city, now):
     """Шаги 3–4: сравнение снимков прогноза с замерами станции и метрики за VERIFY_WINDOW дней по каждому источнику."""
     fc = [x for x in _read_jsonl(os.path.join(VERIFY_DIR, "forecasts.jsonl")) if x.get("city") == city]
@@ -1225,8 +1327,7 @@ def compute_verify(city, now):
     edge = now.timestamp() - VERIFY_WINDOW * 86400
     nowts = now.timestamp()
     by_ts = {int(x["ts"]): x for x in obs}
-    facts = day_facts(fc, obs)
-    table = {}  # день → прогноз rp5 накануне и факт (для таблицы виджета)
+    facts, extremes = day_facts(fc, obs), day_extremes(obs)
 
     acc = {}  # src → bucket → списки
     seen = set()
@@ -1235,8 +1336,7 @@ def compute_verify(city, now):
         got = rec.get("ts")
         if not got:
             continue
-        b = acc.setdefault(src, {"24": {"err": [], "days": set(), "pr": []},
-                                 "48": {"err": [], "days": set(), "pr": []}})
+        b = acc.setdefault(src, {k: {"err": [], "days": set(), "pr": [], "tmin": [], "tmax": []} for k in ("24", "48")})
         for p in rec.get("points") or []:
             try:
                 ts = _point_ts(p["d"], p["h"])
@@ -1253,9 +1353,6 @@ def compute_verify(city, now):
             seen.add((src, k, ts))
             b[k]["err"].append(p["temp"] - o["temp"])
             b[k]["days"].add(p["d"])
-            if src == "rp5" and k == "24":
-                table.setdefault(p["d"], {})["hours"] = table.get(p["d"], {}).get("hours", []) + [
-                    {"h": p["h"], "f": p["temp"], "o": o["temp"]}]
         got_date = datetime.fromtimestamp(got).astimezone().date()
         for day in rec.get("days") or []:
             d = day.get("d")
@@ -1267,13 +1364,16 @@ def compute_verify(city, now):
             if (k is None or d >= now.date().isoformat() or _point_ts(d, 0) < edge
                     or (src, k, "day", d) in seen):
                 continue
+            if (src, k, "ext", d) not in seen:
+                seen.add((src, k, "ext", d))
+                for key, o in zip(("tmin", "tmax"), extremes.get(d, (None, None))):
+                    if o is not None and isinstance(day.get(key), (int, float)):
+                        b[k][key].append(abs(day[key] - o))
             f, o = _forecast_precip(day, src), facts.get(d, (None, 0))[0]
             if f is None or o is None:
                 continue
             seen.add((src, k, "day", d))
             b[k]["pr"].append(f == o)
-            if src == "rp5" and k == "24":
-                table.setdefault(d, {})["pr"] = f == o
 
     out = {}
     for src, bs in acc.items():
@@ -1288,6 +1388,9 @@ def compute_verify(city, now):
                          hit2=round(sum(abs(x) <= VERIFY_HIT for x in e) / len(e), 3))
             if v["pr"]:
                 m.update(precip_n=len(v["pr"]), precip_ok=round(sum(v["pr"]) / len(v["pr"]), 3))
+            for key in ("tmin", "tmax"):  # ошибка ночного минимума и дневного максимума
+                if v[key]:
+                    m.update({key + "_n": len(v[key]), key + "_mae": round(sum(v[key]) / len(v[key]), 2)})
             res[k] = m
         res["days"] = len(all_days)
         res["ready"] = len(all_days) >= VERIFY_MIN_DAYS
@@ -1295,21 +1398,7 @@ def compute_verify(city, now):
     ready = [s for s in out if out[s]["ready"] and "mae" in out[s]["24"]]
     best = min(ready, key=lambda s: out[s]["24"]["mae"]) if ready else None
     return {"city": city, "updated_ts": int(nowts), "window_days": VERIFY_WINDOW, "min_days": VERIFY_MIN_DAYS,
-            "hit_c": VERIFY_HIT, "best": best, "sources": out, "days": verify_days(table, now)}
-
-
-def verify_days(table, now):
-    """Строки таблицы «Прогноз и факт» за 7 дней, новые сверху: средние по часам с замерами (f, o) и средняя ошибка
-    по часам (e) — она не равна разности средних; pr — осадки: угадали / нет / None (мало замеров)."""
-    out, first = [], (now.date() - timedelta(days=6)).isoformat()
-    for d in sorted(table, reverse=True):
-        hours = sorted(table[d].get("hours") or [], key=lambda x: x["h"])
-        if d < first or not hours:
-            continue
-        n = len(hours)
-        out.append({"d": d, "f": round(sum(x["f"] for x in hours) / n, 2), "o": round(sum(x["o"] for x in hours) / n, 2),
-                    "e": round(sum(abs(x["f"] - x["o"]) for x in hours) / n, 2), "pr": table[d].get("pr"), "hours": hours})
-    return out
+            "hit_c": VERIFY_HIT, "best": best, "sources": out}
 
 
 # Подсказка на завтра: насколько верить прогнозу осадков rp5 — по согласию с моделями. Сам прогноз — тот, что сейчас
@@ -1343,22 +1432,25 @@ def tomorrow_hint(data, now):
 
 def verify_report(res):
     """Текстовая таблица для `--verify-report`."""
-    names = {"rp5": "rp5", "om:ecmwf": "ECMWF", "om:icon": "ICON", "om:gfs": "GFS"}
+    names = {"rp5": "rp5", "om:ecmwf": "ECMWF", "om:icon": "ICON", "om:gfs": "GFS", "amm": "meteo.md"}
     lines = ["Forecast accuracy, last %d days (reference: rp5 station); MAE/bias °C, hit = |error| <= %g °C"
              % (res["window_days"], VERIFY_HIT),
-             "%-6s %-4s %5s %5s %6s %6s %6s %9s" % ("source", "lead", "days", "n", "MAE", "bias", "hit", "precip")]
+             "%-8s %-4s %5s %5s %6s %6s %6s %10s %13s %13s" % ("source", "lead", "days", "n", "MAE", "bias", "hit", "precip",
+                                                              "day min MAE", "day max MAE")]
     order = sorted(res["sources"], key=lambda s: list(names).index(s) if s in names else 99)
     for src in order:
         r = res["sources"][src]
         for k in ("24", "48"):
             m = r[k]
             pr = "%d%% of %d" % (round(m["precip_ok"] * 100), m["precip_n"]) if "precip_n" in m else "-"
+            ext = " %13s %13s" % tuple("%.2f (%d)" % (m[x + "_mae"], m[x + "_n"]) if x + "_n" in m else "-"
+                                       for x in ("tmin", "tmax"))
             if "mae" in m:
-                lines.append("%-6s +%-3s %5d %5d %6.2f %+6.2f %5d%% %9s" % (names.get(src, src), k, m["days"], m["n"],
-                             m["mae"], m["bias"], round(m["hit2"] * 100), pr))
+                lines.append("%-8s +%-3s %5d %5d %6.2f %+6.2f %5d%% %10s" % (names.get(src, src), k, m["days"], m["n"],
+                             m["mae"], m["bias"], round(m["hit2"] * 100), pr) + ext)
             else:
-                lines.append("%-6s +%-3s %5d %5d %6s %6s %6s %9s" % (names.get(src, src), k, 0, 0, "-", "-", "-", pr))
-        if not r["ready"]:
+                lines.append("%-8s +%-3s %5d %5d %6s %6s %6s %10s" % (names.get(src, src), k, 0, 0, "-", "-", "-", pr) + ext)
+        if not r["ready"] and src != "amm":  # у meteo.md нет прогноза по часам
             lines.append("       collecting data: %d of %d days" % (r["days"], res["min_days"]))
     if not res["sources"]:
         lines.append("no data yet")
@@ -2375,7 +2467,7 @@ MA_PROBE_EVERY = 7 * 86400  # раз в неделю сравнивать раз
 MA_NONE_EVERY = 86400       # у страны нет ленты (404) — спрашивать снова через сутки
 USGS_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
 FEED_HOSTS = ("feeds.meteoalarm.org", "earthquake.usgs.gov", "severeweather.wmo.int", "api.weather.gov",
-              "api.open-meteo.com", "geocoding-api.open-meteo.com", "www.dwd.de")
+              "api.open-meteo.com", "geocoding-api.open-meteo.com", "www.dwd.de", "www.meteo.md")
 MAX_FEED = 8 * 1024 * 1024
 # слаги лент MeteoAlarm, не совпадающие с английским названием страны на rp5
 MA_SLUGS = {"czech-republic": "czechia", "north-macedonia": "republic-of-north-macedonia",
@@ -3300,6 +3392,7 @@ def main():
     ap.add_argument("--alert-precise")  # 1 — разрешить запросы с координатами города (США, NWS); 0 — запретить
     ap.add_argument("--verify")  # 1/0 — вести историю и считать точность прогноза (по умолчанию вкл.)
     ap.add_argument("--verify-models")  # 1 — разрешить снимки моделей Open-Meteo (уходят координаты города); 0 — запретить
+    ap.add_argument("--verify-amm", type=int)  # номер района meteo.md — раз в сутки запоминать его прогноз; 0 — нет
     ap.add_argument("--verify-report", action="store_true")  # пересчитать точность прогноза и вывести таблицу
     ap.add_argument("--alerts", action="store_true")  # пересчитать предупреждения по текущим данным
     ap.add_argument("--user-langs", action="store_true")  # переводы из папки пользователя — JSON для виджета
@@ -3384,6 +3477,11 @@ def main():
         save_config(cfg)
         try_verify_metrics(cfg["city"], cfg, now)  # виджет сразу видит новое состояние
         print("verify: %s, models: %s" % ("on" if cfg["verify"] else "off", "on" if cfg["verify_models"] else "off"))
+        return 0
+    if a.verify_amm is not None:
+        cfg["verify_amm"] = amm_cfg({"city": cfg["city"], "id": a.verify_amm})
+        save_config(cfg)
+        print("meteo.md: %s" % (cfg["verify_amm"]["id"] if cfg["verify_amm"] else "off"))
         return 0
     if a.alert_sources is not None:
         cfg["alert_sources"] = [x for x in a.alert_sources.split(",") if x in ALERT_SOURCES]

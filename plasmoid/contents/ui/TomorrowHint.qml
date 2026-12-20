@@ -5,11 +5,12 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import "Strings.js" as S
 
-// Подсказка на завтра: прогноз одной строкой и насколько ему верить — по согласию rp5 и трёх моделей
+// Подсказка на завтра: прогноз одной строкой, а значок (и фраза при наведении) — насколько ему верить, по согласию rp5 и трёх моделей
 // (verify.json → hint, считает скрипт: tomorrow_hint).
 Rectangle {
     id: card
     property var hint: null
+    property var accuracy: null   // verify.json → sources.rp5["24"]: mae, precip_ok, precip_n
     property string lang
     property string tempUnit
     property var tr: k => k
@@ -26,19 +27,20 @@ Rectangle {
         var p = wet ? lower(hint.precip || tr("hint_" + hint.ptype)) : tr(yes > 0 ? "hint_maybe" : "hint_dry")
         return tr(a === b ? "hint_t1" : "hint_t").replace("{a}", a).replace("{b}", b).replace("{p}", p)
     }
-    readonly property string verdict: {
+    readonly property string verdict: {  // простыми словами, при наведении
         if (!hint) return ""
-        if (!wet) return tr(yes > 0 ? "hint_wet" + yes : "hint_ok")
-        return tr(["hint_only", "hint_half", "hint_most", "hint_ok"][yes]).replace("{p}", tr("hint_" + hint.ptype))
+        var k = wet ? ["doubt", "doubt", "most", "ok"][yes] : ["ok", "wet", "wet", "most"][yes]
+        return tr("hint_" + k).replace("{p}", tr("hint_" + hint.ptype))
     }
-    readonly property string details: {
-        if (!hint) return ""
-        var names = { "om:ecmwf": "ECMWF", "om:icon": "ICON", "om:gfs": "GFS" }
-        var l = hint.models.map(m => names[m.src] + ": " + S.tempOne(m.tmin, tempUnit, lang) + " … " + S.tempOne(m.tmax, tempUnit, lang)
-                                     + ", " + S.oneDigit(m.pr, lang) + " " + tr("u_mm"))
-        l.push(tr("hint_tip").replace("{t}", new Date(hint.ts * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")))
-        return l.join("\n")
+
+    // обычная точность: ошибка температуры и сколько раз угаданы осадки
+    readonly property string usual: {
+        if (!accuracy) return ""
+        var s = tr("hint_acc").replace("{e}", S.tempDeltaOne(accuracy.mae, tempUnit, lang))
+        if (accuracy.precip_n) s += "\n" + tr("hint_acc_pr").replace("{n}", Math.round(accuracy.precip_ok * accuracy.precip_n)).replace("{m}", accuracy.precip_n)
+        return s
     }
+    readonly property string tip: verdict + (usual ? "\n\n" + usual : "")
 
     implicitHeight: row.implicitHeight + Kirigami.Units.largeSpacing * 2
     radius: Kirigami.Units.cornerRadius
@@ -56,27 +58,19 @@ Rectangle {
             Layout.preferredWidth: Kirigami.Units.iconSizes.medium * 0.875
             Layout.preferredHeight: Layout.preferredWidth
         }
-        ColumnLayout {
+        PlasmaComponents.Label {
             Layout.fillWidth: true
-            spacing: 0
-            PlasmaComponents.Label {
-                Layout.fillWidth: true
-                textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
-                font.bold: true
-                text: card.headline
-            }
-            PlasmaComponents.Label {
-                Layout.fillWidth: true
-                textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
-                color: card.accent
-                text: card.verdict
-            }
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.bold: true
+            text: card.headline
         }
     }
+    Accessible.role: Accessible.StaticText
+    Accessible.name: headline
+    Accessible.description: tip
     HoverHandler { id: hover }
-    QQC2.ToolTip.visible: hover.hovered && details !== ""
+    QQC2.ToolTip.visible: hover.hovered && tip !== ""
     QQC2.ToolTip.delay: 400
-    QQC2.ToolTip.text: details
+    QQC2.ToolTip.text: tip
 }
