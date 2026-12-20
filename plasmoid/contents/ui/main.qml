@@ -78,14 +78,25 @@ PlasmoidItem {
     readonly property bool stale: weather !== null && weather.stale === true
     readonly property bool busy: busyCount > 0
 
-    Plasmoid.icon: hasData ? weather.current.icon : "weather-none-available"
+    // Туман по замеру станции (current.fog): rp5 в описании о нём не пишет. Замер живёт до следующего срока (3 ч 20 мин).
+    readonly property var fog: {
+        var f = hasData ? weather.current.fog : null
+        return f && f.ts && alertsTick / 1000 - f.ts < 12000 ? f : null
+    }
+    readonly property string skyText: !hasData ? "" : fog ? tr("ev_fog") : weather.current.description
+    readonly property string skyIcon: !hasData ? "" : fog && !weather.current.phenomena ? "weather-fog" : weather.current.icon
+    readonly property string fogTip: fog ? tr("fog_tip").replace("{v}", S.oneDigit(fog.vis, lang))
+        .replace("{t}", new Date(fog.ts * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm"))
+        + (weather.current.description ? "\n" + tr("fog_fc").replace("{d}", weather.current.description) : "") : ""
+
+    Plasmoid.icon: hasData ? skyIcon : "weather-none-available"
     toolTipTextFormat: Text.PlainText
     // Город ещё не выбран (новая установка): скрипт ничего не скачивает, виджет предлагает выбрать город.
     readonly property bool noCity: !hasData && weather !== null && weather.no_city === true
     toolTipMainText: hasData ? (weather.place ? weather.place + ": " : "") + S.temp(weather.current.temp, units.temp)
                              : tr(noCity ? "no_city" : "nodata")
     // предупреждение в подсказке — как строка в окне: «Ветер · жёлтый · до завтра 20:00» (+N — сколько ещё)
-    toolTipSubText: hasData ? weather.current.description
+    toolTipSubText: hasData ? skyText
                               + (alerts.length ? "\n⚠ " + alertLine(alerts[0], true)
                                                  + (alerts.length > 1 ? " (+" + (alerts.length - 1) + ")" : "") : "")
                               + (verifyLine ? "\n" + verifyLine : "") : ""
@@ -530,7 +541,7 @@ PlasmoidItem {
             columnSpacing: Kirigami.Units.smallSpacing
             Kirigami.Icon {
                 visible: compact.showIcon
-                source: root.hasData ? root.weather.current.icon : "weather-none-available"
+                source: root.hasData ? root.skyIcon : "weather-none-available"
                 opacity: !compact.showTemp && root.stale ? 0.6 : 1
                 Layout.preferredWidth: compact.iconSize
                 Layout.preferredHeight: compact.iconSize
@@ -884,7 +895,7 @@ PlasmoidItem {
             visible: root.hasData
             spacing: Kirigami.Units.largeSpacing
             Kirigami.Icon {
-                source: root.hasData ? root.weather.current.icon : ""
+                source: root.skyIcon
                 Layout.preferredWidth: Kirigami.Units.iconSizes.huge
                 Layout.preferredHeight: Kirigami.Units.iconSizes.huge
             }
@@ -914,7 +925,11 @@ PlasmoidItem {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignRight
-                    text: root.hasData ? root.weather.current.description : ""
+                    text: root.skyText
+                    HoverHandler { id: skyHover }
+                    QQC2.ToolTip.visible: skyHover.hovered && root.fogTip !== ""
+                    QQC2.ToolTip.delay: 300
+                    QQC2.ToolTip.text: root.fogTip
                 }
                 PlasmaComponents.Label {
                     textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML

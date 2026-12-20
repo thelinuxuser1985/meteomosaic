@@ -67,7 +67,9 @@
    "hint_most": "tooltip of the forecast card",
    "hint_wet": "tooltip of the forecast card",
    "hint_acc": "tooltip of the forecast card: rp5 accuracy over the last 30 days",
-   "hint_acc_pr": "tooltip, next line; {n} of {m} = numbers of days"
+   "hint_acc_pr": "tooltip, next line; {n} of {m} = numbers of days",
+   "fog_tip": "tooltip of “Fog” (current weather)",
+   "fog_fc": "tooltip, next line; {d} = sky description from the forecast"
   }
  },
  "code": "en",
@@ -284,6 +286,8 @@
   "hint_most": "Precipitation likely: most forecasts expect it",
   "hint_wet": "Precipitation possible: forecasts differ",
   "hint_acc": "The usual temperature error is about {e}",
-  "hint_acc_pr": "Precipitation was right on {n} of {m} days"
+  "hint_acc_pr": "Precipitation was right on {n} of {m} days",
+  "fog_tip": "Station reading at {t}: visibility {v} km",
+  "fog_fc": "rp5 forecast: {d}"
  }
 }

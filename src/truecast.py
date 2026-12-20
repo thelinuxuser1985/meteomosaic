@@ -715,6 +715,33 @@ def obs_text(soup):
     return re.sub(r"\s+", " ", link.get_text(" ", strip=True))[:600]
 
 
+# Туман по замеру станции: описание погоды rp5 («Переменная облачность») — прогноз и о тумане молчит.
+FOG_WORDS = re.compile(r"туман|\bfog|nebel|niebla|brouillard|nevoeiro|cea[țţ]|\bsis\b|\bsisli|ضباب|雾", re.I)
+FOG_VIS = re.compile(r"(\d+(?:[.,]\d+)?)\s*(км|km|公里|千米|كم|كيلو|м|m|米)(?![\w²/])")
+FOG_MAX_AGE = 200       # мин: станции SYNOP сообщают раз в 3 ч
+
+
+def station_fog(text, age, now):
+    """{ts, vis (км)} — станция сообщила туман и видимость меньше 1 км; иначе None. Дымка, туман вдали и туман,
+    который уже рассеялся, отсекаются видимостью; метель и снегопад — словом «туман» после описания ветра
+    (до него при закрытом небе всегда стоит «небо не видно из-за тумана и/или других явлений»)."""
+    if not text or age is None:
+        return None
+    m = None
+    for m in _WIND_TAIL.finditer(text):
+        pass
+    if m is None:  # ветра в тексте нет (штиль): явления — со следующего предложения после влажности
+        m = re.search(r"[(（]\s*[%٪]?\s*\d{1,3}\s*[%٪]?\s*[)）][^.]*\.", text)
+    tail = text[m.end():] if m else ""
+    if not FOG_WORDS.search(tail):
+        return None
+    vis = [float(v.replace(",", ".")) / (1000 if u in ("м", "m", "米") else 1) for v, u in FOG_VIS.findall(tail)]
+    ts = obs_time(now, age).timestamp()
+    if not vis or max(vis) >= 1 or now.timestamp() - ts > FOG_MAX_AGE * 60:
+        return None
+    return {"ts": int(ts), "vis": max(vis)}
+
+
 def archive_url(soup):
     """Ссылка информера на архив станции (на языке страницы), по https и с закодированными буквами."""
     link = soup.select_one("#archiveString a.ArchiveStrLink")
@@ -1555,6 +1582,7 @@ def build(html_text, now, city, lang, final_url):
         "obs_text": obs_text(soup),
         "archive_url": archive_url(soup),
     }
+    current["fog"] = station_fog(verify["obs_text"], verify["obs_age"], now)
 
     return {
         "_verify": verify,  # для записи истории; в data.json не попадает

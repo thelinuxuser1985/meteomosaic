@@ -179,7 +179,9 @@ var data = {
    "hint_most": "Precipitation likely: most forecasts expect it",
    "hint_wet": "Precipitation possible: forecasts differ",
    "hint_acc": "The usual temperature error is about {e}",
-   "hint_acc_pr": "Precipitation was right on {n} of {m} days"
+   "hint_acc_pr": "Precipitation was right on {n} of {m} days",
+   "fog_tip": "Station reading at {t}: visibility {v} km",
+   "fog_fc": "rp5 forecast: {d}"
   }
  },
  "ru": {
@@ -363,7 +365,9 @@ var data = {
    "hint_most": "Осадки вероятны: так считает большинство прогнозов",
    "hint_wet": "Осадки не исключены: прогнозы расходятся",
    "hint_acc": "Обычно ошибка температуры около {e}",
-   "hint_acc_pr": "Осадки угаданы: {n} из {m} дней"
+   "hint_acc_pr": "Осадки угаданы: {n} из {m} дней",
+   "fog_tip": "Замер станции в {t}: видимость {v} км",
+   "fog_fc": "Прогноз rp5: {d}"
   }
  }
 }
