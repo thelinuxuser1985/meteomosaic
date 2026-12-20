@@ -1,13 +1,8 @@
 #!/bin/sh
 # Установка виджета Truecast в профиль пользователя (sudo не нужен).
-# Requires: Plasma 6, python3, python-beautifulsoup4 (python-lxml optional), systemd (user).
+# Requires: Plasma 6, python3 (standard library only), systemd (user).
 set -e
 D="$(cd "$(dirname "$0")" && pwd)"
-if ! python3 -c "import bs4" 2>/dev/null; then
-  echo "Missing dependency: python-beautifulsoup4 (Arch: pacman -S python-beautifulsoup4 python-lxml;"
-  echo "Debian/Ubuntu: apt install python3-bs4 python3-lxml; Fedora: dnf install python3-beautifulsoup4 python3-lxml)" >&2
-  exit 1
-fi
 # Всё необходимое проверяем до установки, чтобы не остановиться на полпути.
 missing=""
 for c in python3 systemctl kpackagetool6; do

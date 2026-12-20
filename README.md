@@ -74,7 +74,7 @@ Parsing is language-independent (CSS classes, not words).
 
 ## Install
 
-Needs Plasma 6, `python3`, `python-beautifulsoup4` (`python-lxml` optional), systemd user session.
+Needs Plasma 6, `python3` (no extra Python packages), systemd user session.
 
     ./install.sh        # user-level, no sudo
     ./uninstall.sh

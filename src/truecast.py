@@ -47,14 +47,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
-
-from bs4 import BeautifulSoup
-
-try:  # lxml быстрее; без него работает встроенный разбор html.parser
-    import lxml  # noqa: F401
-    PARSER = "lxml"
-except ImportError:
-    PARSER = "html.parser"
+from html.parser import HTMLParser
 
 # Города по умолчанию нет: пока пользователь его не выбрал, скрипт ничего не скачивает.
 DEFAULT_LANG = "en"
@@ -112,6 +105,186 @@ BROWSE_PAUSE = 1.5              # секунд между запросами о�
 
 class ParseError(Exception):
     pass
+
+
+# ---------- разбор HTML ----------
+# Только стандартная библиотека Python: сторонний пакет мог пропасть из системы, и виджет переставал обновляться.
+# Методы названы и ведут себя как в BeautifulSoup (нужная нам часть), кривая разметка чинится примерно как в libxml2.
+
+VOID_TAGS = frozenset("area base br col embed hr img input link meta param source track wbr".split())
+SKIP_TEXT = frozenset(("script", "style", "template"))  # их содержимое — не текст страницы
+_P_ENDS = "address blockquote center div dl fieldset form h1 h2 h3 h4 h5 h6 hr ol p pre table ul".split()
+# открывающий тег -> какие незакрытые теги он закрывает (если они на вершине)
+AUTO_CLOSE = {t: frozenset(("p",)) for t in _P_ENDS}
+AUTO_CLOSE.update({
+    "a": frozenset(("a",)), "li": frozenset(("li", "p")), "option": frozenset(("option",)),
+    "dt": frozenset(("dt", "dd", "p")), "dd": frozenset(("dt", "dd", "p")),
+    "td": frozenset(("td", "th", "p")), "th": frozenset(("td", "th", "p")), "tr": frozenset(("td", "th", "tr", "p")),
+    "body": frozenset(("head",)),
+})
+for _t in ("thead", "tbody", "tfoot"):
+    AUTO_CLOSE[_t] = frozenset(("td", "th", "tr", "thead", "tbody", "tfoot", "p"))
+# закрывающий тег не может закрыть тег «важнее» себя: лишний </b> внутри div не закрывает div
+TAG_RANK = {"p": 10, "div": 150, "td": 160, "th": 160, "tr": 170, "thead": 180, "tbody": 180, "tfoot": 180,
+            "table": 190, "head": 200, "body": 200, "html": 220}
+MAX_DEPTH = 500  # вложенность больше бывает только в испорченной странице
+
+
+class Node:
+    """Тег страницы: name, attrs, parent, children (теги и строки)."""
+    __slots__ = ("name", "attrs", "parent", "children")
+
+    def __init__(self, name, attrs, parent):
+        self.name, self.attrs, self.parent, self.children = name, attrs, parent, []
+
+    def get(self, key, default=None):
+        return self.attrs.get(key, default)
+
+    def __getitem__(self, key):
+        return self.attrs[key]
+
+    def _walk(self):
+        """Все вложенные теги и строки по порядку."""
+        stack = [iter(self.children)]
+        while stack:
+            for x in stack[-1]:
+                yield x
+                if isinstance(x, Node):
+                    stack.append(iter(x.children))
+                    break
+            else:
+                stack.pop()
+
+    def _is(self, name, attrs):
+        if name and self.name != name:
+            return False
+        for k, want in attrs.items():
+            have = self.attrs.get(k)
+            if have is None:
+                return False
+            if want is True:
+                continue
+            if k == "class":
+                if want not in have:
+                    return False
+            elif not (have == want if isinstance(want, str) else want.search(have)):
+                return False
+        return True
+
+    def _iter(self, name, recursive, class_, attrs):
+        if class_:
+            attrs["class"] = class_
+        for x in self._walk() if recursive else self.children:
+            if isinstance(x, Node) and x._is(name, attrs):
+                yield x
+
+    def find_all(self, name=None, recursive=True, class_=None, **attrs):
+        """Значение атрибута: строка, регулярное выражение или True (атрибут есть); class_ — один из классов."""
+        return list(self._iter(name, recursive, class_, attrs))
+
+    def find(self, name=None, recursive=True, class_=None, **attrs):
+        return next(self._iter(name, recursive, class_, attrs), None)
+
+    def find_parent(self, name):
+        p = self.parent
+        while p is not None and p.name != name:
+            p = p.parent
+        return p
+
+    def find_next_sibling(self):
+        sib = self.parent.children if self.parent else []
+        i = next((i for i, x in enumerate(sib) if x is self), len(sib))
+        return next((x for x in sib[i + 1:] if isinstance(x, Node)), None)
+
+    def select(self, css):
+        """Простые селекторы: тег, #id, .класс, вложенность пробелом и «>»."""
+        steps, child = [], False
+        for part in css.split():
+            if part == ">":
+                child = True
+                continue
+            m = re.fullmatch(r"([a-z]\w*)?(?:#([\w-]+))?(?:\.([\w-]+))?", part)
+            attrs = {k: v for k, v in (("id", m[2]), ("class", m[3])) if v}
+            steps.append((child, m[1], attrs))
+            child = False
+
+        def fits(node, i):
+            ch, name, attrs = steps[i]
+            if not node._is(name, attrs):
+                return False
+            if i == 0:
+                return True
+            p = node.parent
+            while p is not None:
+                if fits(p, i - 1):
+                    return True
+                if ch:
+                    return False
+                p = p.parent
+            return False
+
+        return [x for x in self._walk() if isinstance(x, Node) and fits(x, len(steps) - 1)]
+
+    def select_one(self, css):
+        return next(iter(self.select(css)), None)
+
+    def get_text(self, sep="", strip=False):
+        parts = (x for x in self._walk() if isinstance(x, str))
+        return sep.join([y for y in (x.strip() for x in parts) if y] if strip else parts)
+
+
+class _TreeBuilder(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("", {}, None)
+        self.stack = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        stack = self.stack
+        closes = AUTO_CLOSE.get(tag)
+        while closes and stack[-1].name in closes:
+            stack.pop()
+        d = {}
+        for k, v in attrs:
+            d.setdefault(k, v or "")
+        if "class" in d:
+            d["class"] = d["class"].split()
+        node = Node(tag, d, stack[-1])
+        stack[-1].children.append(node)
+        if tag not in VOID_TAGS and len(stack) < MAX_DEPTH:
+            stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if self.stack[-1].name == tag and tag not in VOID_TAGS:
+            self.stack.pop()
+
+    def handle_endtag(self, tag):
+        rank = TAG_RANK.get(tag, 100)
+        for i in range(len(self.stack) - 1, 0, -1):
+            name = self.stack[i].name
+            if name == tag:
+                del self.stack[i:]
+                return
+            if TAG_RANK.get(name, 100) > rank:
+                return
+
+    def handle_data(self, data):
+        top = self.stack[-1]
+        if top.name in SKIP_TEXT:
+            return
+        if top.children and isinstance(top.children[-1], str):
+            top.children[-1] += data
+        else:
+            top.children.append(data)
+
+
+def parse_html(text):
+    """Страница -> корневой Node."""
+    b = _TreeBuilder()
+    b.feed(text)
+    b.close()
+    return b.root
 
 
 # ---------- язык ----------
@@ -845,7 +1018,7 @@ ARCH_RETRY = 3 * 3600   # после сбоя; дальше 6 → 12 → 18 ч
 def parse_archive(text, city, lang, now):
     """Страница архива → замеры [{t, ts, temp, ww, w1, w2, …}]. Столбцы — по обозначениям T, WW, W1, W2 (на всех языках
     сайта одинаковы), дата — по числу месяца: строки идут от новых к старым."""
-    table = BeautifulSoup(text, PARSER).find(id="archiveTable")
+    table = parse_html(text).find(id="archiveTable")
     rows = table.find_all("tr") if table else []
     if not rows:
         raise ParseError("no station archive table")
@@ -1013,7 +1186,7 @@ def amm_cfg(v):
 
 def parse_amm(text, pid, now):
     """Страница прогноза → {issued, days: [{d, tmin, tmax, icon, text}]} для района pid. text — погода словами, по-русски."""
-    soup = BeautifulSoup(text, PARSER)
+    soup = parse_html(text)
     a = soup.find("a", href=re.compile(r"/weather/forecast/%d$" % pid))
     box = a.find_parent("li") if a else None
     if box is None:
@@ -1549,8 +1722,8 @@ def try_verify_metrics(city, cfg, now, data=None):
 
 # ---------- сборка результата ----------
 
-def build(html_text, now, city, lang, final_url):
-    soup = BeautifulSoup(html_text, PARSER)
+def build(html_text, now, city, lang, final_url, soup=None):
+    soup = soup or parse_html(html_text)
     t13 = soup.find(id="forecastTable_1_3")
     t6 = soup.find(id="forecastTable")
     if t13 is None or t6 is None:
@@ -1985,14 +2158,15 @@ def load_and_build(city_input, lang, now):
     """Загружает страницу и собирает данные. Возвращает (данные, канонический адрес города)."""
     city, page = normalize_url(city_input), page_lang(lang)
     text, final = fetch(page_url(city, page), page)
-    soup = BeautifulSoup(text, PARSER)
+    soup = parse_html(text)
     canon = canonical_city(soup, final)
     # адрес был вида «Погода_в_…» (язык определяется названием): перезапрашиваем по номеру
     # на нужном языке, если номер нашёлся
-    got_lang = (soup.html.get("lang") if soup.html else None) or ""
+    got_lang = (soup.find("html") or {}).get("lang") or ""
     if canon != city and got_lang != page and re.fullmatch(r"https://[^/]+/\d+", canon):
         text, final = fetch(page_url(canon, page), page)
-    return build(text, now, canon, lang, final), canon
+        soup = None
+    return build(text, now, canon, lang, final, soup), canon
 
 
 def read_old(path):
@@ -2159,7 +2333,7 @@ def parse_level(soup, path, text):
     # Россия: «регион, столица >>>» в div.RuLinks. Разметка кривая (</b> внутри div, номер без кавычек),
     # поэтому режем сырой текст регулярным выражением, а не доверяем дереву парсера
     for m in RU_NODE_RE.finditer(text):
-        pid, frag = m.group(1), BeautifulSoup(m.group(2), "html.parser")
+        pid, frag = m.group(1), parse_html(m.group(2))
         links = frag.find_all("a", href=True)
         arrow = next((x for x in links if x.find(class_="ToWeather")), None)
         plain = [x for x in links if x is not arrow]
@@ -2495,11 +2669,12 @@ def browse(arg, lang, now):
     if old and old.get("items") is not None and time.time() - old.get("ts", 0) < ttl:
         return {"ok": True, "path": path, "title": old.get("title", ""), "items": old["items"], "cached": True}
     text, final = browse_fetch(path, lang)
-    soup = BeautifulSoup(text, PARSER)
+    soup = parse_html(text)
     fu = urllib.parse.urlsplit(final)
     if not HOST_RE.match(fu.hostname or ""):
         raise ValueError("unexpected redirect")
-    title = soup.title.get_text(strip=True) if soup.title else ""
+    title = soup.find("title")
+    title = title.get_text(strip=True) if title else ""
     items = parse_world(soup, path) if world else parse_level(soup, path, text)
     if not items and not world and not soup.find(class_="countryMap-cell"):
         # конечная страница (сам пункт) или чужая разметка
@@ -2673,7 +2848,7 @@ def geo_info(city, data, cfg):
             write_atomic(GEO_PATH, cache)
         return g
     text, _ = fetch(page_url(city, "en"), "en")
-    soup = BeautifulSoup(text, PARSER)
+    soup = parse_html(text)
     arrow = soup.find("img", src=re.compile("iconArrow"))
     links = [a.get_text(strip=True) for a in arrow.parent.find_all("a")] if arrow else []
     links = [x.split(" / ")[0] for x in links if x]
