@@ -27,6 +27,7 @@ from datetime import datetime
 
 from .alerts import try_alerts, update_alerts
 from .browse import browse, home_country
+from .chance import try_chance
 from .common import MIN_INTERVAL, OUT_PATH, SLEEP_GAP, lock, read_old, suspended_s, write_atomic
 from .config import ALERT_SOURCES, OM_SOURCE, current_city, load_config, save_config
 from .langs import check_lang, page_lang, ui_lang, user_langs
@@ -336,6 +337,8 @@ def finish(data, cfg, a, now):
     data["location"] = location_note(cfg)
     write_atomic(a.out, data)
     if not a.html:  # разбор сохранённой страницы — не настоящий замер
+        if try_chance(data, cfg, now):  # погода уже записана и не ждёт этого запроса
+            write_atomic(a.out, data)
         if data.get("source") != OM_SOURCE:  # у Open-Meteo нет станции, сравнивать не с чем
             try_verify(extra, data, cfg, now)
         try_national(data, cfg, now)

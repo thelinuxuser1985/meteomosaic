@@ -17,6 +17,17 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `humidity` | Humidity | 湿度 |  | |
 | `precip` | Precipitation | 降水 |  | |
 | `none` | none | 无 | no precipitation | |
+| `pr_rate` | Intensity | 强度 | tooltip: precipitation per hour, e.g. “Intensity: 1.2 mm/h” | |
+| `pr_chance` | Chance | 概率 | tooltip: chance of precipitation, e.g. “Chance: 75 %” | |
+| `pr_sum` | Total for the day | 全天总量 | tooltip of a day: “Total for the day: 8 mm, snow 2 cm” | |
+| `pr_rest` | Rest of the day | 今天剩余时间 | the same for today: only the hours left | |
+| `pr_snow` | snow {v} | 雪 {v} | {v} = depth with the unit, e.g. “2 cm” — keep it | |
+| `u_mm` | mm | 毫米 |  | |
+| `u_cm` | cm | 厘米 |  | |
+| `u_in` | in | 英寸 |  | |
+| `u_mmh` | mm/h | 毫米/时 | millimetres per hour | |
+| `u_cmh` | cm/h | 厘米/时 | centimetres of snow per hour | |
+| `u_inh` | in/h | 英寸/时 | inches per hour | |
 | `forecast` | 7-day forecast | 7 天预报 | button: expands the 7-day forecast | |
 | `collapse` | Collapse | 收起 | button: collapses the forecast | |
 | `source` | Source: rp5 | 来源：rp5 | link to the data source | |
@@ -142,7 +153,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | 用气象站核对预报 |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | 每天保存一次明天和后天的预报，之后与 rp5 气象站的实测值比较。所有数据都保存在这台电脑上。电脑关机的日子会被跳过；降水只在观测时次核对。 |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | 与天气模式比较（ECMWF、ICON、GFS） |  | |
-| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | 每天两次把城市坐标（精确到约 1 公里）和您的 IP 地址发送到 api.open-meteo.com。关闭时不发送任何内容。天气数据来自 Open-Meteo.com（CC BY 4.0）。 | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Also shows the chance of precipitation. Every few hours your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | 同时显示降水概率。每隔几小时把城市坐标（精确到约 1 公里）和您的 IP 地址发送到 api.open-meteo.com。关闭时不发送任何内容。天气数据来自 Open-Meteo.com（CC BY 4.0）。 | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | 明天 | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | 两天后 | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | 误差 ±{e}，偏差 {b}，{t} 以内：{h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |

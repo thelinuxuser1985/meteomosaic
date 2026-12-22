@@ -17,6 +17,17 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `humidity` | Humidity | Вологість |  | |
 | `precip` | Precipitation | Опади |  | |
 | `none` | none | немає | no precipitation | |
+| `pr_rate` | Intensity | Інтенсивність | tooltip: precipitation per hour, e.g. “Intensity: 1.2 mm/h” | |
+| `pr_chance` | Chance | Імовірність | tooltip: chance of precipitation, e.g. “Chance: 75 %” | |
+| `pr_sum` | Total for the day | За день | tooltip of a day: “Total for the day: 8 mm, snow 2 cm” | |
+| `pr_rest` | Rest of the day | До кінця дня | the same for today: only the hours left | |
+| `pr_snow` | snow {v} | сніг {v} | {v} = depth with the unit, e.g. “2 cm” — keep it | |
+| `u_mm` | mm | мм |  | |
+| `u_cm` | cm | см |  | |
+| `u_in` | in | дюйма |  | |
+| `u_mmh` | mm/h | мм/год | millimetres per hour | |
+| `u_cmh` | cm/h | см/год | centimetres of snow per hour | |
+| `u_inh` | in/h | дюйм/год | inches per hour | |
 | `forecast` | 7-day forecast | Прогноз на 7 днів | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Згорнути | button: collapses the forecast | |
 | `source` | Source: rp5 | Джерело: rp5 | link to the data source | |
@@ -142,7 +153,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Перевіряти прогноз за метеостанцією |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Раз на добу прогноз на завтра й післязавтра зберігається, а потім порівнюється з тим, що виміряла метеостанція rp5. Усе зберігається на цьому комп’ютері. Дні, коли комп’ютер вимкнено, пропускаються; опади перевіряються лише в терміни спостережень. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Порівнювати з погодними моделями (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Двічі на добу координати міста (з округленням до ~1 км) та ваша IP-адреса надсилаються на api.open-meteo.com. Поки вимкнено, нічого не надсилається. Дані про погоду: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Also shows the chance of precipitation. Every few hours your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Також показується ймовірність опадів. Раз на кілька годин координати міста (з округленням до ~1 км) та ваша IP-адреса надсилаються на api.open-meteo.com. Поки вимкнено, нічого не надсилається. Дані про погоду: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | на завтра | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | на 2 дні | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | похибка ±{e}, зсув {b}, у межах {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |

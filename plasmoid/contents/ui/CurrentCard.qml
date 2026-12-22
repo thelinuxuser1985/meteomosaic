@@ -15,6 +15,8 @@ Rectangle {
     property string fogTip
     property string age           // «8 мин назад»
     property bool openMeteo: false
+    property var hour: null       // ближайший час ленты: сила и вероятность осадков
+    property string nationalToday // «meteo.md: слабый дождь»
     property string sourceUrl
     property var tr: k => k
 
@@ -41,7 +43,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         anchors.margins: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.largeSpacing
-        Kirigami.Icon {
+        WeatherIcon {
             source: card.skyIcon
             Layout.preferredWidth: Kirigami.Units.iconSizes.large * 1.15
             Layout.preferredHeight: Layout.preferredWidth
@@ -127,7 +129,8 @@ Rectangle {
                 DetailTile {
                     colW: 4.2
                     value: card.cur.phenomena ? card.tr("wet") : card.tr("dry")
-                    tip: card.line("precip", card.cur.phenomena ? card.cur.phenomena : card.tr("none"))
+                    tip: S.precipTip(card.cur.phenomena || "", card.hour, card.units.temp, card.lang, card.openMeteo ? "" : "Open-Meteo")
+                         + (card.nationalToday ? "\n" + card.nationalToday : "")
                     PrecipCloud { anchors.fill: parent; wet: !!card.cur.phenomena }
                 }
             }

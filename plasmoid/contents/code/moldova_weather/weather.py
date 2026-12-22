@@ -1,4 +1,6 @@
 """Значки, описания погоды и направления ветра: общее для всех источников."""
+from datetime import datetime, timedelta
+
 from .common import DEFAULT_LANG
 from .langs import lang_data
 
@@ -60,6 +62,26 @@ def wind_dir(deg, lang):
         return ""
     names = lang_data(lang).get("wind_dirs") or RP5_DIRS.get(lang) or RP5_DIRS["en"]
     return names[int((float(deg) % 360 + 22.5) // 45) % 8]
+
+
+def day_amounts(cols):
+    """Осадки по дням из ленты часов: дата → {"mm": …, "cm": …} (снег — в см). amount — среднее за час, ячейка относится
+    к часам до указанного времени (после предыдущей ячейки); часы до и после полуночи идут в свои дни."""
+    out, prev = {}, None
+    for c in cols:
+        t = datetime.fromisoformat(str(c["date"])) + timedelta(hours=c["hour"])
+        n = min(int((t - prev).total_seconds() // 3600), 6) if prev else 1
+        for k in range(n if c.get("amount") else 0):
+            day = out.setdefault((t - timedelta(hours=k + 1)).date().isoformat(), {})
+            day[c["amount_unit"]] = day.get(c["amount_unit"], 0) + c["amount"]
+        prev = t
+    return {d: {u: round(v, 1) for u, v in x.items()} for d, x in out.items()}
+
+
+def rest_chance(hours, day):
+    """Наибольшая вероятность осадков в часы дня day; hours: «2026-12-22T16» (конец часа) → %. Нет данных — None."""
+    ps = [p for h, p in hours.items() if (datetime.fromisoformat(h[:10]) + timedelta(hours=int(h[11:13]) - 1)).date().isoformat() == day]
+    return max(ps) if ps else None
 
 
 def translate_cols(cols, lang):

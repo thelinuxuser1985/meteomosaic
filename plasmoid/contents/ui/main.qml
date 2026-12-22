@@ -69,6 +69,11 @@ PlasmoidItem {
         t.setDate(t.getDate() + 1)
         return n && n.day === isoDate(t) ? n : null
     }
+    // погода на сегодня словами метеослужбы — для подсказки облачка; тексты только по-русски
+    readonly property string nationalToday: {
+        var n = hasData && lang === "ru" && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
+        return n && n.today_text && n.today === isoDate(new Date(slowTick)) ? n.src + ", " + tr("today").toLowerCase() + ": " + n.today_text.toLowerCase() : ""
+    }
     // карточка «Завтра»: с оценкой прогноза, а без неё (сравнение с моделями выключено) — ради строки метеослужбы
     readonly property var tomorrowCard: {
         if (tomorrowHint || !tomorrowNational) return tomorrowHint
@@ -600,7 +605,7 @@ PlasmoidItem {
             columns: compact.vertical ? 1 : 2
             rowSpacing: 0
             columnSpacing: Kirigami.Units.smallSpacing
-            Kirigami.Icon {
+            WeatherIcon {
                 visible: compact.showIcon
                 source: root.hasData ? root.skyIcon : "weather-none-available"
                 opacity: !compact.showTemp && root.stale ? 0.6 : 1
@@ -977,6 +982,8 @@ PlasmoidItem {
             fogTip: root.fogTip
             age: root.hasData ? (root.alertsTick, root.ageText(root.weather.updated_ts)) : ""  // alertsTick — раз в минуту
             openMeteo: root.hasData && root.weather.source === "openmeteo"
+            hour: hourlyView.next
+            nationalToday: root.nationalToday
             sourceUrl: root.hasData && /^https:\/\/[^\s"<>]+$/.test(root.weather.source_url || "") ? root.weather.source_url : "https://rp5.md"
             tr: root.tr
         }
@@ -992,11 +999,21 @@ PlasmoidItem {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             spacing: 0
-            model: {
-                if (!root.hasData || !root.weather.hourly) return []
+            // часы от текущего; next — тот, что идёт сейчас: осадки в ячейке 16:00 — это выпавшее с 15 до 16
+            readonly property var next: {
+                if (!root.hasData || !root.weather.hourly) return null
+                var c = cityNow(), t = root.isoDate(c), h = c.getHours()
+                return root.weather.hourly.filter(function (x) { return x.date > t || (x.date === t && x.hour > h) })[0] || null
+            }
+            function cityNow() {
                 var now = new Date(root.slowTick)
                 if (typeof root.weather.utc_offset === "number")  // время города: часы ленты идут по его поясу
                     now = new Date(now.getTime() + (root.weather.utc_offset + now.getTimezoneOffset() * 60) * 1000)
+                return now
+            }
+            model: {
+                if (!root.hasData || !root.weather.hourly) return []
+                var now = cityNow()
                 var today = root.isoDate(now), h = now.getHours()
                 var step = Math.max(1, Plasmoid.configuration.hourStep || 1), prev = ""
                 return root.weather.hourly.filter(function (x) {
@@ -1004,6 +1021,7 @@ PlasmoidItem {
                 }).filter(function (x, i) { return i % step === 0 })
                   .map(function (x) {  // newDay: первая ячейка или смена даты — подписываем днём
                       var r = { date: x.date, hour: x.hour, temp: x.temp, icon: x.icon, precip: x.precip,
+                                amount: x.amount, amount_unit: x.amount_unit, chance: x.chance,
                                 wind: x.wind, wind_dir: x.wind_dir, wind_deg: x.wind_deg, newDay: x.date !== prev }
                       prev = x.date
                       return r
@@ -1021,8 +1039,15 @@ PlasmoidItem {
                 }
             }
             delegate: ColumnLayout {
+                id: hourCell
                 required property var modelData
                 required property int index
+                // осадки часа — при наведении на любую часть ячейки, кроме ветра: у него своя подсказка
+                HoverHandler { id: hourHover }
+                QQC2.ToolTip.visible: hourHover.hovered && !windHover.hovered
+                QQC2.ToolTip.delay: 300
+                QQC2.ToolTip.text: S.precipTip(modelData.precip || "", modelData, root.units.temp, root.lang,
+                                               root.weather && root.weather.source === "openmeteo" ? "" : "Open-Meteo")
                 width: fullRep.adaptive ? ListView.view.width / Math.max(1, Math.min(ListView.view.count, Math.floor(ListView.view.width / fullRep.hourCellW))) : ListView.view.width / 8  // в панели ровно 8 часов, остальные — прокруткой
                 height: ListView.view.height
                 spacing: 2
@@ -1043,7 +1068,7 @@ PlasmoidItem {
                     opacity: 0.7
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                 }
-                Kirigami.Icon {
+                WeatherIcon {
                     source: modelData.icon
                     Layout.alignment: Qt.AlignHCenter
                     Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
@@ -1208,12 +1233,13 @@ PlasmoidItem {
                     delay: 400
                     x: dayHover.point.position.x + Kirigami.Units.largeSpacing
                     y: dayHover.point.position.y + Kirigami.Units.gridUnit
-                    text: modelData.precip !== "" ? modelData.precip : modelData.cloud
+                    text: S.dayTip(modelData, modelData.date === root.weather.city_date, root.units.temp, root.lang,
+                                   root.weather.source === "openmeteo" ? "" : "Open-Meteo")
                 }
                 // на рабочем столе строки чуть растягиваются, чтобы список заполнял всю высоту
                 height: fullRep.adaptive && ListView.view.rows > 0 ? ListView.view.height / ListView.view.rows : fullRep.dayRowH
                 spacing: Kirigami.Units.smallSpacing * 2   // одинаковые промежутки между всеми столбцами
-                Kirigami.Icon {
+                WeatherIcon {
                     source: modelData.icon
                     Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                     Layout.preferredHeight: Kirigami.Units.iconSizes.medium

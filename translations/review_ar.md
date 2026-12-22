@@ -17,6 +17,17 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `humidity` | Humidity | الرطوبة |  | |
 | `precip` | Precipitation | الهطول |  | |
 | `none` | none | لا يوجد | no precipitation | |
+| `pr_rate` | Intensity | الشدة | tooltip: precipitation per hour, e.g. “Intensity: 1.2 mm/h” | |
+| `pr_chance` | Chance | الاحتمال | tooltip: chance of precipitation, e.g. “Chance: 75 %” | |
+| `pr_sum` | Total for the day | مجموع اليوم | tooltip of a day: “Total for the day: 8 mm, snow 2 cm” | |
+| `pr_rest` | Rest of the day | حتى نهاية اليوم | the same for today: only the hours left | |
+| `pr_snow` | snow {v} | ثلج {v} | {v} = depth with the unit, e.g. “2 cm” — keep it | |
+| `u_mm` | mm | مم |  | |
+| `u_cm` | cm | سم |  | |
+| `u_in` | in | بوصة |  | |
+| `u_mmh` | mm/h | مم/س | millimetres per hour | |
+| `u_cmh` | cm/h | سم/س | centimetres of snow per hour | |
+| `u_inh` | in/h | بوصة/س | inches per hour | |
 | `forecast` | 7-day forecast | توقعات 7 أيام | button: expands the 7-day forecast | |
 | `collapse` | Collapse | طي | button: collapses the forecast | |
 | `source` | Source: rp5 | المصدر: rp5 | link to the data source | |
@@ -142,7 +153,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | التحقق من التوقعات بمحطة الرصد |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | مرة يوميًا تُحفظ توقعات الغد وبعد الغد ثم تُقارن بما قاسته محطة الرصد في rp5. تبقى كل البيانات على هذا الحاسوب. تُتجاوز الأيام التي يكون فيها الحاسوب مطفأ؛ ويُتحقق من الهطول في أوقات الرصد فقط. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | المقارنة مع النماذج الجوية (ECMWF وICON وGFS) |  | |
-| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | مرتين يوميًا تُرسل إحداثيات المدينة (مقرّبة إلى نحو 1 كم) وعنوان IP الخاص بك إلى api.open-meteo.com. لا يُرسل شيء ما دام الخيار معطّلاً. بيانات الطقس من Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Also shows the chance of precipitation. Every few hours your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | يعرض أيضًا احتمال الهطول. كل بضع ساعات تُرسل إحداثيات المدينة (مقرّبة إلى نحو 1 كم) وعنوان IP الخاص بك إلى api.open-meteo.com. لا يُرسل شيء ما دام الخيار معطّلاً. بيانات الطقس من Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | للغد | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | بعد يومين | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | الخطأ ±{e}، الانحياز {b}، ضمن {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |

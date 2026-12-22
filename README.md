@@ -30,6 +30,9 @@ rp5, Open-Meteo or meteo.md. It works for places all over the world; for Moldova
   (ECMWF, ICON, GFS) agree about precipitation; hover it for the usual accuracy at your place. Needs "Compare with weather models" in the settings; makes no extra requests.
 * **Travel mode** (off by default): the city is chosen automatically by your IP address — when the network changes or
   every 6 hours — and looked up in rp5's lists (by name; the nearest main place of the region if the town is not listed).
+* **Several sources in one window**: what one site doesn't show is filled in from another, and the source is named. The forecast and the
+  amount of precipitation come from rp5, the chance of precipitation from Open-Meteo, and in Moldova tomorrow's official forecast from
+  meteo.md. Hover an hour, a day or the cloud in the top card to see it. Everything beyond rp5 is optional and off by default.
 * Hourly strip for the next 24 hours (scroll with the mouse wheel); Arabic is shown right-to-left.
 * **Alerts** (each source can be switched off in the settings): official weather warnings of your country
   (MeteoAlarm in Europe, other countries via the WMO Alert Hub catalog), earthquakes near you (USGS: M4.0+ within 300 km,
@@ -64,8 +67,9 @@ Parsing is language-independent (CSS classes, not words).
   available per point, so the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.weather.gov`.
   Without the permission nothing is sent and official US alerts are not shown.
 * **Forecast accuracy check with weather models, only if you allow it** (off by default; settings → Forecast accuracy, or `moldova-weather --verify-models 1`):
-  twice a day the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.open-meteo.com` to save
-  the ECMWF, ICON and GFS forecasts next to the rp5 forecast and compare them with the station. Weather data by
+  every few hours the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.open-meteo.com`: twice a day to save
+  the ECMWF, ICON and GFS forecasts next to the rp5 forecast and compare them with the station, and every 3 hours for the chance
+  of precipitation shown in tooltips. Weather data by
   [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 * **Open-Meteo as the weather source, only if you choose it** (settings → City → Weather source, or the button shown when
   rp5 does not respond): about once an hour the city's coordinates (rounded to ~1 km) and your IP address are sent to
@@ -114,6 +118,10 @@ Moldova Weather показывает погоду на панели Plasma: се
 Главное отличие — виджет каждый день сравнивает свой прогноз на завтра и послезавтра с замером станции и показывает
 точность за 30 дней; по желанию — и моделей ECMWF, ICON, GFS. Проект независимый: это не официальное приложение
 метеослужбы Молдовы, с rp5, Open-Meteo и meteo.md он не связан. Показывает погоду по всему миру, а для Молдовы — ещё и прогноз meteo.md.
+
+**Несколько источников в одном окне:** чего нет на одном сайте, виджет берёт с другого и подписывает, откуда. Прогноз и количество
+осадков — rp5, вероятность осадков — Open-Meteo, официальный прогноз на завтра для Молдовы — meteo.md. Подробности — при
+наведении на час, на день или на облачко в верхней карточке. Всё, кроме rp5, включается по желанию.
 
 Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → Moldova Weather. Настройки: ПКМ по виджету →
 «Настроить»: город (список, выбор по странам или ссылка на страницу rp5 / номер страницы), язык, единицы, предупреждения.

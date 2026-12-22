@@ -17,6 +17,17 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `humidity` | Humidity | Вільготнасць |  | |
 | `precip` | Precipitation | Ападкі |  | |
 | `none` | none | няма | no precipitation | |
+| `pr_rate` | Intensity | Інтэнсіўнасць | tooltip: precipitation per hour, e.g. “Intensity: 1.2 mm/h” | |
+| `pr_chance` | Chance | Імавернасць | tooltip: chance of precipitation, e.g. “Chance: 75 %” | |
+| `pr_sum` | Total for the day | За дзень | tooltip of a day: “Total for the day: 8 mm, snow 2 cm” | |
+| `pr_rest` | Rest of the day | Да канца дня | the same for today: only the hours left | |
+| `pr_snow` | snow {v} | снег {v} | {v} = depth with the unit, e.g. “2 cm” — keep it | |
+| `u_mm` | mm | мм |  | |
+| `u_cm` | cm | см |  | |
+| `u_in` | in | цалі |  | |
+| `u_mmh` | mm/h | мм/гадз | millimetres per hour | |
+| `u_cmh` | cm/h | см/гадз | centimetres of snow per hour | |
+| `u_inh` | in/h | цаля/гадз | inches per hour | |
 | `forecast` | 7-day forecast | Прагноз на 7 дзён | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Згарнуць | button: collapses the forecast | |
 | `source` | Source: rp5 | Крыніца: rp5 | link to the data source | |
@@ -142,7 +153,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Правяраць прагноз па метэастанцыі |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Раз на суткі прагноз на заўтра і паслязаўтра захоўваецца, а потым параўноўваецца з тым, што вымерала метэастанцыя rp5. Усё захоўваецца на гэтым камп’ютары. Дні, калі камп’ютар выключаны, прапускаюцца; ападкі правяраюцца толькі ў тэрміны назіранняў. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Параўноўваць з надвор’евымі мадэлямі (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Два разы на суткі каардынаты горада (з акругленнем да ~1 км) і ваш IP-адрас адпраўляюцца на api.open-meteo.com. Пакуль выключана, нічога не адпраўляецца. Даныя пра надвор’е: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Also shows the chance of precipitation. Every few hours your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Таксама паказваецца імавернасць ападкаў. Раз на некалькі гадзін каардынаты горада (з акругленнем да ~1 км) і ваш IP-адрас адпраўляюцца на api.open-meteo.com. Пакуль выключана, нічога не адпраўляецца. Даныя пра надвор’е: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | на заўтра | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | на 2 дні | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | памылка ±{e}, зрух {b}, у межах {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |

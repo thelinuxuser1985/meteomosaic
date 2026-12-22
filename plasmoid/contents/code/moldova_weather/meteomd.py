@@ -153,8 +153,9 @@ def national_hint(city, pid, now):
         return None
     day = (today + timedelta(days=1)).isoformat()
     x = next((x for x in last.get("days") or [] if x.get("d") == day and x.get("tmax") is not None), None)
+    cur = next((x for x in last.get("days") or [] if x.get("d") == today.isoformat()), None) or {}
     return {"day": day, "tmin": x.get("tmin"), "tmax": x["tmax"], "text": x.get("text") or "", "lang": "ru",
-            "src": SRC} if x else None
+            "today": today.isoformat(), "today_text": cur.get("text") or "", "src": SRC} if x else None
 
 
 def try_national(data, cfg, now):

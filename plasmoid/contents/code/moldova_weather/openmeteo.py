@@ -13,16 +13,17 @@ import urllib.parse
 from .common import GEO_PATH, OM_GEO_URL, ParseError, clean_text, haversine, read_old
 from .config import OM_SOURCE, om_city_id, save_config
 from .net import fetch_raw, short_error
-from .weather import icon_for, weather_text, wind_dir
+from .weather import day_amounts, icon_for, rest_chance, weather_text, wind_dir
 
 OM_EVERY = 55 * 60  # таймер каждые 30 мин → запрос раз в час (55 мин — запас на разброс запуска)
 OM_FC_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
              "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,"
              "surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation"
-             "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day,precipitation"
+             "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day,precipitation,"
+             "snowfall,precipitation_probability"
              "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,"
              "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,"
-             "relative_humidity_2m_mean"
+             "relative_humidity_2m_mean,precipitation_probability_max"
              "&wind_speed_unit=ms&timezone=auto&forecast_days=7&forecast_hours=48")
 OM_SITE = "https://open-meteo.com/"
 HPA_TO_MMHG = 0.750062
@@ -183,9 +184,13 @@ def om_build(feed, now, om, lang):
             continue
         c = col(hr, "weather_code", i)
         hw = WMO.get(c) or ("", None, 0, 0)
+        snow = hw[1] == "snow"  # снег — в сантиметрах, как у rp5
+        amount = col(hr, "snowfall" if snow else "precipitation", i) if hw[1] else None
         strip.append({"date": t[:10], "hour": int(t[11:13]), "temp": _r(temp),
                       "icon": wmo_icon(c, col(hr, "is_day", i) == 0),
-                      "precip": wmo_text(c, lang) if hw[1] else "", "wind": _r(col(hr, "wind_speed_10m", i)),
+                      "precip": wmo_text(c, lang) if hw[1] else "", "amount": amount,
+                      "amount_unit": "" if amount is None else "cm" if snow else "mm",
+                      "chance": col(hr, "precipitation_probability", i), "wind": _r(col(hr, "wind_speed_10m", i)),
                       "wind_dir": wind_dir(col(hr, "wind_direction_10m", i), lang),
                       "wind_deg": col(hr, "wind_direction_10m", i)})
         if len(strip) >= 25:
@@ -215,6 +220,14 @@ def om_build(feed, now, om, lang):
             "wind_deg": col(dl, "wind_direction_10m_dominant", i),
             "pressure": None, "humidity": _r(col(dl, "relative_humidity_2m_mean", i)),
         })
+        s = col(dl, "snowfall_sum" if ptype == "snow" else "precipitation_sum", i) if ptype else None
+        days[-1].update(amounts={"cm" if ptype == "snow" else "mm": s} if s else {},
+                        chance=col(dl, "precipitation_probability_max", i))
+    # сегодня — только оставшиеся часы, как у rp5 (первая ячейка — уже прошедший час)
+    if days and strip[1:]:
+        left = rest_chance({"%sT%02d" % (x["date"], x["hour"]): x["chance"] for x in strip[1:] if x["chance"] is not None},
+                           days[0]["date"])
+        days[0].update(amounts=day_amounts(strip[1:]).get(days[0]["date"], {}), chance=left)
     if len(days) < 3:
         raise ParseError("too few forecast days: %d" % len(days))
     return {

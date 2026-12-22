@@ -113,6 +113,42 @@ function isCalm(ms, dir, deg) {
     return (ms === null || ms === undefined || ms <= 1) && !!dir && typeof deg !== "number"
 }
 
+// Сила осадков за час: amount в мм (снег — в см); где температура в °F — в дюймах. Нет данных — пустая строка.
+function precipRate(amount, unit, tempUnit, lang) {
+    if (typeof amount !== "number") return ""
+    var inch = tempUnit === "f", v = inch ? amount / (unit === "cm" ? 2.54 : 25.4) : amount
+    var digits = inch ? 2 : v >= 10 ? 0 : 1, min = inch ? 0.01 : 0.1
+    var s = v > 0 && v < min ? "< " + min : v.toFixed(digits).replace(/\.0$/, "")
+    if ((T[lang] || T.en).decimal === ",") s = s.replace(".", ",")
+    return s + " " + tr(lang, inch ? "u_inh" : unit === "cm" ? "u_cmh" : "u_mmh")
+}
+
+// Подсказка об осадках: какие, сила и вероятность (chanceSrc — откуда она, если не из источника погоды)
+function precipTip(name, x, tempUnit, lang, chanceSrc) {
+    var out = [tr(lang, "precip") + ": " + (name ? name.charAt(0).toLowerCase() + name.slice(1) : tr(lang, "none"))]
+    var rate = name && x ? precipRate(x.amount, x.amount_unit, tempUnit, lang) : ""
+    if (rate) out.push(tr(lang, "pr_rate") + ": " + rate)
+    if (x && typeof x.chance === "number")
+        out.push(tr(lang, "pr_chance") + ": " + x.chance + " %" + (chanceSrc ? " (" + chanceSrc + ")" : ""))
+    return out.join("\n")
+}
+
+// Подсказка дня: небо, осадки, сколько всего (today — за оставшиеся часы) и вероятность
+function dayTip(d, today, tempUnit, lang, chanceSrc) {
+    var inch = tempUnit === "f", sums = d.amounts || {}, parts = []
+    function sum(v, unit) {
+        var x = inch ? v / (unit === "cm" ? 2.54 : 25.4) : v
+        var s = x.toFixed(inch ? 2 : x >= 10 ? 0 : 1).replace(/\.0$/, "")
+        if ((T[lang] || T.en).decimal === ",") s = s.replace(".", ",")
+        return s + " " + tr(lang, inch ? "u_in" : "u_" + unit)
+    }
+    if (d.precip && sums.mm > 0) parts.push(sum(sums.mm, "mm"))
+    if (d.precip && sums.cm > 0) parts.push(tr(lang, "pr_snow").replace("{v}", sum(sums.cm, "cm")))
+    var lines = precipTip(d.precip, { chance: d.chance }, tempUnit, lang, chanceSrc).split("\n")
+    if (parts.length) lines.splice(1, 0, tr(lang, today ? "pr_rest" : "pr_sum") + ": " + parts.join(", "))
+    return (d.cloud ? [d.cloud] : []).concat(lines).join("\n")
+}
+
 function windValue(ms, unit) {
     if (ms === null || ms === undefined) return null
     switch (unit) {

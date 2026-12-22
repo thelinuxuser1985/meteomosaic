@@ -26,16 +26,17 @@ Rectangle {
     readonly property string kind: wet ? (yes >= 2 ? "ok" : "doubt") : (yes > 0 ? "umbrella" : "ok")
     readonly property color accent: kind === "ok" ? Kirigami.Theme.positiveTextColor : levelColor(kind === "doubt" ? 1 : 2)
     function lower(s) { return s.charAt(0).toLowerCase() + s.slice(1) }
+    // здесь hint.ptype, а не wet: при смене прогноза wet может обновиться позже этих строк
     readonly property string headline: {
         if (!hint) return ""
         var a = S.temp(hint.tmin, tempUnit), b = S.temp(hint.tmax, tempUnit)
-        var p = wet ? lower(hint.precip || tr("hint_" + hint.ptype)) : tr(yes > 0 ? "hint_maybe" : "hint_dry")
+        var p = hint.ptype ? lower(hint.precip || tr("hint_" + hint.ptype)) : tr(yes > 0 ? "hint_maybe" : "hint_dry")
         return tr(a === b ? "hint_t1" : "hint_t").replace("{a}", a === b ? a : a.replace("°", ""))  // «+2…+10°»
             .replace("{b}", b).replace("{p}", p)
     }
     readonly property string verdict: {  // простыми словами, при наведении
         if (!hint || !judged) return ""
-        var k = wet ? ["doubt", "doubt", "most", "ok"][yes] : ["ok", "wet", "wet", "most"][yes]
+        var k = hint.ptype ? ["doubt", "doubt", "most", "ok"][yes] : ["ok", "wet", "wet", "most"][yes]
         return tr("hint_" + k).replace("{p}", tr("hint_" + hint.ptype))
     }
 

@@ -17,6 +17,17 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `humidity` | Humidity | Humedad |  | |
 | `precip` | Precipitation | Precipitación |  | |
 | `none` | none | ninguna | no precipitation | |
+| `pr_rate` | Intensity | Intensidad | tooltip: precipitation per hour, e.g. “Intensity: 1.2 mm/h” | |
+| `pr_chance` | Chance | Probabilidad | tooltip: chance of precipitation, e.g. “Chance: 75 %” | |
+| `pr_sum` | Total for the day | Total del día | tooltip of a day: “Total for the day: 8 mm, snow 2 cm” | |
+| `pr_rest` | Rest of the day | Resto del día | the same for today: only the hours left | |
+| `pr_snow` | snow {v} | nieve {v} | {v} = depth with the unit, e.g. “2 cm” — keep it | |
+| `u_mm` | mm | mm |  | |
+| `u_cm` | cm | cm |  | |
+| `u_in` | in | in |  | |
+| `u_mmh` | mm/h | mm/h | millimetres per hour | |
+| `u_cmh` | cm/h | cm/h | centimetres of snow per hour | |
+| `u_inh` | in/h | in/h | inches per hour | |
 | `forecast` | 7-day forecast | Pronóstico a 7 días | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Contraer | button: collapses the forecast | |
 | `source` | Source: rp5 | Fuente: rp5 | link to the data source | |
@@ -142,7 +153,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Comprobar el pronóstico con la estación meteorológica |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Una vez al día se guarda el pronóstico para mañana y pasado mañana y después se compara con lo que midió la estación de rp5. Todo queda en este ordenador. Los días con el ordenador apagado se omiten; la precipitación solo se comprueba en las horas de observación. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Comparar con modelos meteorológicos (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Dos veces al día se envían a api.open-meteo.com las coordenadas de la ciudad (redondeadas a ~1 km) y su dirección IP. Mientras esté desactivado, no se envía nada. Datos meteorológicos de Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Also shows the chance of precipitation. Every few hours your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | También muestra la probabilidad de precipitación. Cada pocas horas se envían a api.open-meteo.com las coordenadas de la ciudad (redondeadas a ~1 km) y su dirección IP. Mientras esté desactivado, no se envía nada. Datos meteorológicos de Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | para mañana | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | a 2 días | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | error ±{e}, sesgo {b}, dentro de {t}: {h} % | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |

@@ -17,6 +17,17 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `humidity` | Humidity | Nem |  | |
 | `precip` | Precipitation | Yağış |  | |
 | `none` | none | yok | no precipitation | |
+| `pr_rate` | Intensity | Yoğunluk | tooltip: precipitation per hour, e.g. “Intensity: 1.2 mm/h” | |
+| `pr_chance` | Chance | Olasılık | tooltip: chance of precipitation, e.g. “Chance: 75 %” | |
+| `pr_sum` | Total for the day | Gün toplamı | tooltip of a day: “Total for the day: 8 mm, snow 2 cm” | |
+| `pr_rest` | Rest of the day | Gün sonuna kadar | the same for today: only the hours left | |
+| `pr_snow` | snow {v} | kar {v} | {v} = depth with the unit, e.g. “2 cm” — keep it | |
+| `u_mm` | mm | mm |  | |
+| `u_cm` | cm | cm |  | |
+| `u_in` | in | inç |  | |
+| `u_mmh` | mm/h | mm/sa | millimetres per hour | |
+| `u_cmh` | cm/h | cm/sa | centimetres of snow per hour | |
+| `u_inh` | in/h | inç/sa | inches per hour | |
 | `forecast` | 7-day forecast | 7 günlük tahmin | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Daralt | button: collapses the forecast | |
 | `source` | Source: rp5 | Kaynak: rp5 | link to the data source | |
@@ -142,7 +153,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_v_on` | Check the forecast against the weather station | Tahmini meteoroloji istasyonuyla karşılaştır |  | |
 | `c_v_hint` | Once a day the forecast for tomorrow and the day after is saved and later compared with what the rp5 weather station measured. Everything stays on this computer. Days when the computer is off are skipped; precipitation is checked only at observation times. | Günde bir kez yarın ve öbür gün için tahmin kaydedilir, sonra rp5 istasyonunun ölçtükleriyle karşılaştırılır. Her şey bu bilgisayarda kalır. Bilgisayarın kapalı olduğu günler atlanır; yağış yalnızca gözlem saatlerinde kontrol edilir. |  | |
 | `c_v_models` | Compare with weather models (ECMWF, ICON, GFS) | Hava modelleriyle karşılaştır (ECMWF, ICON, GFS) |  | |
-| `c_v_models_hint` | Twice a day your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Günde iki kez şehrin koordinatları (~1 km’ye yuvarlanmış) ve IP adresiniz api.open-meteo.com’a gönderilir. Kapalıyken hiçbir şey gönderilmez. Hava verileri: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
+| `c_v_models_hint` | Also shows the chance of precipitation. Every few hours your city’s coordinates (rounded to ~1 km) and your IP address are sent to api.open-meteo.com. Nothing is sent while this is off. Weather data by Open-Meteo.com (CC BY 4.0). | Yağış olasılığını da gösterir. Birkaç saatte bir şehrin koordinatları (~1 km’ye yuvarlanmış) ve IP adresiniz api.open-meteo.com’a gönderilir. Kapalıyken hiçbir şey gönderilmez. Hava verileri: Open-Meteo.com (CC BY 4.0). | keep host names and “CC BY 4.0” unchanged | |
 | `c_v_d1` | tomorrow | yarın için | row label: forecast made for tomorrow | |
 | `c_v_d2` | in 2 days | 2 gün sonrası | row label: forecast made 2 days ahead | |
 | `c_v_row` | error ±{e}, bias {b}, within {t}: {h} % | hata ±{e}, sapma {b}, {t} içinde: %{h} | {e} = mean error, {b} = bias (+ = forecast too warm), {t} = threshold e.g. “2.0°”, {h} = percent — keep them | |

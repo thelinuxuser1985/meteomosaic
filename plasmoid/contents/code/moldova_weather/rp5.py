@@ -3,14 +3,14 @@ import html as htmllib
 import re
 import urllib.error
 import urllib.parse
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from .common import HOST_RE, ParseError, num
 from .config import normalize_url
 from .dom import parse_html
 from .langs import page_lang
 from .net import fetch
-from .weather import dir_to_deg, icon_for, is_night, translate_cols, wind_dir
+from .weather import day_amounts, dir_to_deg, icon_for, is_night, translate_cols, wind_dir
 
 SOURCE_NAME = "rp5"
 OBS_MAX_AGE = 6 * 60  # минут: замер станции старше — не записываем
@@ -50,6 +50,16 @@ def tip_bold(el):
 def tip_plain(el):
     t = re.sub(r"<[^>]+>", " ", tip_raw(el))
     return re.sub(r"\s*[(（].*", "", re.sub(r"\s+", " ", t)).strip()
+
+
+def tip_amount(el):
+    """Количество осадков за час из подсказки: «Слабый дождь (1.2 мм воды за 1 час …)» → (1.2, "mm"); снег rp5 даёт
+    в сантиметрах. Не распознано — (None, "")."""
+    t = re.sub(r"<[^>]+>", " ", tip_raw(el))
+    m = re.search(r"[(（].*?(\d+(?:[.,]\d+)?)\s*(mm|cm|мм|см|ملم|مم|سم|毫米|厘米|公分)", t)
+    if not m:
+        return None, ""
+    return float(m.group(1).replace(",", ".")), "cm" if m.group(2) in ("cm", "см", "سم", "厘米", "公分") else "mm"
 
 
 def cls(el):
@@ -164,6 +174,7 @@ def parse_forecast_table(table, first_expected):
                 ptype, pint = parse_precip_class(cls(inner))
                 c["ptype"], c["pint"] = ptype, pint
                 c["precip"] = tip_plain(box) if ptype else ""
+                c["amount"], c["amount_unit"] = tip_amount(box) if ptype else (None, "")
             elif kind in ("temp", "feels"):
                 el = cell.find(class_="t_0")
                 c[kind] = num(el.get_text(), int) if el else None
@@ -180,12 +191,25 @@ def parse_forecast_table(table, first_expected):
     return cols
 
 
-def summarize_day(day, cols):
+def rain_by_day(cols):
+    """Дата → часы таблицы с осадками этого дня. Ячейка описывает часы до указанного времени (после предыдущей), поэтому
+    «00:00» — ещё вчерашний вечер; ячейка через полночь относится ко дню, на который приходится больше её часов."""
+    out, prev = {}, None
+    for c in cols:
+        t = datetime(c["date"].year, c["date"].month, c["date"].day) + timedelta(hours=c["hour"])
+        span = min(max((t - prev).total_seconds() / 3600, 1), 6) if prev else 1
+        out.setdefault((t - timedelta(hours=span / 2)).date(), []).append(c)
+        prev = t
+    return out
+
+
+def summarize_day(day, cols, wet_cols=None):
+    """Итог дня. wet_cols — ячейки, по которым судить об осадках (rain_by_day); нет — по тем же cols."""
     temps = [c["temp"] for c in cols if c.get("temp") is not None]
     if not temps:
         return None
     ref = min(cols, key=lambda c: abs(c["hour"] - 14))
-    precips = [(c["ptype"], c["pint"], c["precip"]) for c in cols if c.get("ptype")]
+    precips = [(c["ptype"], c["pint"], c["precip"]) for c in wet_cols or cols if c.get("ptype")]
     # главное явление дня — самое сильное
     pmain = max(precips, key=lambda p: p[1]) if precips else (None, 0, "")
     winds = [c["wind"] for c in cols if c.get("wind") is not None]
@@ -402,22 +426,26 @@ def build(html_text, now, city, lang, final_url, soup=None):
     place, region = parse_place(soup)
     coords = parse_coords(html_text)
 
+    # осадки дня — по часовой таблице: в шестичасовой ячейка «20–02» целиком досталась бы следующему дню
+    wet = rain_by_day(hourly_cols)
     by_day = {}
     for c in six_cols:
         by_day.setdefault(c["date"], []).append(c)
     days = []
     today_cols = [c for c in hourly_cols if c["date"] == today]
-    s = summarize_day(today, today_cols)
+    s = summarize_day(today, today_cols, wet.get(today))
     if s:
         days.append(s)
     for d in sorted(by_day):
         if d <= today:
             continue
-        s = summarize_day(d, by_day[d])
+        s = summarize_day(d, by_day[d], wet.get(d))
         if s:
             days.append(s)
+    sums = day_amounts(hourly_cols)  # сегодня — только оставшиеся часы: таблица начинается с текущего
     for x in days:
         x["wind_deg"] = dir_to_deg(x.get("wind_dir"), page)
+        x["amounts"] = sums.get(x["date"], {})
     if len(days) < 3:
         raise ParseError("too few forecast days: %d" % len(days))
 
@@ -428,7 +456,8 @@ def build(html_text, now, city, lang, final_url, soup=None):
         strip.append({
             "date": c["date"].isoformat(), "hour": c["hour"], "temp": c["temp"],
             "icon": icon_for(c.get("cn"), c.get("ptype"), c.get("pint", 0), is_night(c["hour"])),
-            "precip": c.get("precip", ""), "wind": c.get("wind"),
+            "precip": c.get("precip", ""), "amount": c.get("amount"), "amount_unit": c.get("amount_unit", ""),
+            "wind": c.get("wind"),
             "wind_dir": c.get("dir", ""), "wind_deg": dir_to_deg(c.get("dir"), page),
         })
 
