@@ -5,12 +5,12 @@ import sys
 from datetime import datetime, timedelta
 
 from .common import CACHE_DIR, OUT_PATH, VERIFY_DIR, VERIFY_LEAD, read_jsonl, read_old, write_atomic
-from .config import OM_SOURCE, current_city
 from .history import OBS_COVER, record_archive, record_verify, unique_obs
 from .meteomd import national_state
 from .models import OM_MODELS, record_evening, record_models
 from .net import short_error
 from .rp5 import WIND_TAIL
+from .sources import current, current_city
 
 
 def try_verify(extra, data, cfg, now):
@@ -319,8 +319,8 @@ def try_verify_metrics(cfg, now, data=None):
         data = data or read_old(OUT_PATH) or {}
         data = data if data.get("city") == city else {}
         res = {"city": city}
-        if cfg.get("source") == OM_SOURCE:
-            res["unavailable"] = "source"  # у Open-Meteo нет станции-эталона — проверка недоступна
+        if not current(cfg).has_station:
+            res["unavailable"] = "source"  # нет станции-эталона — проверка недоступна
         elif cfg.get("verify"):
             res = compute_verify(city, now)
             if cfg.get("verify_models") and data:

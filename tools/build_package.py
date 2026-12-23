@@ -19,6 +19,8 @@ if code != version:
     sys.exit("versions differ: metadata.json %s, __init__.py %s" % (version, code))
 if subprocess.call([sys.executable, "-I", os.path.join(ROOT, "tools/build_langs.py"), "--check"]):
     sys.exit(1)
+if subprocess.call([sys.executable, "-I", os.path.join(ROOT, "tools/check_sources.py")]):
+    sys.exit(1)
 
 out = os.path.join(ROOT, "dist", "moldova-weather-%s.plasmoid" % version)
 os.makedirs(os.path.dirname(out), exist_ok=True)

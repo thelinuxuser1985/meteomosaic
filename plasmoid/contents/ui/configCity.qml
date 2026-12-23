@@ -8,6 +8,7 @@ import org.kde.kcmutils as KCM
 import org.kde.plasma.plasma5support as P5Support
 import "Strings.js" as S
 import "Presets.js" as P
+import "Sources.js" as Src
 
 KCM.SimpleKCM {
     id: page
@@ -60,8 +61,9 @@ KCM.SimpleKCM {
     property string checking: ""
     Script { id: script }
 
-    // ---- источник: rp5 или Open-Meteo (место Open-Meteo хранится в cityUrl как «om:<id>») ----
-    property bool srcOm: cfg_cityUrl.indexOf("om:") === 0
+    // ---- источник (Sources.js); место хранится в cityUrl с приставкой источника, у Open-Meteo — «om:<id>» ----
+    property string srcId: Src.byPlace(cfg_cityUrl).id
+    readonly property bool srcOm: Src.byId(srcId).picker === "search"
     property var omItems: []
     property bool omBusy: false
     property string omChosen: ""     // название выбранного места (для строки «Выбрано»)
@@ -286,10 +288,10 @@ KCM.SimpleKCM {
         // ---- источник погоды ----
         RadioOptions {
             Kirigami.FormData.label: page.tr("c_source")
-            items: [{ value: "rp5", text: page.tr("c_src_rp5") }, { value: "om", text: page.tr("c_src_om") }]
-            value: page.srcOm ? "om" : "rp5"
+            items: Src.LIST.map(function (s) { return { value: s.id, text: page.tr(s.option) } })
+            value: page.srcId
             onPicked: v => {
-                page.srcOm = v === "om"  // сам источник меняется, когда выбрано место
+                page.srcId = v  // сам источник меняется, когда выбрано место
                 if (!page.srcOm && !page.browseStarted && page.cfg_cityUrl === "") page.startBrowse()
             }
         }
@@ -328,7 +330,7 @@ KCM.SimpleKCM {
             onActivated: index => {
                 if (index < 1) return
                 var it = page.omItems[index - 1]
-                page.cfg_cityUrl = "om:" + it.id
+                page.cfg_cityUrl = Src.byId(page.srcId).prefix + it.id
                 page.omChosen = page.omLabel(it)
             }
         }
@@ -345,7 +347,7 @@ KCM.SimpleKCM {
             color: ok ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
         }
         QQC2.Label {
-            visible: page.srcOm && page.cfg_cityUrl.indexOf("om:") === 0 && page.omChosen !== ""
+            visible: page.srcOm && Src.byPlace(page.cfg_cityUrl).id === page.srcId && page.omChosen !== ""
             Layout.maximumWidth: Kirigami.Units.gridUnit * 24
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
@@ -380,7 +382,7 @@ KCM.SimpleKCM {
             QQC2.TextField {
                 id: urlField
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 18
-                text: page.cfg_cityUrl.indexOf("om:") === 0 ? "" : page.cfg_cityUrl
+                text: Src.byPlace(page.cfg_cityUrl).picker === "rp5" ? page.cfg_cityUrl : ""
                 placeholderText: "https://rp5.ru/…"
                 onTextEdited: {
                     page.cfg_cityUrl = text.trim()

@@ -9,12 +9,14 @@ import org.kde.kirigami as Kirigami
 import org.kde.notification
 import QtQuick.Effects
 import "Strings.js" as S
+import "Sources.js" as Src
 
 PlasmoidItem {
     id: root
 
     // Последние успешно прочитанные данные; при ошибке чтения остаются прежними.
     property var weather: null
+    readonly property var src: Src.byId(weather ? weather.source : "")  // источник показанных данных
     property string readError: ""
     property string cityError: ""
     // Прогноз по дням: не запоминаем, при каждом открытии окна он свёрнут.
@@ -506,9 +508,7 @@ PlasmoidItem {
         // последний сбой — «нет сети» (обычно сразу после сна): повторяем чаще, сайт при этом не нагружается
         var retry = weather.offline === true ? 120000 : 600000
         if (paused) return  // после сбоя сайта — не раньше срока, который назначил скрипт
-        // rp5 — раз в 30 минут, Open-Meteo — раз в час (чаще скрипт и сам не спросит: OM_EVERY)
-        var every = weather.source === "openmeteo" ? 3360 : 1790
-        if ((age >= every || age < -60) && now - lastKick > retry) update()
+        if ((age >= src.poll || age < -60) && now - lastKick > retry) update()
     }
     // Смена языка в настройках — сразу, без ограничения по времени. Запуски скрипта идут по очереди
     // (блокировка в скрипте), поэтому при быстром переключении туда-обратно побеждает последний.
@@ -524,18 +524,15 @@ PlasmoidItem {
     readonly property string cityUrl: Plasmoid.configuration.cityUrl
     onCityUrlChanged: {
         if (!ready || cityUrl === "" || (weather && cityUrl === weather.city)) return  // этот город уже выбран в скрипте
-        // «om:…» — место Open-Meteo (id геокодера или координаты), иначе страница rp5
-        var om = cityUrl.indexOf("om:") === 0
-        run(script + " --lang=" + shellQuote(lang)
-            + (om ? " --om-city=" + shellQuote(cityUrl.slice(3)) : " --city=" + shellQuote(cityUrl)))
+        // чьё это место, скрипт узнаёт по приставке («om:…» — Open-Meteo, без неё — страница rp5)
+        run(script + " --lang=" + shellQuote(lang) + " --city=" + shellQuote(cityUrl))
     }
-    // Кнопка «Обновить». Свежие данные скрипт не перезапрашивает (те же сроки, что MIN_INTERVAL и OM_EVERY) —
+    // Кнопка «Обновить». Свежие данные скрипт не перезапрашивает (срок — every в Sources.js) —
     // вместо пустого запуска на несколько секунд показываем подпись рядом с кнопкой.
     property bool freshNote: false
     Timer { id: freshTimer; interval: 4000; onTriggered: root.freshNote = false }
     function refreshNow() {
-        var limit = hasData && weather.source === "openmeteo" ? 3300 : 600
-        if (hasData && !stale && weather.lang === lang && Date.now() / 1000 - weather.updated_ts < limit) {
+        if (hasData && !stale && weather.lang === lang && Date.now() / 1000 - weather.updated_ts < src.every) {
             freshNote = true
             freshTimer.restart()
             return
@@ -551,11 +548,11 @@ PlasmoidItem {
     readonly property string pauseText: {
         if (!paused) return ""
         var time = new Date(retryTs * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
-        var site = (weather.source === "openmeteo" ? "Open-Meteo" : "rp5") + (weather.error_code ? " (" + weather.error_code + ")" : "")
+        var site = src.title + (weather.error_code ? " (" + weather.error_code + ")" : "")
         return tr("retry_at").replace("{site}", site).replace("{time}", time)
     }
-    // rp5 не отвечает (не «нет сети») уже не первый раз — предлагаем погоду Open-Meteo для того же места
-    readonly property bool offerOpenMeteo: weather !== null && weather.source === "rp5" && weather.stale === true
+    // источник не отвечает (не «нет сети») уже не первый раз — предлагаем погоду Open-Meteo для того же места
+    readonly property bool offerOpenMeteo: weather !== null && src.id !== "openmeteo" && weather.stale === true
         && weather.offline !== true && (weather.error_count || 0) >= 2
         && weather.lat !== undefined && weather.lat !== null
 
@@ -981,10 +978,10 @@ PlasmoidItem {
             skyIcon: root.skyIcon
             fogTip: root.fogTip
             age: root.hasData ? (root.alertsTick, root.ageText(root.weather.updated_ts)) : ""  // alertsTick — раз в минуту
-            openMeteo: root.hasData && root.weather.source === "openmeteo"
+            src: root.src
             hour: hourlyView.next
             nationalToday: root.nationalToday
-            sourceUrl: root.hasData && /^https:\/\/[^\s"<>]+$/.test(root.weather.source_url || "") ? root.weather.source_url : "https://rp5.md"
+            sourceUrl: root.hasData && /^https:\/\/[^\s"<>]+$/.test(root.weather.source_url || "") ? root.weather.source_url : root.src.site
             tr: root.tr
         }
 
@@ -1047,7 +1044,7 @@ PlasmoidItem {
                 QQC2.ToolTip.visible: hourHover.hovered && !windHover.hovered
                 QQC2.ToolTip.delay: 300
                 QQC2.ToolTip.text: S.precipTip(modelData.precip || "", modelData, root.units.temp, root.lang,
-                                               root.weather && root.weather.source === "openmeteo" ? "" : "Open-Meteo")
+                                               root.src.chance ? "" : "Open-Meteo")
                 width: fullRep.adaptive ? ListView.view.width / Math.max(1, Math.min(ListView.view.count, Math.floor(ListView.view.width / fullRep.hourCellW))) : ListView.view.width / 8  // в панели ровно 8 часов, остальные — прокруткой
                 height: ListView.view.height
                 spacing: 2
@@ -1234,7 +1231,7 @@ PlasmoidItem {
                     x: dayHover.point.position.x + Kirigami.Units.largeSpacing
                     y: dayHover.point.position.y + Kirigami.Units.gridUnit
                     text: S.dayTip(modelData, modelData.date === root.weather.city_date, root.units.temp, root.lang,
-                                   root.weather.source === "openmeteo" ? "" : "Open-Meteo")
+                                   root.src.chance ? "" : "Open-Meteo")
                 }
                 // на рабочем столе строки чуть растягиваются, чтобы список заполнял всю высоту
                 height: fullRep.adaptive && ListView.view.rows > 0 ? ListView.view.height / ListView.view.rows : fullRep.dayRowH

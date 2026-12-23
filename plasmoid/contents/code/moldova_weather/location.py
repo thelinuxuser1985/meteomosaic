@@ -3,16 +3,12 @@ import json
 import os
 import re
 import socket
-import sys
 import unicodedata
 
 from .browse import browse
-from .common import CACHE_DIR, haversine, read_old, write_atomic
-from .config import OM_SOURCE, current_city, save_config
+from .common import CACHE_DIR, read_old, write_atomic
 from .countries import COUNTRY_PATHS
 from .net import fetch_raw, is_offline, short_error
-from .openmeteo import om_city_from_id, om_load, om_search
-from .rp5 import load_and_build
 
 
 # Наружу: один запрос к free.freeipapi.com (сервис видит IP и, по своей политике, пишет журнал запросов) — не чаще раза
@@ -105,8 +101,8 @@ def rp5_candidates(cc, region, name, now):
     return out
 
 
-def try_locate(cfg, now, force=False):
-    """Определяет место по IP, когда пора. Возвращает (данные, канонический адрес) найденного пункта или None.
+def try_locate(cfg, src, now, force=False):
+    """Определяет место по IP, когда пора; пункт рядом с ним ищет источник погоды src. Возвращает (данные, канонический адрес) найденного пункта или None.
     Состояние и итог — в location.json (его показывает виджет)."""
     st = read_old(LOC_PATH) or {}
     fp = network_fp()
@@ -127,63 +123,20 @@ def try_locate(cfg, now, force=False):
         raise
     res = {"fp": fp, "ts": int(ts), "cc": cc, "name": name, "region": region, "lat": round(lat, 2), "lon": round(lon, 2),
            "found": False, "city": ""}
-    if cfg.get("source") == OM_SOURCE:
-        return locate_om(cfg, st, res, str(g.get("countryName") or ""), now)
     # то же место, что и в прошлый раз, и город уже стоит — ничего не ищем
     if (st.get("found") and st.get("cc") == cc and st.get("name") == name and st.get("city")
-            and st["city"] == cfg.get("city")):
-        res.update(found=True, city=st["city"], km=st.get("km"), place=st.get("place"))
+            and st["city"] == src.place(cfg)):
+        res.update({k: st.get(k) for k in ("city", "km", "place", "kind")}, found=True)
         write_atomic(LOC_PATH, res)
         return None
     try:
-        cands = rp5_candidates(cc, region, name, now)
-        for url, kind in cands[:3]:
-            data, canon = load_and_build(url, cfg["lang"], now)
-            if data.get("lat") is None:
-                continue
-            km = haversine(lat, lon, data["lat"], data["lon"])
-            if km <= (LOC_KM_NAME if kind == "name" else LOC_KM_REGION):
-                res.update(found=True, city=canon, km=round(km), place=data.get("place", ""), kind=kind)
-                write_atomic(LOC_PATH, res)
-                return data, canon
+        got = src.near({"lat": lat, "lon": lon, "cc": cc, "name": name, "region": region,
+                        "country": str(g.get("countryName") or "")}, cfg, now)
     except Exception as e:
+        got = None
         res.update(error=short_error(e))
+    if got:
+        data, canon, kind, km = got
+        res.update(found=True, city=canon, km=km, place=data.get("place", ""), kind=kind)
     write_atomic(LOC_PATH, res)
-    return None
-
-
-def locate_om(cfg, st, res, country, now):
-    """Поездки при источнике Open-Meteo: пункт геокодера с тем же названием рядом с местом по IP,
-    иначе — сами координаты по IP с названием от сервиса IP."""
-    if (st.get("found") and st.get("cc") == res["cc"] and st.get("name") == res["name"] and st.get("city")
-            and st["city"] == current_city(cfg)):
-        res.update(found=True, city=st["city"], km=st.get("km"), place=st.get("place"), kind=st.get("kind"))
-        write_atomic(LOC_PATH, res)
-        return None
-    lang, om, kind, km = cfg["lang"], None, "coords", 0
-    try:
-        if res["name"]:
-            best = None
-            for it in om_search(res["name"], lang)["items"]:
-                d = haversine(res["lat"], res["lon"], it["lat"], it["lon"])
-                if (not res["cc"] or it["cc"] == res["cc"].upper()) and d <= LOC_KM_NAME and (best is None or d < best[0]):
-                    best = (d, it)
-            if best:
-                om, kind, km = om_city_from_id(best[1]["id"], lang), "name", round(best[0])
-    except Exception as e:
-        print("location search error:", short_error(e), file=sys.stderr)
-    if om is None:
-        om = {"id": None, "lat": res["lat"], "lon": res["lon"], "name": res["name"], "region": res["region"],
-              "country": country, "cc": res["cc"].upper(), "lang": lang,
-              "en": {"name": res["name"], "region": res["region"], "country": country}}
-    cfg["om_city"] = om
-    save_config(cfg)
-    try:
-        data = om_load(cfg, lang, now)
-    except Exception as e:
-        res.update(error=short_error(e))
-        write_atomic(LOC_PATH, res)
-        return None
-    res.update(found=True, city=data["city"], km=km, place=data["place"], kind=kind)
-    write_atomic(LOC_PATH, res)
-    return data, data["city"]
+    return (data, canon) if got else None

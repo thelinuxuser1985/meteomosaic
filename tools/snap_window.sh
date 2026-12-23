@@ -16,7 +16,7 @@ echo \$? > $N/rc
 kill \$KAM
 R
 chmod +x $N/session.sh
-mkdir -p $P; cp -r "$D"/plasmoid/. $P/; rm -rf $P/contents/code/moldova_weather/__pycache__; cp ~/.cache/moldova-weather/*.json $N/cache/moldova-weather/
+mkdir -p $P; cp -r "$D"/plasmoid/. $P/; find $P -name __pycache__ -prune -exec rm -r {} +; cp ~/.cache/moldova-weather/*.json $N/cache/moldova-weather/
 cp ~/.config/kdeglobals $N/config/
 mkdir -p $N/config/moldova-weather; cp ~/.config/moldova-weather/config.json $N/config/moldova-weather/
 python3 - "$OUT" "${3:-pass}" <<X

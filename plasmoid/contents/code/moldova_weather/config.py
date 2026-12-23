@@ -1,4 +1,4 @@
-"""Настройки (~/.config/moldova-weather/config.json) и ключ текущего места."""
+"""Настройки (~/.config/moldova-weather/config.json)."""
 import json
 import os
 import re
@@ -59,7 +59,8 @@ def load_config():
         om = dict(om, lat=float(om["lat"]), lon=float(om["lon"])) if isinstance(om, dict) else None
     except (KeyError, TypeError, ValueError):
         om = None
-    source = cfg.get("source") if cfg.get("source") in ("rp5", OM_SOURCE) else "rp5"
+    from .sources import by_name  # здесь, а не вверху: источникам самим нужны настройки
+    source = by_name(cfg.get("source")).name
     return {"city": city, "lang": lang, "source": source, "om_city": om, "alert_sources": src, "alert_area": area,
             "alert_precise": cfg.get("alert_precise") is True,
             "verify": cfg.get("verify") is not False,
@@ -70,13 +71,6 @@ def load_config():
 
 def save_config(cfg):
     write_atomic(CONFIG_PATH, cfg)
-
-
-def current_city(cfg):
-    """Ключ текущего места: адрес rp5 или om:<id> (Open-Meteo) — по выбранному источнику."""
-    if cfg.get("source") == OM_SOURCE:
-        return om_city_id(cfg.get("om_city"))
-    return cfg.get("city") or ""
 
 
 def om_city_id(om):

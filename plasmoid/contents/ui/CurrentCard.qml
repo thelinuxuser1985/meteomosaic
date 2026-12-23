@@ -14,7 +14,7 @@ Rectangle {
     property string skyIcon
     property string fogTip
     property string age           // «8 мин назад»
-    property bool openMeteo: false
+    property var src: ({})       // запись из Sources.js
     property var hour: null       // ближайший час ленты: сила и вероятность осадков
     property string nationalToday // «meteo.md: слабый дождь»
     property string sourceUrl
@@ -129,7 +129,7 @@ Rectangle {
                 DetailTile {
                     colW: 4.2
                     value: card.cur.phenomena ? card.tr("wet") : card.tr("dry")
-                    tip: S.precipTip(card.cur.phenomena || "", card.hour, card.units.temp, card.lang, card.openMeteo ? "" : "Open-Meteo")
+                    tip: S.precipTip(card.cur.phenomena || "", card.hour, card.units.temp, card.lang, card.src.chance ? "" : "Open-Meteo")
                          + (card.nationalToday ? "\n" + card.nationalToday : "")
                     PrecipCloud { anchors.fill: parent; wet: !!card.cur.phenomena }
                 }
@@ -149,7 +149,7 @@ Rectangle {
                 }
                 WText {
                     textFormat: Text.PlainText
-                    text: card.openMeteo ? "Open-Meteo" : "rp5"
+                    text: card.src.title || ""
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     font.underline: srcHover.hovered
                     color: srcHover.hovered ? Kirigami.Theme.linkColor : Kirigami.Theme.textColor
@@ -160,7 +160,7 @@ Rectangle {
                     TapHandler { onTapped: Qt.openUrlExternally(card.sourceUrl) }
                     QQC2.ToolTip.visible: srcHover.hovered
                     QQC2.ToolTip.delay: 400
-                    QQC2.ToolTip.text: card.tr(card.openMeteo ? "src_om" : "source")
+                    QQC2.ToolTip.text: card.tr(card.src.tip || "source")
                 }
             }
         }

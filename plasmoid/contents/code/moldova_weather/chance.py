@@ -5,8 +5,8 @@ import sys
 from datetime import datetime, timedelta
 
 from .common import CACHE_DIR, read_old, write_atomic
-from .config import OM_SOURCE
 from .net import fetch_raw, is_offline, retry_after, short_error
+from .sources import by_name
 from .weather import rest_chance
 
 # Только с тем же согласием, что и сравнение с моделями (verify_models): уходят координаты города (до ~1 км) и IP.
@@ -67,7 +67,7 @@ def apply_chance(data, hours, days):
 def try_chance(data, cfg, now):
     """Вероятность осадков для ленты rp5 (у Open-Meteo она приходит вместе с прогнозом); сбой не мешает погоде.
     True — данные дополнены."""
-    if data.get("source") == OM_SOURCE or not cfg.get("verify_models") or data.get("lat") is None or data.get("lon") is None:
+    if by_name(data.get("source")).has_chance or not cfg.get("verify_models") or data.get("lat") is None or data.get("lon") is None:
         return False
     st, ts = read_old(CHANCE_PATH) or {}, now.timestamp()
     if st.get("city") != data["city"] or (st.get("hours") and "days" not in st):

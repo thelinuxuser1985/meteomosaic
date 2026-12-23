@@ -9,12 +9,11 @@ import urllib.parse
 from datetime import datetime
 
 from .cap import generic_cap_alerts, is_us, nws_alerts
-from .common import CACHE_DIR, GEO_PATH, ParseError, clean_text, haversine, read_old, write_atomic
-from .dom import parse_html
-from .dwd import dwd_alerts, geo_add_kreis, is_germany
+from .common import CACHE_DIR, clean_text, haversine, read_old, write_atomic
+from .dwd import dwd_alerts, is_germany
 from .meteoalarm import meteoalarm_alerts
-from .net import fetch, fetch_json, set_deadline, short_error
-from .rp5 import crumbs, page_url, parse_coords
+from .net import fetch_json, set_deadline, short_error
+from .sources import by_place
 
 ALERTS_DEADLINE = 40  # секунд на всю фазу предупреждений (служба убивается через 150 с)
 ALERTS_PATH = os.path.join(CACHE_DIR, "alerts.json")
@@ -29,43 +28,6 @@ TH_FROST = -20.0
 QUAKE_RULES = ((300, 4.0), (1000, 6.0))
 QUAKE_MAX_AGE = 24 * 3600
 QUAKE_EVERY = 55 * 60   # лента весит ~10 КБ вместе с соединением, а касается города редко: раз в час
-
-
-def geo_info(city, data, cfg):
-    """Английские названия страны/области/города и координаты (кэш geo.json; на en-странице — один раз)."""
-    if city.startswith("om:"):  # Open-Meteo: английские названия взяты у геокодера при выборе места
-        om = cfg.get("om_city") or {}
-        en = om.get("en") or {}
-        if not en.get("country"):
-            raise ParseError("can't determine the country of the place")
-        names = [x for x in (en.get("country"), en.get("region"), en.get("name")) if x]
-        de = om.get("de") or {}
-        return {"country": en["country"], "region": en.get("region") or "", "place": en.get("name") or "",
-                "names": names, "lat": om["lat"], "lon": om["lon"],
-                "place_de": de.get("name") or "", "admin2_de": de.get("admin2") or ""}
-    cache = read_old(GEO_PATH) or {}
-    g = cache.get(city)
-    if g and g.get("country") and g.get("lat") is not None:
-        if is_germany(g["country"]) and "admin2_de" not in g:
-            geo_add_kreis(g)
-            cache[city] = g
-            write_atomic(GEO_PATH, cache)
-        return g
-    text, _ = fetch(page_url(city, "en"), "en")
-    links = [x.split(" / ")[0] for x in crumbs(parse_html(text))]
-    lat, lon = data.get("lat"), data.get("lon")
-    if lat is None:
-        lat, lon = parse_coords(text)
-    if len(links) < 3 or lat is None:
-        raise ParseError("can't determine the country and coordinates of the city")
-    g = {"country": links[1], "region": links[-2], "place": links[-1], "names": links[1:], "lat": lat, "lon": lon}
-    if is_germany(g["country"]):
-        geo_add_kreis(g)
-    cache[city] = g
-    if len(cache) > 20:  # старые города не копим
-        cache = {city: g}
-    write_atomic(GEO_PATH, cache)
-    return g
 
 
 def quake_alerts(geo, now):
@@ -167,7 +129,7 @@ def _update_alerts(data, cfg, now):
     geo = None
     if "ma" in src or "quake" in src:
         try:
-            geo = geo_info(data["city"], data, cfg)
+            geo = by_place(data["city"]).geo(data["city"], data, cfg)
         except Exception as e:
             status["geo"] = short_error(e)
     if "ma" in src:

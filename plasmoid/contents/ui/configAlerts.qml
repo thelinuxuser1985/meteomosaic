@@ -7,6 +7,7 @@ import org.kde.plasma.plasmoid
 import org.kde.kcmutils as KCM
 import org.kde.plasma.plasma5support as P5Support
 import "Strings.js" as S
+import "Sources.js" as Src
 
 KCM.SimpleKCM {
     id: page
@@ -155,10 +156,10 @@ KCM.SimpleKCM {
 
         // ---- точность прогноза ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_verify") }
-        // источник Open-Meteo: станции-эталона нет, проверка не ведётся
+        // у источника нет станции-эталона, проверка не ведётся
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: page.cfg_cityUrl.indexOf("om:") === 0
+            visible: !Src.byPlace(page.cfg_cityUrl).station
             type: Kirigami.MessageType.Information
             text: page.tr("v_om_na")
         }

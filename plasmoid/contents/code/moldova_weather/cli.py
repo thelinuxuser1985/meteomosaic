@@ -6,7 +6,8 @@
 
 Использование:
   moldova-weather                        обновить данные (не чаще раза в 10 минут)
-  moldova-weather --city ССЫЛКА|НОМЕР    проверить страницу, запомнить город, обновить данные
+  moldova-weather --city ССЫЛКА|НОМЕР    проверить страницу rp5, запомнить город, обновить данные
+  moldova-weather --city om:НОМЕР        то же для места Open-Meteo (номер — из --search); источник переключается сам
   moldova-weather --check ССЫЛКА|НОМЕР   только проверить страницу, вывести JSON, ничего не менять
   moldova-weather --lang ru_RU           сменить язык данных (код локали или код языка) и обновить
   moldova-weather --check-lang ФАЙЛ      проверить файл перевода (см. translations/README.md)
@@ -28,15 +29,16 @@ from datetime import datetime
 from .alerts import try_alerts, update_alerts
 from .browse import browse, home_country
 from .chance import try_chance
-from .common import MIN_INTERVAL, OUT_PATH, SLEEP_GAP, lock, read_old, suspended_s, write_atomic
-from .config import ALERT_SOURCES, OM_SOURCE, current_city, load_config, save_config
+from .common import OUT_PATH, SLEEP_GAP, lock, read_old, suspended_s, write_atomic
+from .config import ALERT_SOURCES, load_config, save_config
 from .langs import check_lang, page_lang, ui_lang, user_langs
 from .location import LOC_PATH, try_locate
 from .meteomd import try_national
 from .metrics import compute_verify, try_verify, try_verify_metrics, verify_report
 from .net import is_offline, retry_after, retry_time, short_error
-from .openmeteo import OM_EVERY, om_city_arg, om_load, om_search
+from .openmeteo import om_search
 from .rp5 import build, load_and_build
+from .sources import by_name, by_place, current, current_city, known
 
 NET_WAIT = 90  # секунд ждать появления сети (после сна Wi-Fi поднимается не сразу)
 NET_WAIT_STEP = 5  # секунд между попытками, пока сети нет
@@ -175,22 +177,12 @@ def settings_command(a, cfg, now):
 
 
 def place_command(a, cfg, now):
-    """Смена места: сначала проверяем страницу (или место Open-Meteo), и только потом запоминаем."""
-    if a.om_city is not None:
-        try:
-            om = om_city_arg(a.om_city, cfg, read_old(a.out))
-            trial = dict(cfg, om_city=om, source=OM_SOURCE)
-            data = om_load(trial, cfg["lang"], now)
-        except Exception as e:
-            error("error", e)
-            return 2
-        cfg.update(om_city=trial["om_city"], source=OM_SOURCE)
-        save_config(cfg)
-        finish(data, cfg, a, now)
-        return 0
+    """Смена места: сначала источник проверяет его, и только потом запоминаем."""
+    if a.om_city is not None:  # прежний вид команды: приставка «om:» необязательна
+        a.city = "om:" + a.om_city.strip().removeprefix("om:")
 
     if a.source is not None:
-        if a.source not in ("rp5", OM_SOURCE):
+        if not known(a.source):
             print("error: unknown source", file=sys.stderr)
             return 2
         if a.source != cfg["source"]:
@@ -199,12 +191,13 @@ def place_command(a, cfg, now):
             a.force = True  # данные другого источника — сразу
 
     if a.city is not None:
+        src = by_place(a.city)  # чьё место выбрано, тот и источник
         try:
-            data, canon = load_and_build(a.city, cfg["lang"], now)
+            data, fields = src.choose(a.city, cfg, now, read_old(a.out))
         except Exception as e:
             error("error", e)
             return 2
-        cfg.update(city=canon, source="rp5")  # город со страницы rp5 — значит, источник rp5
+        cfg.update(fields, source=src.name)
         save_config(cfg)
         finish(data, cfg, a, now)
         return 0
@@ -218,8 +211,8 @@ def refresh(a, cfg, now):
     if cfg.get("auto_location") and not a.html and locate(a, cfg, now):
         return 0
     old = read_old(a.out)
-    city, lang = current_city(cfg), cfg["lang"]
-    om_src = cfg["source"] == OM_SOURCE
+    src, lang = current(cfg), cfg["lang"]
+    city = src.place(cfg)
     if not city and not a.html:
         # город ещё не выбран (новая установка): на сайт не ходим, виджет предложит выбрать город
         if not (old and old.get("no_city") and old.get("lang") == lang and old.get("source") == cfg["source"]):
@@ -232,7 +225,7 @@ def refresh(a, cfg, now):
     same_lang = old.get("lang") == lang
 
     if not a.html and not a.force and same_lang and old.get("ok") and not old.get("stale"):
-        if time.time() - old.get("updated_ts", 0) < (OM_EVERY if om_src else MIN_INTERVAL):
+        if time.time() - old.get("updated_ts", 0) < src.every:
             print("data is fresh, request skipped")
             return 0
 
@@ -253,10 +246,8 @@ def refresh(a, cfg, now):
             with open(a.html, encoding="utf-8") as f:
                 data = build(f.read(), now, city, lang, city)
         else:
-            direct = old.get("source_url") if same_lang and old.get("source") == "rp5" else None
-            data, canon, now = load_waiting_net(city, lang, cfg, direct)
-            if not om_src and canon != city:  # прежний адрес был в виде названия: запоминаем номер
-                cfg["city"] = canon
+            data, canon, now = load_waiting_net(src, cfg, old if same_lang else {})
+            if src.remember(cfg, canon):
                 save_config(cfg)
     except Exception as e:  # сеть, HTTP, разметка — всё сводится к «оставить старое»
         error("error", e)
@@ -271,15 +262,14 @@ def locate(a, cfg, now):
     True — данные нового места уже записаны."""
     slept = suspended_s()
     try:
-        got = try_locate(cfg, now, force=a.locate)
+        got = try_locate(cfg, current(cfg), now, force=a.locate)
     except Exception as e:
         error("location error", e)
         return False
     if not got:
         return False
     data, canon = got
-    if cfg["source"] != OM_SOURCE and canon != cfg["city"]:
-        cfg["city"] = canon
+    if current(cfg).remember(cfg, canon):
         save_config(cfg)
     if suspended_s() - slept > SLEEP_GAP:
         return False  # уснули посреди запроса: данные загружаем заново
@@ -287,18 +277,15 @@ def locate(a, cfg, now):
     return True
 
 
-def load_waiting_net(city, lang, cfg, direct=None):
-    """Загрузка (rp5 или Open-Meteo), но если сети нет — ждём её до NET_WAIT секунд, повторяя каждые NET_WAIT_STEP.
+def load_waiting_net(src, cfg, old):
+    """Загрузка из источника src, но если сети нет — ждём её до NET_WAIT секунд, повторяя каждые NET_WAIT_STEP.
     Возвращает (данные, город, время загрузки). Если компьютер уснул посреди запроса (проснулся с закрытой крышкой
     и тут же уснул снова), время запуска уже неверно — загружаем ещё раз со свежим временем."""
     end = time.monotonic() + NET_WAIT
     while True:
         now, slept = datetime.now().astimezone(), suspended_s()
         try:
-            if cfg.get("source") == OM_SOURCE:
-                data, canon = om_load(cfg, lang, now), city
-            else:
-                data, canon = load_and_build(city, lang, now, direct)
+            data, canon = src.load(cfg, now, old)
             if suspended_s() - slept > SLEEP_GAP and time.monotonic() < end:
                 print("the computer slept during the request, loading again", file=sys.stderr)
                 continue
@@ -339,7 +326,7 @@ def finish(data, cfg, a, now):
     if not a.html:  # разбор сохранённой страницы — не настоящий замер
         if try_chance(data, cfg, now):  # погода уже записана и не ждёт этого запроса
             write_atomic(a.out, data)
-        if data.get("source") != OM_SOURCE:  # у Open-Meteo нет станции, сравнивать не с чем
+        if by_name(data.get("source")).has_station:  # нет станции — сравнивать не с чем
             try_verify(extra, data, cfg, now)
         try_national(data, cfg, now)
         try_verify_metrics(cfg, now, data)
