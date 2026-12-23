@@ -157,10 +157,12 @@ def _update_alerts(data, cfg, now):
     def keep(source):
         return [i for i in old_items if i.get("source") == source and (i.get("end") or 0) > ts]
 
-    # «Тревожно»: действует предупреждение MeteoAlarm или прогноз обещает опасную погоду в ближайшие 48 ч —
+    # «Тревожно»: действует предупреждение MeteoAlarm, прогноз обещает опасную погоду в ближайшие 48 ч
+    # или станция сообщила туман (видимость меньше 1 км, в прогнозе его нет) —
     # тогда ленту MeteoAlarm проверяем при каждом обновлении, иначе реже (ma_interval). Считается локально.
     fc_items = forecast_alerts(data, now)
-    ma_active = bool(keep("meteoalarm")) or any((a.get("start") or 0) < ts + 48 * 3600 for a in fc_items)
+    ma_active = (bool(keep("meteoalarm")) or bool((data.get("current") or {}).get("fog"))
+                 or any((a.get("start") or 0) < ts + 48 * 3600 for a in fc_items))
 
     geo = None
     if "ma" in src or "quake" in src:

@@ -15,10 +15,12 @@ MA_JSON = "https://feeds.meteoalarm.org/api/v1/warnings/feeds-%s"  # текст�
 MA_STATE = os.path.join(CACHE_DIR, "meteoalarm.json")   # по стране: выбранная лента, размеры, подходящие записи
 MA_CAP_CACHE = os.path.join(CACHE_DIR, "meteoalarm_cap.json")  # тексты предупреждений по адресу и языку
 # Ленты MeteoAlarm без сжатия и без ETag/Last-Modified: экономим частотой и выбором более лёгкой ленты.
-# Частота зависит от обстановки: спокойно — реже; есть предупреждение MeteoAlarm или прогноз опасной погоды — как таймер.
+# Частота зависит от обстановки: спокойно — реже; есть предупреждение MeteoAlarm, прогноз опасной погоды или туман
+# на станции — при каждом обновлении погоды. Маленькую ленту (пустая — 1 КБ) всегда проверяем при каждом обновлении.
 MA_CALM = 55 * 60          # спокойно: раз в час (таймер — каждые 30 мин, 5 мин — запас на разброс запуска)
 MA_CALM_MID = 115 * 60     # спокойно и лента ≥ MA_MID: раз в 2 ч
 MA_ACTIVE_BIG = 55 * 60    # тревожно и лента ≥ MA_BIG: раз в час (лента меньше — при каждом обновлении)
+MA_SMALL = 32 * 1024
 MA_MID = 300 * 1024
 MA_BIG = 1024 * 1024
 MA_PROBE_EVERY = 7 * 86400  # раз в неделю сравнивать размеры Atom и JSON (запросы HEAD, ленты не скачиваются)
@@ -50,6 +52,8 @@ def ma_interval(size, active):
     """Сколько секунд между запросами ленты: по размеру ленты и обстановке (0 — при каждом обновлении погоды)."""
     if active:
         return MA_ACTIVE_BIG if size >= MA_BIG else 0
+    if 0 < size < MA_SMALL:  # 0 — размер неизвестен
+        return 0
     return MA_CALM_MID if size >= MA_MID else MA_CALM
 
 
@@ -207,7 +211,8 @@ def ma_cap_text(url, lang, now):
 
 
 def meteoalarm_alerts(geo, cfg, now, active=False):
-    """active — есть действующее предупреждение MeteoAlarm или прогноз опасной погоды: ленту проверять чаще."""
+    """active — есть действующее предупреждение MeteoAlarm или прогноз опасной погоды,
+    или станция сообщила туман: ленту проверять чаще."""
     slug = re.sub(r"[^a-z]+", "-", geo["country"].lower()).strip("-")
     slug = MA_SLUGS.get(slug, slug)
     names = [norm_name(n) for n in geo["names"]] + [norm_name(n) for n in cfg.get("alert_area", [])]
