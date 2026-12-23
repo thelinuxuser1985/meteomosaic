@@ -1,9 +1,9 @@
-"""Источник погоды Open-Meteo: поиск места и прогноз в том же виде, что у rp5.
+"""Open-Meteo weather source: place search and forecast in the same format as rp5.
 
-Город ищется геокодером Open-Meteo (`--search`), хранится в config.json (`om_city`: id, координаты, названия на языке
-виджета и по-английски — для лент предупреждений). Прогноз — модель best_match (Open-Meteo сам берёт лучшую для региона),
-время — по часовому поясу города (timezone=auto). Запрос не чаще раза в OM_EVERY. Выбор источника пользователем = согласие
-на отправку координат. Данные CC BY 4.0: «Weather data by Open-Meteo.com»."""
+Places come from the Open-Meteo geocoder (--search) and are stored in config.json (om_city: id, coordinates, names
+in the widget's language and in English for alert feeds). The forecast uses the best_match model and the city's
+time zone.
+Choosing this source means consent to send coordinates. Data CC BY 4.0: "Weather data by Open-Meteo.com"."""
 import json
 import math
 import re
@@ -15,7 +15,7 @@ from .config import OM_SOURCE, om_city_id, save_config
 from .net import fetch_raw, short_error
 from .weather import day_amounts, icon_for, rest_chance, weather_text, wind_dir
 
-OM_EVERY = 55 * 60  # таймер каждые 30 мин → запрос раз в час (55 мин — запас на разброс запуска)
+OM_EVERY = 55 * 60  # one request an hour, with 5 min of slack for the schedule
 OM_FC_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
              "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,"
              "surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation"
@@ -28,7 +28,7 @@ OM_FC_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2
 OM_SITE = "https://open-meteo.com/"
 HPA_TO_MMHG = 0.750062
 
-# код погоды WMO → (ключ текста, тип осадков, сила 1..3, уровень облачности 0..3)
+# WMO weather code → (text key, precipitation type, intensity 1..3, cloud level 0..3)
 WMO = {
     0: ("clear", None, 0, 0), 1: ("mainly_clear", None, 0, 1), 2: ("partly", None, 0, 2), 3: ("overcast", None, 0, 3),
     45: ("fog", None, 0, 3), 48: ("rime_fog", None, 0, 3),
@@ -41,11 +41,11 @@ WMO = {
     85: ("snowsh_l", "snow", 1, 2), 86: ("snowsh_h", "snow", 3, 2),
     95: ("thunder", "rain", 2, 3), 96: ("thunder_hail", "rain", 3, 3), 99: ("thunder_hail", "rain", 3, 3),
 }
-OM_GEO_LANG = {"ua": "uk", "cn": "zh"}  # язык виджета → язык геокодера
+OM_GEO_LANG = {"ua": "uk", "cn": "zh"}  # widget language → geocoder language
 
 
 def _r(x):
-    """Округление до целого «по-школьному» (−0,5 → 0, 0,5 → 1), как целые значения rp5."""
+    """Rounds half up (−0.5 → 0, 0.5 → 1), like the integer values on rp5."""
     return None if x is None else int(math.floor(float(x) + 0.5))
 
 
@@ -55,7 +55,7 @@ def wmo_text(code, lang):
 
 
 def wmo_icon(code, night, ptype=None, pint=None):
-    """Значок как у rp5 (icon_for), плюс туман, гроза и ледяные осадки."""
+    """Same icons as for rp5 (icon_for), plus fog, thunderstorm and freezing precipitation."""
     w = WMO.get(code)
     if not w:
         return "weather-none-available"
@@ -69,14 +69,14 @@ def wmo_icon(code, night, ptype=None, pint=None):
 
 
 def om_place_fields(item):
-    """Ответ геокодера → краткие поля места."""
+    """Geocoder answer → short place fields."""
     return {"name": clean_text(item.get("name"), 80), "region": clean_text(item.get("admin1"), 80),
             "admin2": clean_text(item.get("admin2"), 80),
             "country": clean_text(item.get("country"), 80), "cc": clean_text(item.get("country_code"), 3).upper()}
 
 
 def om_search(text, lang):
-    """Поиск места по названию (геокодер Open-Meteo). Уходит только введённый текст."""
+    """Searches a place by name with the Open-Meteo geocoder. Only the typed text is sent."""
     q = urllib.parse.urlencode({"name": text.strip()[:80], "count": 10, "format": "json",
                                 "language": OM_GEO_LANG.get(lang, lang)})
     feed = json.loads(fetch_raw(OM_GEO_URL + "search?" + q))
@@ -99,22 +99,22 @@ def om_get(pid, lang):
 
 
 def om_city_from_id(pid, lang):
-    """Место по id геокодера: названия на языке виджета и по-английски (для лент предупреждений)."""
+    """Place by geocoder id, with names in the widget's language and in English (for alert feeds)."""
     it = om_get(pid, lang)
     city = om_place_fields(it)
     city.update(id=int(pid), lat=round(float(it["latitude"]), 2), lon=round(float(it["longitude"]), 2), lang=lang)
     en = it if lang == "en" else om_get(pid, "en")
     city["en"] = om_place_fields(en)
-    if city["cc"] == "DE":  # для ленты DWD нужны немецкие названия места и района (Kreis)
+    if city["cc"] == "DE":  # the DWD feed needs German names of the place and district (Kreis)
         de = it if lang == "de" else om_get(pid, "de")
-        # в GeoNames для Германии admin2 — округ (Regierungsbezirk), район (Kreis) — admin3
+        # for Germany, GeoNames admin2 is Regierungsbezirk and admin3 is Kreis
         city["de"] = {"name": clean_text(de.get("name"), 80), "admin2": clean_text(de.get("admin3"), 80)}
     return city
 
 
 def om_city_arg(arg, cfg, old):
-    """`--om-city`: id геокодера («618405», «om:618405») или координаты («om:46.29,28.66») — запасной вариант,
-    когда rp5 недоступен: названия берутся из последних данных rp5 и кэша geo.json (английские — для предупреждений)."""
+    """Place key: a geocoder id ("618405", "om:618405") or coordinates ("om:46.29,28.66"). Coordinates are the
+    fallback when rp5 is unavailable; names then come from the last rp5 data and the geo.json cache."""
     v = str(arg).strip()
     if v.startswith("om:"):
         v = v[3:]
@@ -137,7 +137,7 @@ def om_city_arg(arg, cfg, old):
 
 
 def om_refresh_names(cfg, lang):
-    """Язык виджета сменился — названия места на новом языке (лучшая попытка: при сбое остаются прежние)."""
+    """Updates the place names after a language change; on failure the old ones stay."""
     om = cfg.get("om_city")
     if not om or om.get("lang") == lang or not om.get("id"):
         return
@@ -151,7 +151,7 @@ def om_refresh_names(cfg, lang):
 
 
 def om_build(feed, now, om, lang):
-    """Ответ прогноза Open-Meteo → data.json в формате rp5 (метрика: °C, м/с, мм рт. ст.)."""
+    """Open-Meteo forecast → data.json format (°C, m/s, mmHg)."""
     cur, hr, dl = feed.get("current") or {}, feed.get("hourly") or {}, feed.get("daily") or {}
     if cur.get("temperature_2m") is None or not dl.get("time"):
         raise ParseError("Open-Meteo answer has no forecast")
@@ -163,7 +163,7 @@ def om_build(feed, now, om, lang):
     press = cur.get("surface_pressure")
     current = {
         "temp": _r(cur["temperature_2m"]), "feels": _r(cur.get("apparent_temperature")),
-        "station_temp": None,  # у Open-Meteo нет замеров станции
+        "station_temp": None,  # Open-Meteo has no station observations
         "humidity": _r(cur.get("relative_humidity_2m")),
         "wind": _r(cur.get("wind_speed_10m")), "gust": _r(cur.get("wind_gusts_10m")),
         "wind_dir": wind_dir(cur.get("wind_direction_10m"), lang),
@@ -184,7 +184,7 @@ def om_build(feed, now, om, lang):
             continue
         c = col(hr, "weather_code", i)
         hw = WMO.get(c) or ("", None, 0, 0)
-        snow = hw[1] == "snow"  # снег — в сантиметрах, как у rp5
+        snow = hw[1] == "snow"  # snow is in centimetres, as on rp5
         amount = col(hr, "snowfall" if snow else "precipitation", i) if hw[1] else None
         strip.append({"date": t[:10], "hour": int(t[11:13]), "temp": _r(temp),
                       "icon": wmo_icon(c, col(hr, "is_day", i) == 0),
@@ -204,7 +204,7 @@ def om_build(feed, now, om, lang):
         c = col(dl, "weather_code", i)
         dw = WMO.get(c) or ("", None, 0, 0)
         ptype, pint = dw[1], 0
-        if ptype == "snow":  # сила осадков дня — по сумме за сутки (код дня — самое сильное явление за сутки)
+        if ptype == "snow":  # daily intensity from the daily sum: the daily code is only the strongest phenomenon
             s = col(dl, "snowfall_sum", i) or 0
             pint = 1 if s < 2 else (2 if s < 7 else 3)
         elif ptype == "rain":
@@ -223,7 +223,7 @@ def om_build(feed, now, om, lang):
         s = col(dl, "snowfall_sum" if ptype == "snow" else "precipitation_sum", i) if ptype else None
         days[-1].update(amounts={"cm" if ptype == "snow" else "mm": s} if s else {},
                         chance=col(dl, "precipitation_probability_max", i))
-    # сегодня — только оставшиеся часы, как у rp5 (первая ячейка — уже прошедший час)
+    # today: remaining hours only, as on rp5 (the first cell is the past hour)
     if days and strip[1:]:
         left = rest_chance({"%sT%02d" % (x["date"], x["hour"]): x["chance"] for x in strip[1:] if x["chance"] is not None},
                            days[0]["date"])

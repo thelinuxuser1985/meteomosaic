@@ -1,4 +1,4 @@
-"""Значки, описания погоды и направления ветра: общее для всех источников."""
+"""Icons, weather texts and wind directions shared by all sources."""
 from datetime import datetime, timedelta
 
 from .common import DEFAULT_LANG
@@ -7,12 +7,12 @@ from .langs import lang_data
 
 
 def cloud_level(cn):
-    """Класс облачности cdN/cnN (0 = ясно … 7 = пасмурно; нет класса = ясно) -> уровень 0..3."""
+    """Cloud class cdN/cnN (0 clear … 7 overcast; no class means clear) → level 0..3."""
     return 0 if not cn else (1 if cn <= 4 else (2 if cn <= 6 else 3))
 
 
 def icon_for(cn, ptype, pint, night):
-    """cn — номер класса облачности (0..7), ptype — rain/snow/mixed/None, pint — 1..3."""
+    """cn: cloud class number (0..7), ptype: rain/snow/mixed/None, pint: 1..3."""
     sfx = "-night" if night else ""
     if ptype == "snow":
         return "weather-snow-scattered" + sfx if pint <= 1 else "weather-snow"
@@ -32,8 +32,8 @@ def icon_for(cn, ptype, pint, night):
 
 def is_night(hour):
     return hour >= 19 or hour < 7
-# направления ветра (С, СВ, В, ЮВ, Ю, ЮЗ, З, СЗ), как их пишет rp5 на каждом языке: это слова для разбора страниц,
-# а не перевод — в виджете показываются сокращения из файла языка
+# Wind directions (N, NE, E, SE, S, SW, W, NW) as rp5 writes them in each language. Used for parsing only; the widget
+# shows the abbreviations from the language files.
 RP5_DIRS = {
     "ru": ["С", "С-В", "В", "Ю-В", "Ю", "Ю-З", "З", "С-З"],
     "ua": ["Пн", "Пн-С", "С", "Пд-С", "Пд", "Пд-З", "З", "Пн-З"],
@@ -54,7 +54,7 @@ def weather_text(key, lang):
     for lg in (lang, DEFAULT_LANG):
         if key in lang_data(lg)["weather"]:
             return lang_data(lg)["weather"][key]
-    return key.replace("_", " ").capitalize()  # файлов переводов нет совсем
+    return key.replace("_", " ").capitalize()  # no translation files at all
 
 
 def wind_dir(deg, lang):
@@ -65,8 +65,9 @@ def wind_dir(deg, lang):
 
 
 def day_amounts(cols):
-    """Осадки по дням из ленты часов: дата → {"mm": …, "cm": …} (снег — в см). amount — среднее за час, ячейка относится
-    к часам до указанного времени (после предыдущей ячейки); часы до и после полуночи идут в свои дни."""
+    """Precipitation by day from the hourly strip: date → {"mm": …, "cm": …} (snow in cm). amount is an hourly
+    average, and a cell covers the hours since the previous one; hours on either side of midnight go to their own
+    days."""
     out, prev = {}, None
     for c in cols:
         t = datetime.fromisoformat(str(c["date"])) + timedelta(hours=c["hour"])
@@ -79,13 +80,13 @@ def day_amounts(cols):
 
 
 def rest_chance(hours, day):
-    """Наибольшая вероятность осадков в часы дня day; hours: «2026-12-22T16» (конец часа) → %. Нет данных — None."""
+    """Highest chance of precipitation within a day; hours: "2026-12-22T16" (end of the hour) → %. None without data."""
     ps = [p for h, p in hours.items() if (datetime.fromisoformat(h[:10]) + timedelta(hours=int(h[11:13]) - 1)).date().isoformat() == day]
     return max(ps) if ps else None
 
 
 def translate_cols(cols, lang):
-    """Описания погоды с английской страницы → на язык виджета (когда страницы rp5 на этом языке нет)."""
+    """Translates weather descriptions from the English page when rp5 has no page in the widget's language."""
     rain = {"rain": ("rain_l", "rain", "rain_h"), "snow": ("snow_l", "snow", "snow_h"), "mixed": ("mixed",) * 3}
     for c in cols:
         if c.get("cloud"):
@@ -96,8 +97,8 @@ def translate_cols(cols, lang):
 
 
 def dir_to_deg(text, lang):
-    """Подпись направления ветра (откуда дует) на языке страницы → градусы 0–315; не распознано — None.
-    Язык важен: «С» в русском — север, в украинском — восток."""
+    """Wind direction label (where it blows from) in the page language → degrees 0-315, None if not recognized.
+    The language matters: the same Cyrillic letter means north in Russian and east in Ukrainian."""
     key = (text or "").replace(" ", "").replace("-", "").replace("–", "").upper()
     if not key:
         return None

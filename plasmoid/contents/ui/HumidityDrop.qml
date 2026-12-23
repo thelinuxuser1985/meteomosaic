@@ -1,7 +1,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// Капля, заполненная снизу пропорционально влажности (0–100 %).
+// A drop filled from the bottom in proportion to the humidity (0-100 %).
 Canvas {
     id: drop
     property real percent: 0
@@ -31,7 +31,7 @@ Canvas {
         c.clip()
         c.globalAlpha = 0.85
         c.fillStyle = fill
-        c.fillRect(0, w * (1 - f * 0.95), w, w)   // уровень «воды»
+        c.fillRect(0, w * (1 - f * 0.95), w, w)  // "water" level
         c.restore()
         path()
         c.lineJoin = "round"

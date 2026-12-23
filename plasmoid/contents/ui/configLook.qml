@@ -1,4 +1,4 @@
-// Настройки: внешний вид — панель, окно виджета, рабочий стол (страница бокового меню).
+// Settings page: appearance of the panel, the window and the desktop widget.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Dialogs
@@ -11,7 +11,7 @@ import "Strings.js" as S
 KCM.SimpleKCM {
     id: page
 
-    // письмо справа налево: страница настроек зеркалится по выбранному языку виджета
+    // right-to-left languages: mirror the page according to the widget's language
     LayoutMirroring.enabled: S.isRtl(lang)
     LayoutMirroring.childrenInherit: true
 
@@ -63,7 +63,7 @@ KCM.SimpleKCM {
                                                 weight: cfg_panelFontWeight, italic: cfg_panelFontItalic })
 
     Kirigami.FormLayout {
-        // ---- панель ----
+        // ---- panel ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_sec_panel") }
         RadioOptions {
             Kirigami.FormData.label: page.tr("c_pshow")
@@ -101,7 +101,7 @@ KCM.SimpleKCM {
             }
         }
 
-        // ---- окно виджета ----
+        // ---- widget window ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_sec_window") }
         QQC2.CheckBox {
             text: page.tr("c_hshow")
@@ -117,7 +117,7 @@ KCM.SimpleKCM {
         }
 
         QQC2.ComboBox {
-            // только гарнитура: размеры и жирность в окне свои
+            // only the font family: the window has its own sizes and weights
             Kirigami.FormData.label: page.tr("c_wfont")
             Layout.preferredWidth: Kirigami.Units.gridUnit * 14
             readonly property var families: Qt.fontFamilies()
@@ -126,7 +126,7 @@ KCM.SimpleKCM {
             onActivated: i => page.cfg_windowFont = i === 0 ? "" : families[i - 1]
         }
 
-        // ---- рабочий стол ----
+        // ---- desktop ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_sec_desktop") }
         RadioOptions {
             Kirigami.FormData.label: page.tr("c_dim")

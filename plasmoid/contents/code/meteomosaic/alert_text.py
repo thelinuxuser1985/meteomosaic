@@ -1,4 +1,4 @@
-"""Предупреждения: типы явлений, названия мест и безопасный разбор XML — общее для всех лент."""
+"""Alerts: event types, place names and safe XML parsing shared by all feeds."""
 import re
 import unicodedata
 
@@ -9,10 +9,11 @@ def norm_name(s):
     return re.sub(r"[^a-z0-9]+", "", s)
 
 
-# Тип явления для заголовка на языке виджета: коды awareness_type MeteoAlarm и слова из поля event (CAP/NWS).
+# Event type for the title in the widget's language: MeteoAlarm awareness_type codes and words of the CAP/NWS event
+# field.
 MA_TYPES = {1: "wind", 2: "snow", 3: "thunder", 4: "fog", 5: "heat", 6: "cold", 7: "coastal",
             8: "fire", 9: "avalanche", 10: "rain", 12: "flood", 13: "rainflood"}
-EVENT_WORDS = [  # порядок важен: первое совпадение
+EVENT_WORDS = [  # order matters: the first match wins
     ("rainflood", r"rain.{0,12}flood"), ("avalanche", r"avalanch|лавин"), ("fire", r"fire|пожар"),
     ("thunder", r"thunder|tornado|гроз|смерч"), ("flood", r"flood|паводок|наводн|половод"),
     ("snow", r"snow|ice|icy|blizzard|winter|freezing rain|снег|метел|гололед|гололёд|налипан"),
@@ -37,8 +38,9 @@ def alert_type(event, params=None):
 
 
 def fix_caps(s):
-    """Отрывки КАПСОМ (2+ слова подряд) — строчными; в начале фразы с заглавной. Одиночные сокращения (NWS) не трогаем."""
-    parts = re.split(r"([^\W\d_]+)", s)  # нечётные элементы — слова
+    """Lowercases runs of two or more ALL-CAPS words, keeping a capital at the start of a sentence. Single acronyms
+    (NWS) stay."""
+    parts = re.split(r"([^\W\d_]+)", s)  # odd items are the words
     i = 1
     while i < len(parts):
         j = i
@@ -53,7 +55,7 @@ def fix_caps(s):
                 parts[i] = parts[i][:1].upper() + parts[i][1:]
         i = j + 2
     return "".join(parts)
-CAP_MAX_FETCH = 6      # сколько CAP-файлов читать за запуск
+CAP_MAX_FETCH = 6  # max CAP files to read per run
 
 
 SAFE_XML = re.compile(rb"<!(DOCTYPE|ENTITY)", re.I)
@@ -76,7 +78,7 @@ def xtext(e, name):
 
 
 def safe_xml(data):
-    """Внешние сущности и «бомбы» не разбираем; XML в UTF-16/32 (в нём байтовая проверка бессильна) отвергаем."""
+    """Rejects external entities and entity bombs, and XML in UTF-16/32, where the byte check would not work."""
     if SAFE_XML.search(data) or b"\x00" in data[:8] or data[:2] in (b"\xff\xfe", b"\xfe\xff"):
         raise ValueError("unsafe xml")
     return data

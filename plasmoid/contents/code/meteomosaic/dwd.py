@@ -1,4 +1,4 @@
-"""Предупреждения Германии прямо от DWD (21 КБ сжатого вместо 4 МБ у MeteoAlarm)."""
+"""German weather warnings directly from DWD (21 KB instead of 4 MB from MeteoAlarm)."""
 import hashlib
 import json
 import os
@@ -15,8 +15,8 @@ from .net import MAX_FEED, feed_url_ok, fetch_raw, net_timeout, open_checked, re
 
 
 def geo_add_kreis(g):
-    """Город rp5 в Германии: немецкие названия места и района (Kreis) для ленты DWD — геокодер Open-Meteo по названию
-    города (координаты не уходят), ближайший пункт в 30 км. Сбой — без района (останется совпадение по названию города)."""
+    """German names of the place and its district (Kreis) for an rp5 city: Open-Meteo geocoder by city name (no
+    coordinates sent), nearest place within 30 km. On failure only the city name is matched."""
     try:
         q = urllib.parse.urlencode({"name": g["place"][:80], "count": 10, "format": "json", "language": "de"})
         best = None
@@ -26,19 +26,20 @@ def geo_add_kreis(g):
             d = haversine(g["lat"], g["lon"], float(it["latitude"]), float(it["longitude"]))
             if d <= 30 and (best is None or d < best[0]):
                 best = (d, it)
-        # ничего не нашлось — запоминаем пустые (не спрашивать снова); при сбое ключей нет — спросим в следующий раз
-        g["admin2_de"] = clean_text(best[1].get("admin3"), 80) if best else ""  # Kreis — admin3 (admin2 — округ)
+        # nothing found: store empty values to avoid asking again; after a failure the keys stay absent and the next run
+        # retries
+        g["admin2_de"] = clean_text(best[1].get("admin3"), 80) if best else ""  # Kreis is admin3 (admin2 is Regierungsbezirk)
         g["place_de"] = clean_text(best[1].get("name"), 80) if best else ""
     except Exception as e:
         print("kreis lookup error:", short_error(e), file=sys.stderr)
 
 
-# Лента warnapp DWD — все районы (Kreise) Германии одним файлом, с Last-Modified: повторный запрос с If-Modified-Since
-# при отсутствии изменений даёт пустой ответ 304. Тексты только на немецком. «Quelle: Deutscher Wetterdienst».
+# The DWD warnapp feed covers all districts in one file and supports If-Modified-Since. Texts are in German only.
+# Attribution: "Quelle: Deutscher Wetterdienst".
 DWD_URL = "https://www.dwd.de/DWD/warnungen/warnapp/json/warnings.json"
 DWD_CACHE = os.path.join(CACHE_DIR, "dwd.json")
 DWD_SITE = "https://www.dwd.de/DE/wetter/warnungen/warnWetter_node.html"
-DWD_WORDS = [  # событие DWD (нем.) → тип; порядок важен
+DWD_WORDS = [  # DWD event (German) → type; order matters
     ("thunder", r"gewitter|hagel|tornado"), ("fog", r"nebel"), ("heat", r"hitze|uv"), ("flood", r"tauwetter"),
     ("snow", r"gl[aä]tte|glatteis|schnee|schneeverweh|frost.*gl"), ("cold", r"frost|k[aä]lte"),
     ("rain", r"regen"), ("wind", r"sturm|orkan|b[oö]en|wind"),
@@ -55,14 +56,14 @@ def dwd_type(event):
 
 
 def kreis_tokens(name):
-    """Значимые слова названия района: «Landkreis Görlitz» → {goerlitz}; умлауты — как в DWD (ö → o)."""
+    """Significant words of a district name: "Landkreis Görlitz" → {goerlitz}; umlauts are written as in DWD data."""
     n = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
     n = KREIS_NOISE.sub(" ", n)
     return {w for w in re.split(r"[^a-z0-9]+", n) if len(w) > 2}
 
 
 def dwd_feed(now):
-    """Лента DWD с кэшем на диске: если с прошлого раза не менялась — ответ 304, берём сохранённую."""
+    """DWD feed cached on disk; a 304 answer means the cached copy is current."""
     cache = read_old(DWD_CACHE) or {}
     headers = {"User-Agent": USER_AGENT, "Accept": "*/*", "Accept-Encoding": "gzip"}
     if cache.get("last_modified") and cache.get("data") is not None:
@@ -85,7 +86,7 @@ def dwd_feed(now):
 
 
 def dwd_alerts(geo, cfg, now):
-    """Районы DWD, к которым относится место: по названию района (Kreis, admin2) и самого места."""
+    """DWD districts of a place, matched by the district (admin2) and place names."""
     want = set()
     for n in (geo.get("admin2_de"), geo.get("place_de"), geo.get("place")) + tuple(cfg.get("alert_area", [])):
         want |= kreis_tokens(n)
@@ -103,9 +104,9 @@ def dwd_alerts(geo, cfg, now):
             if (end is not None and end < ts) or (start is not None and start > ts + 48 * 3600):
                 continue
             lvl = int(w.get("level") or 0)
-            lvl = 1 if lvl <= 2 else (2 if lvl == 3 else 3)  # DWD: 2 — желтый, 3 — оранжевый, 4–5 — красный
+            lvl = 1 if lvl <= 2 else (2 if lvl == 3 else 3)  # DWD levels: 2 yellow, 3 orange, 4-5 red
             key = (w.get("event"), w.get("start"), w.get("end"))
-            if key in seen:  # одно и то же предупреждение для соседних районов
+            if key in seen:  # the same warning for neighbouring districts
                 continue
             seen.add(key)
             ident = hashlib.sha1(("%s|%s|%s|%s" % (cell, w.get("event"), w.get("start"), w.get("end"))).encode()).hexdigest()[:16]

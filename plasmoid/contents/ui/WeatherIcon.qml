@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 
-// Значок погоды. «Пасмурно» и «гроза» в Breeze тёмно-серые и на тёмном фоне теряются — там они чуть светлее.
+// Weather icon. The dark grey "overcast" and "storm" icons of Breeze are lightened on dark backgrounds.
 Kirigami.Icon {
     id: icon
     readonly property bool dim: Kirigami.Theme.backgroundColor.hslLightness < 0.4 && /^weather-(overcast|many-clouds|storm)/.test(String(source))

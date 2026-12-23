@@ -1,4 +1,4 @@
-"""Проверка точности: второй источник — модели Open-Meteo (ECMWF, ICON, GFS)."""
+"""Accuracy check: Open-Meteo models (ECMWF, ICON, GFS) as additional sources."""
 import hashlib
 import json
 import os
@@ -10,20 +10,19 @@ from .common import (
 from .net import fetch_raw, is_offline, retry_after, short_error
 
 
-# Только с согласия пользователя (verify_models): в api.open-meteo.com уходят координаты города (до сотых, ~1 км) и IP.
-# Два запроса в сутки на город (по 1,5 из 10 000 бесплатных в сутки на IP): утром, в момент снимка rp5, и вечером
-# для подсказки на завтра (record_evening). Утренний снимок — вместе с rp5, чтобы
-# сравнивать прогнозы, выпущенные к одному времени. Данные CC BY 4.0: «Weather data by Open-Meteo.com».
+# Requires consent (verify_models): coordinates (0.01°, about 1 km) and the IP address are sent. Two requests a day per
+# city: in the morning together with the rp5 snapshot, so that the forecasts are of the same age, and in the evening for
+# the hint. Data CC BY 4.0: "Weather data by Open-Meteo.com".
 
 OM_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
           "&hourly=temperature_2m,precipitation&daily=temperature_2m_max,temperature_2m_min,precipitation_sum"
           "&models=%s&forecast_days=4&timezone=auto&timeformat=unixtime")
 OM_MODELS = (("ecmwf_ifs025", "om:ecmwf"), ("dwd_icon_seamless", "om:icon"), ("ncep_gfs_seamless", "om:gfs"))
 OM_STATE = os.path.join(VERIFY_DIR, "openmeteo_state.json")
-EVENING_HOUR = 18       # вечерний запрос к моделям — с 18:00 плюс сдвиг установки
-EVENING_SPREAD = 120    # мин
+EVENING_HOUR = 18  # evening model request: from 18:00 plus the installation's offset
+EVENING_SPREAD = 120  # minutes
 EVENING_FRESH = 3 * 3600
-OM_RETRY = 3600         # после сбоя: 1 ч → 2 → 4 → 6 ч
+OM_RETRY = 3600  # after a failure: 1 h → 2 → 4 → 6 h
 OM_RETRY_MAX = 6 * 3600
 
 
@@ -32,8 +31,8 @@ def _om_round(v):
 
 
 def parse_models(feed, now):
-    """Ответ Open-Meteo → {src: (points, days)}; точки в окне VERIFY_LEAD, дни — завтра и послезавтра.
-    Время ответа в unixtime → по часам компьютера (как и у rp5, см. record_verify)."""
+    """Open-Meteo answer → {src: (points, days)}; points within VERIFY_LEAD, days: tomorrow and the day after.
+    Unix times are converted to the computer's clock, as for rp5 (see record_verify)."""
     h, dl = feed.get("hourly") or {}, feed.get("daily") or {}
     offset = feed.get("utc_offset_seconds") or 0
     day1 = (now.date() + timedelta(days=1)).isoformat()
@@ -53,7 +52,7 @@ def parse_models(feed, now):
         tmax, tmin = dl.get("temperature_2m_max_" + model) or [], dl.get("temperature_2m_min_" + model) or []
         psum = dl.get("precipitation_sum_" + model) or []
         for i, ts in enumerate(dl.get("time") or []):
-            # дневные значения — по дате города (timezone=auto): полночь города + смещение
+            # daily values follow the city's date (timezone=auto): city midnight plus offset
             d = datetime.fromtimestamp(ts + offset, timezone.utc).date().isoformat()
             if d in (day1, day2) and i < len(tmax) and tmax[i] is not None:
                 days.append({"d": d, "tmax": _om_round(tmax[i]),
@@ -65,7 +64,7 @@ def parse_models(feed, now):
 
 
 def record_models(data, now):
-    """Раз в сутки — снимок прогнозов ECMWF/ICON/GFS рядом со снимком rp5 (в тот же forecasts.jsonl, поле src)."""
+    """Once a day saves ECMWF, ICON and GFS forecasts next to the rp5 snapshot (same forecasts.jsonl, src field)."""
     city, lat, lon = data.get("city"), data.get("lat"), data.get("lon")
     if lat is None or lon is None:
         return
@@ -73,7 +72,7 @@ def record_models(data, now):
     today = now.date().isoformat()
     rows = read_jsonl(fpath)
     if not any(x.get("city") == city and not x.get("src") and x.get("got", "")[:10] == today for x in rows):
-        return  # снимка rp5 за сегодня нет — ждём его, чтобы сравнивать одновременные прогнозы
+        return  # no rp5 snapshot today yet: wait for it so that the forecasts are of the same age
     if any(x.get("city") == city and str(x.get("src", "")).startswith("om:") and x.get("got", "")[:10] == today
            for x in rows):
         return
@@ -87,7 +86,8 @@ def record_models(data, now):
 
 
 def fetch_models(lat, lon, now):
-    """Запрос к Open-Meteo с паузой после сбоев → {src: (points, days)}; None — пауза или сон посреди запроса."""
+    """Open-Meteo request with a pause after failures → {src: (points, days)}; None during a pause or if the computer
+    slept."""
     st = read_old(OM_STATE) or {}
     ts = now.timestamp()
     if ts < (st.get("next_ts") or 0):
@@ -98,27 +98,28 @@ def fetch_models(lat, lon, now):
     except Exception as e:
         n = int(st.get("errors") or 0) + 1
         pause = max(min(OM_RETRY * 2 ** (n - 1), OM_RETRY_MAX), retry_after(e))
-        if not is_offline(e):  # «нет сети» паузу не включает
+        if not is_offline(e):  # being offline does not start a pause
             write_atomic(OM_STATE, {"errors": n, "next_ts": int(ts + pause), "error": short_error(e)})
         raise
     if st.get("errors"):
         write_atomic(OM_STATE, {"errors": 0, "next_ts": 0})
     if suspended_s() - slept > SLEEP_GAP:
-        return None  # время снимка уже неверно, повторим при следующем обновлении
+        return None  # the snapshot time is no longer valid; retry on the next update
     return parse_models(feed, now)
 
 
 def evening_start(city, now):
-    """Начало вечернего запроса: EVENING_HOUR плюс постоянный для этой установки сдвиг до двух часов, чтобы все
-    установки не обращались к сервису разом. Номер компьютера наружу не уходит — только сдвигает время."""
-    import uuid  # нужен раз в сутки
+    """Start of the evening request: EVENING_HOUR plus a fixed offset of up to two hours per installation, to spread
+    the load.
+    The machine id only determines the offset and is never sent."""
+    import uuid  # needed once a day
     shift = int(hashlib.sha256(("%s %s" % (city, uuid.getnode())).encode()).hexdigest(), 16) % EVENING_SPREAD
     return now.replace(hour=EVENING_HOUR, minute=0, second=0, microsecond=0) + timedelta(minutes=shift)
 
 
 def record_evening(extra, data, now):
-    """Раз в сутки вечером — прогноз rp5 и моделей на завтра к одному времени, для подсказки на завтра.
-    Отдельный файл: метрики точности по-прежнему считаются только по утренним снимкам."""
+    """Once every evening saves rp5 and model forecasts for tomorrow, for the hint.
+    A separate file: the accuracy metrics use morning snapshots only."""
     city, lat, lon = data.get("city"), data.get("lat"), data.get("lon")
     if not extra or lat is None or lon is None or now < evening_start(city, now):
         return
@@ -128,7 +129,7 @@ def record_evening(extra, data, now):
         return
     if any(x.get("city") == city and str(x.get("src", "")).startswith("om:") and now.timestamp() - x.get("ts", 0) < EVENING_FRESH
            for x in read_jsonl(os.path.join(VERIFY_DIR, "forecasts.jsonl"))):
-        return  # компьютер включили вечером: дневной снимок моделей и так свежий
+        return  # the computer was turned on in the evening: the daily snapshot is recent enough
     got = fetch_models(lat, lon, now)
     if not got:
         return

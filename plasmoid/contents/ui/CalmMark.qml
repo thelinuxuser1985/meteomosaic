@@ -1,7 +1,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// Штиль: кольцо с точкой, как на метеокартах. Того же цвета и размера, что WindArrow.
+// Calm wind: a ring with a dot, as on weather maps. Same colour and size as WindArrow.
 Item {
     property color fill: Kirigami.Theme.highlightColor
     width: Kirigami.Units.iconSizes.small

@@ -1,7 +1,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// Облако в стиле HumidityDrop: с каплями, когда идут осадки, и пустое, когда их нет.
+// A cloud in the style of HumidityDrop: with drops during precipitation, empty otherwise.
 Canvas {
     id: cloud
     property bool wet: false

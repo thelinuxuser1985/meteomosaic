@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Создаёт translations/review_<язык>.md — таблицы для проверки машинных переводов носителями языка.
-Источники: translations/drafts/<язык>.json и plasmoid/contents/lang/en.json (там же пояснения к строкам).
-Запуск: python3 -I tools/gen_review.py"""
+"""Creates translations/review_<language>.md: tables for native speakers to check machine translations.
+Sources: translations/drafts/<language>.json and plasmoid/contents/lang/en.json (including notes on the strings).
+Run: python3 -I tools/gen_review.py"""
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(path):

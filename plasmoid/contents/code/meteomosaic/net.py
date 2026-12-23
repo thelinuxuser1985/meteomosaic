@@ -1,4 +1,4 @@
-"""Сеть: загрузка с пределами размера, проверка адресов и переходов, разбор сбоев."""
+"""Network: size-limited downloads, address and redirect checks, error classification."""
 import errno
 import gzip
 import io
@@ -12,13 +12,13 @@ import urllib.request
 
 from .common import HOST_RE, MIN_INTERVAL, SITE_TO_ISO, USER_AGENT, ParseError
 
-ERROR_BACKOFF_MAX = 3600  # после сбоя пауза растёт 10 мин → 20 → 40 → 60 мин
-MAX_DOWNLOAD = 4 * 1024 * 1024    # предел ответа сайта (обычно ~30 КБ сжатого)
-MAX_HTML = 16 * 1024 * 1024       # предел после распаковки
+ERROR_BACKOFF_MAX = 3600  # pause after failures: 10 min → 20 → 40 → 60 min
+MAX_DOWNLOAD = 4 * 1024 * 1024  # limit for the received body
+MAX_HTML = 16 * 1024 * 1024  # limit after decompression
 
 
 class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
-    """Каждый переход по редиректу проходит ту же проверку адреса, что и первый запрос."""
+    """Every redirect passes the same address check as the first request."""
     def __init__(self, check):
         self.check = check
 
@@ -38,12 +38,12 @@ def rp5_url_ok(url):
         raise ValueError("redirect to a non-rp5 address")
 
 
-# Общий срок фазы предупреждений (в секундах монотонного времени); None — без общего срока.
+# Common deadline of the alert phase (monotonic time); None: no deadline.
 _deadline = None
 
 
 def set_deadline(seconds):
-    """Срок на все следующие запросы вместе; None — снять."""
+    """Sets a deadline for all following requests together; None clears it."""
     global _deadline
     _deadline = None if seconds is None else time.monotonic() + seconds
 
@@ -58,7 +58,7 @@ def net_timeout():
 
 
 def read_body(r, limit, limit_unpacked):
-    """Тело ответа с распаковкой gzip; больше предела (сжатым или распакованным) — ошибка."""
+    """Response body with gzip decompression; raises an error if either size limit is exceeded."""
     data = r.read(limit + 1)
     packed = r.headers.get("Content-Encoding") == "gzip"
     if packed and len(data) <= limit:
@@ -74,14 +74,15 @@ def fetch(url, lang):
         "User-Agent": USER_AGENT,
         "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "%s,en;q=0.5" % SITE_TO_ISO.get(lang, lang),
-        "Accept-Encoding": "gzip",  # 26 КБ вместо 514 КБ: быстрее и легче для сайта
+        "Accept-Encoding": "gzip",  # about 20 times less traffic
     })
     with open_checked(req, rp5_url_ok) as r:
         return read_body(r, MAX_DOWNLOAD, MAX_HTML).decode("utf-8", "replace"), r.geturl()
 
 
 def is_offline(e):
-    """Сети нет (DNS не отвечает, нет маршрута) — запрос до сайта не дошёл. Ответы сайта сюда не относятся."""
+    """True if offline (no DNS or no route), so the request never reached the site. Answers from the site do not
+    count."""
     if isinstance(e, urllib.error.HTTPError):
         return False
     if isinstance(e, urllib.error.URLError):
@@ -93,15 +94,15 @@ def is_offline(e):
 
 
 def retry_time(old):
-    """Когда после сбоя можно снова обращаться к сайту (unix-время); 0 — паузы нет."""
+    """Unix time when the site may be contacted again after a failure; 0: no pause."""
     if not old.get("error_ts") or old.get("offline"):
         return 0
     pause = min(MIN_INTERVAL * 2 ** max(int(old.get("error_count") or 1) - 1, 0), ERROR_BACKOFF_MAX)
-    return old["error_ts"] + max(pause, int(old.get("retry_after") or 0))  # сервис сам попросил подождать (429/503)
+    return old["error_ts"] + max(pause, int(old.get("retry_after") or 0))  # the service asked to wait (429/503)
 
 
 def retry_after(e):
-    """Сколько секунд просит подождать сам сервис (429/503, заголовок Retry-After, не больше суток); иначе 0."""
+    """Seconds the service asked to wait (429/503 with Retry-After, at most a day), otherwise 0."""
     if not isinstance(e, urllib.error.HTTPError) or e.code not in (429, 503):
         return 0
     try:
@@ -129,8 +130,8 @@ MAX_FEED = 8 * 1024 * 1024
 
 
 def feed_url_ok(url, any_host=False):
-    """Только https; свои ленты — с известных хостов; ленты каталога ВМО (any_host) — с любого публичного имени хоста
-    (не IP-адрес, не localhost, имя не должно указывать на частный, loopback или служебный адрес)."""
+    """Allows https only: known hosts for our own feeds; for WMO catalog feeds (any_host) any public host name, but no
+    IP addresses, localhost or names resolving to private, loopback or reserved addresses."""
     u = urllib.parse.urlsplit(url)
     host = (u.hostname or "").lower()
     if u.scheme != "https" or not host:
@@ -142,7 +143,7 @@ def feed_url_ok(url, any_host=False):
     if (host == "localhost" or "." not in host or re.fullmatch(r"[0-9.]+|[0-9a-f:]+", host)
             or host.endswith((".local", ".internal", ".lan"))):
         raise ValueError("feed host is not allowed")
-    import ipaddress  # нужен только здесь
+    import ipaddress  # needed only here
     try:
         infos = socket.getaddrinfo(host, u.port or 443, proto=socket.IPPROTO_TCP)
     except OSError:
@@ -154,8 +155,8 @@ def feed_url_ok(url, any_host=False):
 
 
 def fetch_raw(url, any_host=False, raw=False):
-    """HTTPS-загрузка с пределами размера и проверкой каждого перехода (см. feed_url_ok).
-    raw=True — вернуть байты (для XML: кодировку определяет сам разборщик)."""
+    """HTTPS download with size limits and a check of every redirect (see feed_url_ok).
+    raw=True returns bytes, so that an XML parser can detect the encoding."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*",
                                                "Accept-Encoding": "gzip"})
     with open_checked(req, lambda x: feed_url_ok(x, any_host), net_timeout()) as r:
@@ -168,7 +169,7 @@ def fetch_json(url):
 
 
 def head_size(url):
-    """Размер ленты по Content-Length (запрос HEAD, тело не скачивается); None — ленты нет или размер неизвестен."""
+    """Feed size from Content-Length (HEAD request); None if there is no feed or the size is unknown."""
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
     try:
         with open_checked(req, feed_url_ok, net_timeout()) as r:

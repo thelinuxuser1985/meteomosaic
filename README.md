@@ -1,13 +1,13 @@
-# Moldova Weather — a weather forecast you can check (KDE Plasma 6 widget)
+# MeteoMosaic — your weather, your sources (KDE Plasma 6 widget)
 
 Weather on your Plasma panel: now, hourly and for the week ahead, based on real weather stations
-(data from [rp5](https://rp5.md)). What sets it apart: **Moldova Weather checks itself** — every day it compares its 1- and
+(data from [rp5](https://rp5.md)). What sets it apart: **MeteoMosaic checks itself** — every day it compares its 1- and
 2-day forecasts with what the station actually measured and shows how accurate it has been over the last 30 days.
 Optionally it adds the ECMWF, ICON and GFS models to the check, so you can see which one works best where you live.
 
-Погодный виджет для KDE Plasma 6, который сам проверяет точность своего прогноза (русское описание ниже).
+MeteoMosaic — Ваша погода из Ваших источников. Погодный виджет для KDE Plasma 6, который сам проверяет точность своего прогноза (русское описание ниже).
 
-Moldova Weather is an independent project. It is not an official app of the weather service of Moldova and is not affiliated with
+MeteoMosaic is an independent project. It is not an official app of any weather service and is not affiliated with
 rp5, Open-Meteo or meteo.md. It works for places all over the world; for Moldova it can also show the national forecast (meteo.md).
 
 * Panel: icon + temperature (under the icon on a vertical panel).
@@ -41,13 +41,27 @@ rp5, Open-Meteo or meteo.md. It works for places all over the world; for Moldova
   bar under the hours they cover, a small dot on the panel icon and, optionally, a KDE notification (once per alert).
 * If rp5 is unreachable or the page layout changes, the widget keeps showing the last saved data with a warning.
 
+## Weather sources
+
+Choose the source that suits your place; the window always says where the data comes from.
+
+| Source | What it gives | Where |
+|---|---|---|
+| **rp5** (default) | weather stations, hourly and daily forecast, accuracy check | cities listed on rp5 |
+| **Open-Meteo** | weather models, hourly and daily forecast, chance of precipitation | worldwide |
+| **meteo.md** (extra line, not a main source yet) | official forecast for tomorrow | Moldova |
+
+**Your national service or a local station is missing?** Each main source is a separate module, so new ones can be added, provided the
+site's terms allow it. Ask for a source or write one: [CONTRIBUTING.md](CONTRIBUTING.md). There is no field in the settings for
+an arbitrary site: every source needs its own small module.
+
 ## How it works
 
 Everything is inside the widget package: the QML part and a Python script (`contents/code`, standard library only, one module
 per source). The widget starts the script every 30 minutes (Open-Meteo: once an hour) and right after sleep or login if the
 data is old; there are no background services. The script makes one gzip request for the city page, plus the station archive
-page once a day for the accuracy check, and writes `~/.cache/moldova-weather/data.json`; the widget reads the file only when it
-changes. Settings of the script: `~/.config/moldova-weather/config.json`.
+page once a day for the accuracy check, and writes `~/.cache/meteomosaic/data.json`; the widget reads the file only when it
+changes. Settings of the script: `~/.config/meteomosaic/config.json`.
 Parsing is language-independent (CSS classes, not words).
 
 ## Privacy: what is sent where
@@ -66,7 +80,7 @@ Parsing is language-independent (CSS classes, not words).
 * **United States only, and only if you allow it** (settings checkbox or the button in the popup): official NWS alerts are
   available per point, so the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.weather.gov`.
   Without the permission nothing is sent and official US alerts are not shown.
-* **Forecast accuracy check with weather models, only if you allow it** (off by default; settings → Forecast accuracy, or `moldova-weather --verify-models 1`):
+* **Forecast accuracy check with weather models, only if you allow it** (off by default; settings → Forecast accuracy, or `meteomosaic --verify-models 1`):
   every few hours the city's coordinates (rounded to ~1 km) and your IP address are sent to `api.open-meteo.com`: twice a day to save
   the ECMWF, ICON and GFS forecasts next to the rp5 forecast and compare them with the station, and every 3 hours for the chance
   of precipitation shown in tooltips. Weather data by
@@ -86,10 +100,10 @@ Parsing is language-independent (CSS classes, not words).
 
 Needs Plasma 6 and `python3` (no extra Python packages). Any of these, no sudo:
 
-    kpackagetool6 -t Plasma/Applet -i moldova-weather-1.0.plasmoid   # a ready package
-    ./install.sh                                              # from this folder; also adds the `moldova-weather` console command
+    kpackagetool6 -t Plasma/Applet -i meteomosaic-1.0.plasmoid   # a ready package
+    ./install.sh                                              # from this folder; also adds the `meteomosaic` console command
 
-Then: right-click panel → *Add Widgets* → "Moldova Weather". To update, use `-u` instead of `-i` (or run `./install.sh` again) and
+Then: right-click panel → *Add Widgets* → "MeteoMosaic". To update, use `-u` instead of `-i` (or run `./install.sh` again) and
 restart the shell: `systemctl --user restart plasma-plasmashell`. To remove: `./uninstall.sh`.
 To build the package: `python3 -I tools/build_package.py` (the file appears in `dist/`).
 
@@ -102,28 +116,28 @@ To build the package: `python3 -I tools/build_package.py` (the file appears in `
   are best-effort outside MeteoAlarm countries; this is not a replacement for official emergency channels.
 * **Time zone.** With rp5, the hourly strip, "today" and the forecast-based alerts use the clock of your computer. If the city you
   follow is in another time zone, these may be shifted by the difference. With Open-Meteo the hours are in the city's time.
-* **Forecast accuracy** (tooltip line and settings → Forecast accuracy; `moldova-weather --verify-report`; `~/.cache/moldova-weather/verify.json`): the forecasts for +24 and
+* **Forecast accuracy** (tooltip line and settings → Forecast accuracy; `meteomosaic --verify-report`; `~/.cache/meteomosaic/verify.json`): the forecasts for +24 and
   +48 h are compared with the rp5 weather station (which may stand outside the city) over the last 30 days; figures appear
   after 7 days of data. Days when the computer was off are skipped. Precipitation is judged from the station's reports at
-  observation times only, so a short shower between them can be missed. History: `~/.local/share/moldova-weather/verify/`.
+  observation times only, so a short shower between them can be missed. History: `~/.local/share/meteomosaic/verify/`.
 * After a failed request the script waits 10, 20, 40, then 60 minutes before asking rp5 again, so a broken page or a
   block does not turn into a flood of requests.
 * **Translations.** To add or correct a language, see [translations/README.md](translations/README.md); translators are
   credited in the project.
-* License: GPL-3.0-or-later.
+* License: GPL-3.0-or-later. How to take part: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## По-русски
 
-Moldova Weather показывает погоду на панели Plasma: сейчас, по часам и на неделю, по данным метеостанций (rp5).
+MeteoMosaic показывает погоду на панели Plasma: сейчас, по часам и на неделю, по данным метеостанций (rp5).
 Главное отличие — виджет каждый день сравнивает свой прогноз на завтра и послезавтра с замером станции и показывает
 точность за 30 дней; по желанию — и моделей ECMWF, ICON, GFS. Проект независимый: это не официальное приложение
-метеослужбы Молдовы, с rp5, Open-Meteo и meteo.md он не связан. Показывает погоду по всему миру, а для Молдовы — ещё и прогноз meteo.md.
+какой-либо метеослужбы, с rp5, Open-Meteo и meteo.md он не связан. Показывает погоду по всему миру, а для Молдовы — ещё и прогноз meteo.md.
 
 **Несколько источников в одном окне:** чего нет на одном сайте, виджет берёт с другого и подписывает, откуда. Прогноз и количество
 осадков — rp5, вероятность осадков — Open-Meteo, официальный прогноз на завтра для Молдовы — meteo.md. Подробности — при
 наведении на час, на день или на облачко в верхней карточке. Всё, кроме rp5, включается по желанию.
 
-Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → Moldova Weather. Настройки: ПКМ по виджету →
+Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → MeteoMosaic. Настройки: ПКМ по виджету →
 «Настроить»: город (список, выбор по странам или ссылка на страницу rp5 / номер страницы), язык, единицы, предупреждения.
 Нужны Plasma 6 и python3. Данные раз в 30 минут обновляет сам виджет; при сбое показываются последние сохранённые.
 
@@ -136,6 +150,10 @@ Moldova Weather показывает погоду на панели Plasma: се
 и на случай недоступности rp5. Место ищется по названию (геокодер Open-Meteo), прогноз — лучшая модель для региона, по
 времени города, раз в час. Выбор этого источника — согласие на отправку координат города (~1 км) и IP-адреса на
 api.open-meteo.com. Проверка точности работает только с rp5 (у Open-Meteo нет станции).
+
+**Свой источник.** Сейчас основным источником можно выбрать rp5 или Open-Meteo, для Молдовы дополнительно показывается прогноз meteo.md. Каждый
+основной источник — отдельный модуль, поэтому можно добавить и национальную метеослужбу, и сайт местной станции, если его условия
+это разрешают. Попросить источник или написать модуль самому: [CONTRIBUTING.md](CONTRIBUTING.md#по-русски). Вставить любой сайт прямо в настройках нельзя.
 
 Переводы на языки кроме русского и английского сделаны машиной. Если что-то звучит неправильно, сообщите (issue или правка):
 исправление будет внесено с указанием автора перевода.

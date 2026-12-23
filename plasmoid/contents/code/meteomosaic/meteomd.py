@@ -1,4 +1,4 @@
-"""Прогноз метеослужбы Молдовы (meteo.md): строка «Метеослужба» и сравнение точности."""
+"""Forecast of the national weather service of Moldova (meteo.md)."""
 import os
 import re
 import sys
@@ -12,24 +12,23 @@ from .dom import parse_html
 from .net import fetch_raw, is_offline, retry_after, short_error
 
 
-# Выключено по умолчанию; галочка в настройках видна, только если выбранный город в Молдове. Одна страница два раза в сутки
-# (~9 КБ, в ней все районы): утром — для сравнения точности (тогда на сайте ещё вчерашний выпуск), с 16:00 — свежий выпуск для
-# окна. О городе и месте ничего не передаётся: район определяется на компьютере, на странице любого района есть все остальные.
-# Прогноз только по дням (мин/макс и погода), без часов, поэтому в часовых метриках источника нет.
+# Off by default and offered only for cities in Moldova. One page containing all districts is loaded twice a day: in the
+# morning for the accuracy check and after 16:00 for the new issue. The district is chosen locally, so the location is
+# not disclosed. The forecast is daily only, so this source has no hourly metrics.
 
 SRC = "meteo.md"
 AMM_URL = "https://www.meteo.md/index.php/ru/weather/current-forecast/%d"
-PAGE_URL = "https://www.meteo.md/index.php/%s/weather/current-forecast/%d"  # страница района для человека
+PAGE_URL = "https://www.meteo.md/index.php/%s/weather/current-forecast/%d"  # district page for the user
 AMM_STATE = os.path.join(VERIFY_DIR, "meteomd_state.json")
-AMM_LOG = os.path.join(VERIFY_DIR, "meteomd.jsonl")  # все ответы целиком — для окна; метрики его не читают
-AMM_DAY_HOUR = 16        # второй запрос — с 16:00
-AMM_STALE_DAYS = 2      # выпуск старше — не показываем
-AMM_RETRY = 3 * 3600    # после сбоя; дальше 6 → 12 ч
+AMM_LOG = os.path.join(VERIFY_DIR, "meteomd.jsonl")  # full answers for the window; not used by the metrics
+AMM_DAY_HOUR = 16  # second request: from 16:00
+AMM_STALE_DAYS = 2  # older issues are not shown
+AMM_RETRY = 3 * 3600  # after a failure; then 6 → 12 h
 
 
-# Молдова в «хлебных крошках» rp5 на языках сайта
+# "Moldova" in rp5 breadcrumbs in all site languages
 MD_NAMES = ("Молдова", "Малдова", "Moldova", "Moldawien", "Moldavia", "Moldavie", "Moldávia", "مولدوفا", "摩尔多瓦")
-# номер района на meteo.md → (по-румынски, по-русски, главные города: широта, долгота)
+# meteo.md district number → (Romanian name, Russian name, main towns: latitude, longitude)
 DISTRICTS = {
     1761: ("Anenii Noi", "Новые Анены", (46.88, 29.23)), 1762: ("Bălți", "Бельцы", (47.76, 27.93)),
     1763: ("Basarabeasca", "Бессарабка", (46.33, 28.96)), 1764: ("Bender", "Бендеры", (46.83, 29.48)),
@@ -55,7 +54,7 @@ DISTRICTS = {
 
 
 def district(data, cfg):
-    """Номер района meteo.md для выбранного места: в Молдове — ближайший по координатам; другая страна — None."""
+    """meteo.md district for the place: the nearest one in Moldova, None for other countries."""
     if data.get("source") == OM_SOURCE:
         ours = (cfg.get("om_city") or {}).get("cc") == "MD"
     else:
@@ -67,14 +66,14 @@ def district(data, cfg):
 
 
 def parse_amm(text, pid, now):
-    """Страница прогноза → {issued, days: [{d, tmin, tmax, icon, text}]} для района pid. text — погода словами, по-русски."""
+    """Forecast page → {issued, days: [{d, tmin, tmax, icon, text}]} for district pid. The text is in Russian."""
     soup = parse_html(text)
     a = soup.find("a", href=re.compile(r"/weather/forecast/%d$" % pid))
     box = a.find_parent("li") if a else None
     if box is None:
         raise ParseError("meteo.md: no such district")
 
-    def to_date(s):  # «20.12» — год ближайший к сегодняшнему дню
+    def to_date(s):  # "20.12" has no year: take the one closest to today
         m = re.search(r"(\d{1,2})\.(\d{1,2})\b", s)
         if not m:
             return None
@@ -90,7 +89,7 @@ def parse_amm(text, pid, now):
     for li in box.select(".forecast-list ul > li"):
         d = to_date(li.select_one(".date").get_text(" ")) if li.select_one(".date") else None
         temp, img = li.select_one(".temp"), li.select_one(".icon img")
-        # классы min/max на сайте перепутаны, поэтому просто меньшее и большее
+        # min and max classes are swapped on the site, so the values themselves are compared
         ts = [int(x.replace("\u2212", "-")) for x in re.findall(r"([-\u2212]?\d+)\s*°", temp.get_text(" "))] if temp else []
         if d and ts and all(-50 <= x <= 55 for x in ts):
             icon = re.sub(r"(_white)?\.\w+$", "", (img.get("src") or "").rsplit("/", 1)[-1]) if img else ""
@@ -106,15 +105,16 @@ def parse_amm(text, pid, now):
 
 
 def record_amm(city, pid, now, history=True):
-    """Утром, после снимка rp5, — прогноз на завтра и послезавтра (в тот же forecasts.jsonl, src = amm); с 16:00 — ещё один
-    запрос, только для окна. Компьютер включили после 16:00 — хватает одного. history — ведётся ли проверка точности."""
+    """Morning: tomorrow and the day after, stored next to the rp5 snapshot (src = amm). After 16:00: one more request
+    for the window only.
+    history: whether the accuracy check is on."""
     fpath, today, ts = os.path.join(VERIFY_DIR, "forecasts.jsonl"), now.date().isoformat(), now.timestamp()
     seen = [int(x["got"][11:13]) for x in read_jsonl(AMM_LOG)
             if x.get("city") == city and x.get("place") == pid and x.get("got", "")[:10] == today]
     second = now.hour >= AMM_DAY_HOUR and not any(h >= AMM_DAY_HOUR for h in seen)
     if history:
         have = {x.get("src") for x in read_jsonl(fpath) if x.get("city") == city and x.get("got", "")[:10] == today}
-        history = None in have and "amm" not in have  # сравнивать можно только со снимком rp5 за этот же день
+        history = None in have and "amm" not in have  # comparable only with an rp5 snapshot of the same day
     if seen and not (history or second):
         return
     st = read_old(AMM_STATE) or {}
@@ -124,7 +124,7 @@ def record_amm(city, pid, now, history=True):
     try:
         res = parse_amm(fetch_raw(AMM_URL % pid), pid, now)
     except Exception as e:
-        if not is_offline(e):  # «нет сети» паузу не включает
+        if not is_offline(e):  # being offline does not start a pause
             n = int(st.get("errors") or 0) + 1
             write_atomic(AMM_STATE, {"errors": n, "next_ts": int(ts + max(min(AMM_RETRY * 2 ** (n - 1), 12 * 3600), retry_after(e))),
                                      "error": short_error(e)})
@@ -143,7 +143,7 @@ def record_amm(city, pid, now, history=True):
 
 
 def national_hint(city, pid, now):
-    """Строка «Метеослужба» в окне: {day, tmin, tmax, text, lang, src} на завтра из последнего ответа; нет свежего — None."""
+    """Tomorrow's forecast for the window: {day, tmin, tmax, text, lang, src}; None if there is no fresh issue."""
     rows = [x for x in read_jsonl(AMM_LOG) if x.get("city") == city and x.get("place") == pid]
     if not rows:
         return None
@@ -159,7 +159,7 @@ def national_hint(city, pid, now):
 
 
 def try_national(data, cfg, now):
-    """Новый выпуск для окна и для проверки точности, если пора; сбой не мешает погоде."""
+    """Loads a new issue when it is time. A failure does not affect the weather."""
     pid = district(data, cfg) if cfg.get("national") else None
     if pid is None:
         return
@@ -170,7 +170,8 @@ def try_national(data, cfg, now):
 
 
 def national_state(data, cfg, now):
-    """Для verify.json: можно ли предложить прогноз метеослужбы этому месту, включён ли он и что обещает на завтра."""
+    """For verify.json: whether the national forecast is available for the place, enabled, and what it says about
+    tomorrow."""
     res, pid = {"national_on": bool(cfg.get("national"))}, district(data, cfg)
     if pid is not None:
         res["national_src"] = {"src": SRC, "place": DISTRICTS[pid][1 if data.get("lang") == "ru" else 0]}

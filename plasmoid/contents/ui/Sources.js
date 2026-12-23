@@ -1,11 +1,11 @@
 .pragma library
-// Источники погоды для окна и настроек. Сам источник — в contents/code/moldova_weather/sources/ (там же — как добавить новый).
-// id, prefix, every, station, chance должны совпадать со скриптом: сверяет tools/check_sources.py, поэтому список — строгий JSON.
-//   prefix  — начало ключа места в cityUrl; пусто — источник по умолчанию
-//   title   — подпись в окне;  tip, option — ключи текстов: подсказка к подписи, пункт в настройках
-//   every   — с: чаще скрипт не запрашивает;  poll — с: когда виджет запускает обновление (таймер — раз в минуту)
-//   station — есть замеры станции (проверка точности);  chance — вероятность осадков своя, а не от Open-Meteo
-//   picker  — выбор места в настройках: "rp5" (список, ссылка, обзор стран) или "search" (поиск по названию)
+// Weather sources for the window and the settings. The sources themselves are in contents/code/meteomosaic/sources/.
+// The list must stay strict JSON: tools/check_sources.py compares id, prefix, every, station and chance with the script.
+//   prefix  - start of the place key in cityUrl; empty for the default source
+//   title   - name in the window;  tip, option - text keys: tooltip of the name, item in the settings
+//   every   - minimum seconds between requests;  poll - seconds after which the widget starts an update
+//   station - has station observations (accuracy check);  chance - has its own chance of precipitation
+//   picker  - place selection in the settings: "rp5" (list, link, browse by country) or "search" (by name)
 var LIST = [
     { "id": "rp5", "prefix": "", "title": "rp5", "site": "https://rp5.md", "tip": "source", "option": "c_src_rp5",
       "every": 600, "poll": 1790, "station": true, "chance": false, "picker": "rp5" },
@@ -19,7 +19,7 @@ function byId(id) {
     return LIST[0]
 }
 
-// чей это ключ места (cityUrl)
+// source that owns a place key (cityUrl)
 function byPlace(place) {
     for (var i = 0; i < LIST.length; i++)
         if (LIST[i].prefix !== "" && String(place).indexOf(LIST[i].prefix) === 0) return LIST[i]

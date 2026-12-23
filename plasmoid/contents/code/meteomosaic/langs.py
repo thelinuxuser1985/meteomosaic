@@ -1,4 +1,4 @@
-"""Языки: файлы переводов и их проверка."""
+"""Languages: translation files and their validation."""
 import json
 import os
 import re
@@ -7,28 +7,30 @@ import unicodedata
 
 from .common import DATA_HOME, DEFAULT_LANG
 
-USER_LANG_DIR = os.path.join(DATA_HOME, "moldova-weather", "lang")
+USER_LANG_DIR = os.path.join(DATA_HOME, "meteomosaic", "lang")
 LANG_MAX_BYTES = 256 * 1024
 LANG_MAX_STR = 1000
 
-# языки сайта (суффикс в адресе /НОМЕР/код); языки самого виджета — файлы переводов, см. ui_lang() и page_lang()
+# rp5 site languages (suffix in /NUMBER/code). The widget's own languages are translation files, see ui_lang() and
+# page_lang().
 SITE_LANGS = {"ru", "ua", "be", "ro", "en", "de", "es", "fr", "pt", "tr", "ar", "cn"}
 LOCALE_TO_SITE = {"uk": "ua", "zh": "cn"}
 
 
 def norm_lang(code):
-    """Код локали (ru_RU, uk_UA.UTF-8, zh-CN, pl) или код языка -> код языка виджета ("" — не похоже на код)."""
+    """Locale (ru_RU, uk_UA.UTF-8, zh-CN, pl) or language code → widget language code; "" if it does not look like
+    one."""
     c = re.split(r"[_.@-]", (code or "").strip().lower())[0]
     return LOCALE_TO_SITE.get(c, c) if re.fullmatch(r"[a-z]{2,3}", c) else ""
 
 
 def package_lang_dir():
-    """Папка переводов виджета: contents/lang рядом с contents/code."""
+    """Bundled translations: contents/lang next to contents/code."""
     return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "lang"))
 
 
 def lang_files(folder):
-    """Код языка → файл перевода в папке (по имени: pl.json, uk.json)."""
+    """Language code → translation file in a folder, by file name (pl.json, uk.json)."""
     try:
         names = sorted(os.listdir(folder))[:100] if folder else []
     except OSError:
@@ -42,8 +44,9 @@ def lang_files(folder):
 
 
 def read_lang(path, ref=None, notes=None):
-    """Файл перевода → словарь только из известных полей. Файл могли скачать из интернета, поэтому берём лишь
-    простой текст: разметка, чужие ключи и строки с потерянными {подстановками} отбрасываются (notes — почему)."""
+    """Translation file → dict with known fields only. The file may come from the internet, so only plain text is
+    accepted: markup, unknown keys and strings with missing {placeholders} are dropped, and notes lists the
+    reasons."""
     notes = [] if notes is None else notes
     with open(path, "rb") as f:
         raw = f.read(LANG_MAX_BYTES + 1)
@@ -65,7 +68,7 @@ def read_lang(path, ref=None, notes=None):
         return None
 
     def table(key):
-        src, known, res = d.get(key), (ref or {}).get(key) or None, {}  # нет эталона — не сверяем
+        src, known, res = d.get(key), (ref or {}).get(key) or None, {}  # no reference to compare with
         if not isinstance(src, dict):
             if src is not None:
                 notes.append("%s: must be an object" % key)
@@ -115,7 +118,7 @@ _langs = {}
 
 
 def lang_data(lang):
-    """Перевод языка: файл из пакета, поверх него — файл пользователя."""
+    """Translation for a language: the bundled file overridden by the user's file."""
     if lang not in _langs:
         res = {"strings": {}, "weather": {}}
         ref = lang_data("en") if lang != "en" else None
@@ -135,7 +138,7 @@ def lang_data(lang):
 
 
 def user_langs():
-    """Переводы из папки пользователя — для виджета (сам он файлы JSON читать не может)."""
+    """The user's translations for the widget, which cannot read JSON files itself."""
     out = {}
     for lang in lang_files(USER_LANG_DIR):
         d = lang_data(lang)
@@ -147,7 +150,7 @@ def user_langs():
 
 
 def check_lang(path):
-    """`--check-lang`: что не так с файлом перевода и чего в нём не хватает. Код возврата 0 — замечаний нет."""
+    """--check-lang: problems and missing strings of a translation file. Exit code 0 means none."""
     notes, en = [], lang_data("en")
     try:
         d = read_lang(path, en, notes)
@@ -170,7 +173,7 @@ def check_lang(path):
 
 
 def ui_lang(code):
-    """Код локали или языка → язык виджета; перевода нет — английский."""
+    """Locale or language code → widget language, English if there is no translation."""
     c = norm_lang(code)
     if c in ("ru", "en") or c in lang_files(package_lang_dir()) or c in lang_files(USER_LANG_DIR):
         return c
@@ -178,7 +181,7 @@ def ui_lang(code):
 
 
 def page_lang(lang):
-    """Язык страниц rp5 для языка виджета: если сайта на нём нет, берём английскую страницу."""
+    """rp5 page language for a widget language, English if the site does not have it."""
     return lang if lang in SITE_LANGS else DEFAULT_LANG
 
 

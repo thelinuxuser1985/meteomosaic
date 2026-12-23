@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Сверяет источники погоды в скрипте (moldova_weather/sources) и в виджете (ui/Sources.js): состав, порядок, сроки, приставки,
-тексты. Запуск: python3 -I tools/check_sources.py"""
+"""Compares the weather sources of the script (meteomosaic/sources) and the widget (ui/Sources.js): list, order,
+intervals, prefixes and texts. Run: python3 -I tools/check_sources.py"""
 import json
 import os
 import re
@@ -10,8 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENTS = os.path.join(ROOT, "plasmoid", "contents")
 sys.dont_write_bytecode = True
 sys.path.append(os.path.join(CONTENTS, "code"))
-from moldova_weather.sources import SOURCES  # noqa: E402
-from moldova_weather.sources.base import Source  # noqa: E402
+from meteomosaic.sources import SOURCES  # noqa: E402
+from meteomosaic.sources.base import Source  # noqa: E402
 
 with open(os.path.join(CONTENTS, "ui", "Sources.js"), encoding="utf-8") as f:
     ui = json.loads(re.search(r"^var LIST = (\[.*?^\])", f.read(), re.S | re.M).group(1))

@@ -1,5 +1,4 @@
-// Варианты настройки точками, чтобы все были видны сразу: в одну строку, если помещаются по ширине,
-// иначе в два ряда, а длинные подписи — столбиком.
+// Radio buttons for a setting: one row if they fit the width, otherwise two rows, and a column for long labels.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -15,7 +14,7 @@ GridLayout {
     columnSpacing: Kirigami.Units.largeSpacing * 2
     rowSpacing: 0
     columns: 1
-    // при нескольких рядах подпись настройки — напротив первого, а не посередине
+    // with several rows, align the label with the first one
     Kirigami.FormData.labelAlignment: columns < items.length ? Qt.AlignTop : Qt.AlignVCenter
 
     function fit() {
@@ -43,7 +42,7 @@ GridLayout {
             onClicked: group.picked(modelData.value)
             onImplicitWidthChanged: Qt.callLater(group.fit)
             Component.onCompleted: Qt.callLater(group.fit)
-            // Binding, а не checked: … — щелчок по соседней точке не должен рвать связь со значением
+            // Binding instead of "checked: …": clicking another button must not break the binding
             Binding {
                 target: button
                 property: "checked"

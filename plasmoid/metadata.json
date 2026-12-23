@@ -20,9 +20,9 @@
         "Description[uk]": "Прогноз погоди, що сам перевіряє свою точність: метеостанції, попередження, режим подорожей",
         "Description[zh_CN]": "会自我检验准确度的天气预报：气象站数据、预警、旅行模式",
         "Icon": "weather-few-clouds",
-        "Id": "org.iura.truecast",
+        "Id": "io.github.thelinuxuser85.meteomosaic",
         "License": "GPL-3.0-or-later",
-        "Name": "Moldova Weather",
+        "Name": "MeteoMosaic",
         "Version": "1.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

@@ -1,4 +1,4 @@
-"""Настройки (~/.config/moldova-weather/config.json)."""
+"""Settings (~/.config/meteomosaic/config.json)."""
 import json
 import os
 import re
@@ -8,13 +8,12 @@ from .common import CONFIG_DIR, HOST_RE, RP5_DOMAINS, write_atomic
 from .langs import env_lang, ui_lang
 
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
-OLD_CITY_PATH = os.path.join(CONFIG_DIR, "city.txt")
 OM_SOURCE = "openmeteo"
 ALERT_SOURCES = ("ma", "quake", "fc")
 
 
 def normalize_url(text):
-    """Приводит ввод (номер или ссылка на rp5) к безопасному https-адресу. Чужие хосты отклоняются."""
+    """Converts input (a number or an rp5 link) to a safe https address. Other hosts are rejected."""
     t = (text or "").strip()
     if not t:
         raise ValueError("empty address")
@@ -39,16 +38,11 @@ def load_config():
         if not isinstance(cfg, dict):
             cfg = {}
     except (OSError, ValueError):
-        # перенос из прежнего формата (city.txt)
-        try:
-            with open(OLD_CITY_PATH, encoding="utf-8") as f:
-                cfg["city"] = f.read().strip()
-        except OSError:
-            pass
+        pass
     try:
         city = normalize_url(cfg.get("city", ""))
     except (ValueError, TypeError, AttributeError):
-        city = ""  # город не выбран
+        city = ""  # no city chosen
     lang = ui_lang(cfg["lang"]) if isinstance(cfg.get("lang"), str) and cfg["lang"] else env_lang()
     src = cfg.get("alert_sources")
     src = [x for x in src if x in ALERT_SOURCES] if isinstance(src, list) else list(ALERT_SOURCES)
@@ -59,13 +53,13 @@ def load_config():
         om = dict(om, lat=float(om["lat"]), lon=float(om["lon"])) if isinstance(om, dict) else None
     except (KeyError, TypeError, ValueError):
         om = None
-    from .sources import by_name  # здесь, а не вверху: источникам самим нужны настройки
+    from .sources import by_name  # imported here because the sources themselves import this module
     source = by_name(cfg.get("source")).name
     return {"city": city, "lang": lang, "source": source, "om_city": om, "alert_sources": src, "alert_area": area,
             "alert_precise": cfg.get("alert_precise") is True,
             "verify": cfg.get("verify") is not False,
             "verify_models": cfg.get("verify_models") is True,
-            "national": cfg.get("national") is True or isinstance(cfg.get("verify_amm"), dict),  # verify_amm — прежнее имя
+            "national": cfg.get("national") is True,
             "auto_location": cfg.get("auto_location") is True}
 
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Однократно: получить номера городов для списка (по одному запросу с паузой 2 с).
+# Gets the city numbers for the preset list, one request every 2 seconds.
 cd "$(dirname "$0")/.."
 : > tools/preset_ids.tsv
 while IFS="$(printf '\t')" read -r name url; do

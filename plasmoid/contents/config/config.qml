@@ -2,7 +2,7 @@ import QtQuick
 import org.kde.plasma.configuration
 import "../ui/Strings.js" as S
 
-// Настройки разбиты на страницы бокового меню (подписи — на языке системы).
+// Pages of the settings dialog; their titles follow the system language.
 ConfigModel {
     id: model
     readonly property string lang: S.siteLang(Qt.locale().name)

@@ -1,4 +1,4 @@
-// Команда запуска скрипта: он лежит в этом же пакете (contents/code), отдельно ничего ставить не нужно.
+// Command that starts the bundled script (contents/code).
 import QtQuick
 
 QtObject {

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 
-// Линейные значки подсказки на завтра (ok, doubt, umbrella).
+// Line icons for the tomorrow hint (ok, doubt, umbrella).
 Item {
     id: mark
     property string kind: "ok"

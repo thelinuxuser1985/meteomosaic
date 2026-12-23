@@ -1,4 +1,4 @@
-"""Проверка точности: сравнение прогнозов с замерами станции, метрики и подсказка на завтра."""
+"""Accuracy check: forecasts against station observations, metrics and the hint for tomorrow."""
 import os
 import re
 import sys
@@ -18,7 +18,7 @@ def try_verify(extra, data, cfg, now):
         return
     try:
         record_verify(extra, data, now)
-    except Exception as e:  # история точности не должна ломать обновление погоды
+    except Exception as e:  # the accuracy history must not break the weather update
         print("verify error:", short_error(e), file=sys.stderr)
     try:
         record_archive(extra, data, now)
@@ -28,27 +28,27 @@ def try_verify(extra, data, cfg, now):
         try:
             record_models(data, now)
             record_evening(extra, data, now)
-        except Exception as e:  # сбой Open-Meteo не мешает ни погоде, ни истории rp5
+        except Exception as e:  # an Open-Meteo failure affects neither the weather nor the rp5 history
             print("verify models error:", short_error(e), file=sys.stderr)
 AMM_WET = re.compile(r"rain|snow|sleet|shower|drizzle|hail|storm|thunder")
 AMM_DRY = re.compile(r"cloud|clear|sun|fog|mist|haze|wind")
 
 
-# Эталон — замер станции rp5 (observations.jsonl). Прогнозная точка сравнивается с замером в пределах ±30 мин;
-# заблаговременность 12–36 ч → «+24», 36–60 ч → «+48». Нет замеров (компьютер выключен) — точка пропускается.
-# Осадки — по дням (завтра → «+24», послезавтра → «+48»): «были», если хоть один замер дня сообщает об осадках,
-# «не было» — только если за день есть не меньше VERIFY_DAY_OBS замеров без осадков и ими проверены часы, на которые
-# осадки обещал хоть один источник (иначе ночной снег при выключенном компьютере считался бы ложной тревогой). Это приближение: станция видит
-# погоду лишь в сроки наблюдений (явления «в срок или за последний час»), короткий дождь между сроками может не попасть.
+# Reference: rp5 station observations (observations.jsonl). A forecast point is compared with an observation within ±30
+# min; a lead time of 12-36 h counts as "+24", 36-60 h as "+48". Points without an observation are skipped.
+# Precipitation is judged per day: "yes" if any observation reports it; "no" only with at least VERIFY_DAY_OBS dry
+# observations that cover the hours for which any source forecast precipitation. This is an approximation: a short
+# shower between observation times can be missed.
 
 VERIFY_OUT = os.path.join(CACHE_DIR, "verify.json")
-VERIFY_WINDOW = 30      # дней в метриках
-VERIFY_MIN_DAYS = 7     # меньше — метрики не показываем («собираю данные: N из 7 дней»)
-WET_COVER = 0.75        # доля часов обещанных осадков, которую надо проверить замерами, чтобы сказать «не было»
-VERIFY_DAY_OBS = 4      # замеров за день, чтобы считать «осадков не было»
-VERIFY_HIT = 2.0        # °C: «попадание»
-OM_PRECIP_MM = 0.3      # мм за сутки: модель обещает осадки
-# Корни слов об осадках в описании явлений на станции (12 языков сайта). «Гроза», «туман», «метель» — не осадки.
+VERIFY_WINDOW = 30  # days used for the metrics
+VERIFY_MIN_DAYS = 7  # with fewer days the metrics are not shown
+WET_COVER = 0.75  # share of the forecast wet hours that must be covered by observations to say "no precipitation"
+VERIFY_DAY_OBS = 4  # dry observations per day needed to say "no precipitation"
+VERIFY_HIT = 2.0  # °C: counts as a hit
+OM_PRECIP_MM = 0.3  # mm per day: the model forecasts precipitation
+# Stems of precipitation words in station reports (12 site languages). Thunderstorm, fog and blowing snow are not
+# precipitation.
 PRECIP_WORDS = {
     "ru": ("дожд", "снег", "морос", "ливн", "град", "крупа", "осадк"),
     "ua": ("дощ", "сніг", "мряк", "злив", "град", "крупа", "опад"),
@@ -69,7 +69,7 @@ PRECIP_NEG = ("без осадк", "осадками или без", "без о�
 
 
 def obs_precip(text, lang):
-    """Сообщает ли замер станции об осадках: True/False; None — язык без словаря или текста нет."""
+    """Whether an observation reports precipitation; None if there is no text or no dictionary for the language."""
     words = PRECIP_WORDS.get(lang)
     if not words or not text:
         return None
@@ -78,12 +78,12 @@ def obs_precip(text, lang):
     for m in WIND_TAIL.finditer(text):
         last = m
     if last is not None:
-        tail = text[last.end():]  # явления — после ветра; до него облачность, давление, влажность
+        tail = text[last.end():]  # phenomena follow the wind; cloud cover, pressure and humidity come before it
     low = tail.lower()
     if any(n in low for n in PRECIP_NEG):
         return False
     for w in words:
-        if lang == "tr" and len(w) <= 4:  # «kar», «dolu» — только целым словом (не «karışık», «dolum»)
+        if lang == "tr" and len(w) <= 4:  # "kar" and "dolu" only as whole words (not "karışık", "dolum")
             if re.search(r"(?<!\w)%s(?!\w)" % w, low):
                 return True
         elif w in low:
@@ -114,7 +114,7 @@ def forecast_precip(day, src):
 
 
 def _wet_hours(fc):
-    """День → часы (unix), на которые хоть один источник накануне или за два дня обещал осадки."""
+    """Day → hours (unix time) for which any source forecast precipitation one or two days ahead."""
     out = {}
     for rec in fc:
         src = rec.get("src") or "rp5"
@@ -128,7 +128,8 @@ def _wet_hours(fc):
 
 
 def day_facts(fc, obs):
-    """Осадки по дням: день → (были / не было / None — мало замеров, число замеров). obs — после unique_obs."""
+    """Precipitation by day: day → (True / False / None if there are too few observations, number of observations).
+    obs: output of unique_obs()."""
     wet, days, doubt = _wet_hours(fc), {}, set()
     for x in obs:
         d, lang = str(x.get("t", ""))[:10], x.get("lang", "")
@@ -137,13 +138,13 @@ def day_facts(fc, obs):
                 continue
             p = bool(obs_precip(x.get("ww", ""), lang))
             if obs_precip(x.get("w1", ""), lang) or obs_precip(x.get("w2", ""), lang):
-                # W1/W2 — погода между сроками: за 6 ч в 00, 06, 12, 18 UTC, иначе за 3 ч
+                # W1/W2 describe the weather since the previous term: 6 h at 00, 06, 12, 18 UTC, otherwise 3 h
                 start = x["ts"] - (6 if x["ts"] % 21600 == 0 else 3) * 3600
                 first = datetime.fromtimestamp(start).astimezone().date().isoformat()
                 if first == d:
                     p = True
                 else:
-                    doubt |= {first, d}  # до или после полуночи — неизвестно: «не было» сказать нельзя
+                    doubt |= {first, d}  # before or after midnight is unknown, so "no" cannot be claimed
         else:
             p = obs_precip(x.get("text", ""), lang)
         if p is not None:
@@ -161,7 +162,7 @@ def day_facts(fc, obs):
 
 
 def day_extremes(obs):
-    """День → (мин, макс) по замерам станции; мин — только если есть замер в 3–8 ч, макс — в 12–16 ч (иначе None)."""
+    """Day → (min, max) from observations; min needs one at 3-8 h, max one at 12-16 h, otherwise None."""
     days = {}
     for x in obs:
         t = datetime.fromtimestamp(x["ts"]).astimezone()
@@ -171,7 +172,7 @@ def day_extremes(obs):
 
 
 def compute_verify(city, now):
-    """Шаги 3–4: сравнение снимков прогноза с замерами станции и метрики за VERIFY_WINDOW дней по каждому источнику."""
+    """Compares forecast snapshots with observations: metrics per source for the last VERIFY_WINDOW days."""
     fc = [x for x in read_jsonl(os.path.join(VERIFY_DIR, "forecasts.jsonl")) if x.get("city") == city]
     obs = [x for x in read_jsonl(os.path.join(VERIFY_DIR, "observations.jsonl"))
            if x.get("city") == city and isinstance(x.get("temp"), (int, float)) and x.get("ts")]
@@ -181,7 +182,7 @@ def compute_verify(city, now):
     by_ts = {int(x["ts"]): x for x in obs}
     facts, extremes = day_facts(fc, obs), day_extremes(obs)
 
-    acc = {}  # src → bucket → списки
+    acc = {}  # src → bucket → lists
     seen = set()
     for rec in sorted(fc, key=lambda x: x.get("ts", 0)):
         src = rec.get("src") or "rp5"
@@ -197,7 +198,7 @@ def compute_verify(city, now):
             if ts < edge or ts > nowts or not isinstance(p.get("temp"), (int, float)):
                 continue
             k = _bucket((ts - got) / 3600)
-            if k is None or (src, k, ts) in seen:  # на одну точку — один (самый ранний) снимок
+            if k is None or (src, k, ts) in seen:  # one snapshot per point: the earliest
                 continue
             o = by_ts.get(int(ts)) or by_ts.get(int(ts) - 1800) or by_ts.get(int(ts) + 1800)
             if o is None:
@@ -212,7 +213,7 @@ def compute_verify(city, now):
                 k = {1: "24", 2: "48"}.get((datetime.fromisoformat(d).date() - got_date).days)
             except (TypeError, ValueError):
                 continue
-            # день сравниваем, только когда он прошёл, и не старше окна
+            # only past days within the window are compared
             if (k is None or d >= now.date().isoformat() or point_ts(d, 0) < edge
                     or (src, k, "day", d) in seen):
                 continue
@@ -240,7 +241,7 @@ def compute_verify(city, now):
                          hit2=round(sum(abs(x) <= VERIFY_HIT for x in e) / len(e), 3))
             if v["pr"]:
                 m.update(precip_n=len(v["pr"]), precip_ok=round(sum(v["pr"]) / len(v["pr"]), 3))
-            for key in ("tmin", "tmax"):  # ошибка ночного минимума и дневного максимума
+            for key in ("tmin", "tmax"):  # errors of the night minimum and the day maximum
                 if v[key]:
                     m.update({key + "_n": len(v[key]), key + "_mae": round(sum(v[key]) / len(v[key]), 2)})
             res[k] = m
@@ -253,11 +254,11 @@ def compute_verify(city, now):
             "hit_c": VERIFY_HIT, "best": best, "sources": out}
 
 
-# Подсказка на завтра: насколько верить прогнозу осадков rp5 — по согласию с моделями. Сам прогноз — тот, что сейчас
-# в виджете; модели — из сегодняшнего вечернего запроса, до него из утреннего снимка. Отдельных запросов не делает.
+# Hint for tomorrow: how far to trust the precipitation forecast, judged by agreement with the models. Uses today's
+# evening model request, or the morning snapshot before it; makes no requests of its own.
 
 def tomorrow_hint(data, now):
-    """{day, tmin, tmax, ptype, precip, yes (сколько моделей обещают осадки), models, ts}; нет данных — None."""
+    """{day, tmin, tmax, ptype, precip, yes (models forecasting precipitation), models, ts}; None without data."""
     city, day, today = data.get("city"), (now.date() + timedelta(days=1)).isoformat(), now.date().isoformat()
     own = next((x for x in data.get("days") or [] if x.get("date") == day), None)
     if own is None or own.get("tmax") is None or own.get("tmin") is None:
@@ -274,7 +275,7 @@ def tomorrow_hint(data, now):
             ts = x.get("ts") or 0
     wet = {src: forecast_precip(d, src) for src, d in models.items()}
     if len(wet) < len(OM_MODELS) or None in wet.values():
-        return None  # судить о согласии не по чему
+        return None  # not enough models to judge agreement
     return {"day": day, "tmin": own["tmin"], "tmax": own["tmax"],
             "ptype": own.get("ptype") if (own.get("pint") or 0) > 0 else None, "precip": own.get("precip") or "",
             "yes": sum(wet.values()), "ts": int(ts),
@@ -283,7 +284,7 @@ def tomorrow_hint(data, now):
 
 
 def verify_report(res):
-    """Текстовая таблица для `--verify-report`."""
+    """Text table for --verify-report."""
     names = {"rp5": "rp5", "om:ecmwf": "ECMWF", "om:icon": "ICON", "om:gfs": "GFS", "amm": "meteo.md"}
     lines = ["Forecast accuracy, last %d days (reference: rp5 station); MAE/bias °C, hit = |error| <= %g °C"
              % (res["window_days"], VERIFY_HIT),
@@ -302,7 +303,7 @@ def verify_report(res):
                              m["mae"], m["bias"], round(m["hit2"] * 100), pr) + ext)
             else:
                 lines.append("%-8s +%-3s %5d %5d %6s %6s %6s %10s" % (names.get(src, src), k, 0, 0, "-", "-", "-", pr) + ext)
-        if not r["ready"] and src != "amm":  # у meteo.md нет прогноза по часам
+        if not r["ready"] and src != "amm":  # meteo.md has no hourly forecast
             lines.append("       collecting data: %d of %d days" % (r["days"], res["min_days"]))
     if not res["sources"]:
         lines.append("no data yet")
@@ -312,21 +313,21 @@ def verify_report(res):
 
 
 def try_verify_metrics(cfg, now, data=None):
-    """Пишет verify.json: точность, подсказка на завтра, прогноз метеослужбы. Флаги enabled/models/national_on — для виджета
-    (он показывает настоящее состояние согласия)."""
+    """Writes verify.json: accuracy, hint for tomorrow and national forecast. The enabled/models/national_on flags
+    tell the widget the actual consent state."""
     city = current_city(cfg)
     try:
         data = data or read_old(OUT_PATH) or {}
         data = data if data.get("city") == city else {}
         res = {"city": city}
         if not current(cfg).has_station:
-            res["unavailable"] = "source"  # нет станции-эталона — проверка недоступна
+            res["unavailable"] = "source"  # no reference station: the check is unavailable
         elif cfg.get("verify"):
             res = compute_verify(city, now)
             if cfg.get("verify_models") and data:
                 try:
                     res["hint"] = tomorrow_hint(data, now)
-                except Exception as e:  # подсказка не должна отменять метрики
+                except Exception as e:  # the hint must not cancel the metrics
                     print("hint error:", short_error(e), file=sys.stderr)
         res.update(national_state(data, cfg, now), enabled=bool(cfg.get("verify")), models=bool(cfg.get("verify_models")))
         write_atomic(VERIFY_OUT, res)

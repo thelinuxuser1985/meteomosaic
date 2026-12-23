@@ -1,4 +1,4 @@
-"""Вероятность осадков по часам для подсказок в окне: у rp5 её нет, берётся у Open-Meteo (api.open-meteo.com)."""
+"""Hourly chance of precipitation from Open-Meteo, for sources that do not provide it."""
 import json
 import os
 import sys
@@ -9,21 +9,20 @@ from .net import fetch_raw, is_offline, retry_after, short_error
 from .sources import by_name
 from .weather import rest_chance
 
-# Только с тем же согласием, что и сравнение с моделями (verify_models): уходят координаты города (до ~1 км) и IP.
-# Ответ — около 1 КБ, не чаще раза в CHANCE_EVERY. Время — часы города, как и в ленте rp5; значение относится к часу,
-# который заканчивается в указанное время (у rp5 количество осадков — так же).
+# Requires the same consent as the model comparison (verify_models): coordinates (about 1 km) and the IP address are
+# sent. Hours are in the city's local time; a value refers to the hour ending at the given time, like the rp5 amounts.
 CHANCE_URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f"
               "&hourly=precipitation_probability&daily=precipitation_probability_max"
               "&forecast_hours=48&forecast_days=8&timezone=auto")
 CHANCE_PATH = os.path.join(CACHE_DIR, "chance.json")
 CHANCE_EVERY = 3 * 3600
-CHANCE_KEEP = 12 * 3600  # старше — не показываем
-CHANCE_RETRY = 3600      # после сбоя: 1 ч → 2 → 4 → 6 ч
+CHANCE_KEEP = 12 * 3600  # older data is not shown
+CHANCE_RETRY = 3600  # after a failure: 1 h → 2 → 4 → 6 h
 CHANCE_RETRY_MAX = 6 * 3600
 
 
 def fetch_chance(data, old, now):
-    """Свежие вероятности → содержимое chance.json; при сбое — запись паузы и исключение."""
+    """Fresh probabilities → contents of chance.json. On failure stores the pause and re-raises."""
     ts = int(now.timestamp())
     try:
         feed = json.loads(fetch_raw(CHANCE_URL % (data["lat"], data["lon"])))
@@ -35,7 +34,7 @@ def fetch_chance(data, old, now):
         if not hours:
             raise ValueError("no precipitation probability in the answer")
     except Exception as e:
-        if not is_offline(e):  # «нет сети» паузу не включает
+        if not is_offline(e):  # being offline does not start a pause
             n = int(old.get("errors") or 0) + 1
             pause = max(min(CHANCE_RETRY * 2 ** (n - 1), CHANCE_RETRY_MAX), retry_after(e))
             write_atomic(CHANCE_PATH, dict(old, city=data["city"], errors=n, next_ts=int(ts + pause)))
@@ -46,7 +45,8 @@ def fetch_chance(data, old, now):
 
 
 def apply_chance(data, hours, days):
-    """Дописывает chance (%) часам ленты и дням (сегодня — за оставшиеся часы). Ячейка в несколько часов — наибольшая вероятность за эти часы."""
+    """Adds chance (%) to hours and days (today: remaining hours only). A multi-hour cell gets the maximum over its
+    hours."""
     prev = None
     for x in data.get("hourly") or []:
         t = datetime.fromisoformat(x["date"]) + timedelta(hours=x["hour"])
@@ -65,8 +65,8 @@ def apply_chance(data, hours, days):
 
 
 def try_chance(data, cfg, now):
-    """Вероятность осадков для ленты rp5 (у Open-Meteo она приходит вместе с прогнозом); сбой не мешает погоде.
-    True — данные дополнены."""
+    """Adds the chance of precipitation unless the source already has it. A failure does not affect the weather.
+    Returns True if the data was changed."""
     if by_name(data.get("source")).has_chance or not cfg.get("verify_models") or data.get("lat") is None or data.get("lon") is None:
         return False
     st, ts = read_old(CHANCE_PATH) or {}, now.timestamp()

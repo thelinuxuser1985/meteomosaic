@@ -1,4 +1,4 @@
-"""Источник rp5: метеостанции и прогноз. Разбор страниц — в ../rp5.py."""
+"""rp5 source: weather stations and forecast. Page parsing is in ../rp5.py."""
 from ..common import GEO_PATH, ParseError, haversine, read_old, write_atomic
 from ..dom import parse_html
 from ..dwd import geo_add_kreis, is_germany
@@ -26,7 +26,7 @@ class Rp5(Source):
     def remember(self, cfg, canon):
         if canon == cfg["city"]:
             return False
-        cfg["city"] = canon  # прежний адрес был в виде названия: запоминаем номер
+        cfg["city"] = canon  # a name-based address is replaced by the numeric one
         return True
 
     def near(self, spot, cfg, now):
@@ -40,7 +40,7 @@ class Rp5(Source):
         return None
 
     def geo(self, city, data, cfg):
-        """Названия — с английской страницы города, один раз (кэш geo.json)."""
+        """Names from the English city page, loaded once (geo.json cache)."""
         cache = read_old(GEO_PATH) or {}
         g = cache.get(city)
         if g and g.get("country") and g.get("lat") is not None:
@@ -60,7 +60,7 @@ class Rp5(Source):
         if is_germany(g["country"]):
             geo_add_kreis(g)
         cache[city] = g
-        if len(cache) > 20:  # старые города не копим
+        if len(cache) > 20:  # do not accumulate old cities
             cache = {city: g}
         write_atomic(GEO_PATH, cache)
         return g

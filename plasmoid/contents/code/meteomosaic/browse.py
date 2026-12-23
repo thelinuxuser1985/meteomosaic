@@ -1,4 +1,4 @@
-"""Обзор списков rp5: мир → страна → регион → пункт."""
+"""Browsing rp5 place lists: world → country → region → place."""
 import fcntl
 import hashlib
 import os
@@ -11,9 +11,9 @@ from .countries import COUNTRY_PATHS
 from .dom import parse_html
 from .net import fetch
 
-# обзор мира: адрес страницы «Погода в мире» на каждом языке (из переключателя языков сайта)
+# address of the "Weather in the world" page in each site language
 BROWSE_HOST = "rp5.ru"
-WORLD_PARTIAL = {"ro", "be", "ar"}  # на этих языках сайт показывает лишь часть стран (48–164 из 243): берём английский список
+WORLD_PARTIAL = {"ro", "be", "ar"}  # in these languages the site lists only some of the countries, so the English list is used
 WORLD_SLUGS = {
     "ru": "Погода_в_мире", "ua": "Погода_в_світі", "tr": "Dünya'da_Hava_Durumu",
     "de": "Weltwetter_", "en": "Weather_in_the_world", "es": "El_Tiempo_en_el_mundo",
@@ -22,13 +22,13 @@ WORLD_SLUGS = {
 }
 RU_NODE_RE = re.compile(r'<span class="Ajax-PointID" id="?(\d+)"?>(?:(?!Ajax-PointID).)*?<div class="RuLinks">(.*?)</div>', re.S)
 BROWSE_DIR = os.path.join(CACHE_DIR, "browse")
-BROWSE_TTL_WORLD = 30 * 86400   # список стран почти не меняется
+BROWSE_TTL_WORLD = 30 * 86400  # the country list hardly ever changes
 BROWSE_TTL = 7 * 86400
-BROWSE_PAUSE = 1.5              # секунд между запросами обзора
+BROWSE_PAUSE = 1.5  # seconds between browse requests
 
 
 def browse_path(arg, lang):
-    """Аргумент --browse (пусто/world или путь страницы) -> путь на сайте, начиная с «/»."""
+    """--browse argument (empty, "world" or a page path) → site path starting with "/"."""
     t = (arg or "").strip()
     if t in ("", "world"):
         return "/" + WORLD_SLUGS[lang]
@@ -50,7 +50,7 @@ def site_url(path):
 
 
 def link_path(href, base_path):
-    """Относительная или абсолютная ссылка со страницы -> читаемый путь («/…») на нашем сайте."""
+    """Relative or absolute link from a page → readable path on the rp5 site."""
     u = urllib.parse.urlsplit(urllib.parse.urljoin(site_url(base_path), href))
     if not HOST_RE.match(u.hostname or ""):
         return None
@@ -76,9 +76,9 @@ def point_id(el):
 
 
 def parse_level(soup, path, text):
-    """Страница страны/региона/района: узлы с номером пункта, ссылкой на следующий уровень и ближайшими пунктами."""
+    """Country, region or district page: nodes with a place number, a link to the next level and nearby places."""
     items = []
-    # Молдова, США, районы: заголовок h3, затем блок ближайших пунктов
+    # Moldova, USA, districts: an h3 heading followed by a block of nearby places
     for h in soup.select(".countryMap-cell h3"):
         a = h.find("a", class_="href20") or h.find("a", href=True)
         if a is None or not a.get_text(strip=True):
@@ -97,8 +97,8 @@ def parse_level(soup, path, text):
                         places.append({"name": x.get_text(strip=True), "city": site_url(pth)})
         items.append({"name": a.get_text(strip=True), "hint": "", "path": down or link_path(a["href"], path),
                       "city": "https://%s/%s" % (BROWSE_HOST, pid) if pid else None, "places": places})
-    # Россия: «регион, столица >>>» в div.RuLinks. Разметка кривая (</b> внутри div, номер без кавычек),
-    # поэтому режем сырой текст регулярным выражением, а не доверяем дереву парсера
+    # Russia: "region, capital >>>" in div.RuLinks. The markup is broken (</b> inside div, unquoted numbers), so the raw
+    # text is matched with a regular expression.
     for m in RU_NODE_RE.finditer(text):
         pid, frag = m.group(1), parse_html(m.group(2))
         links = frag.find_all("a", href=True)
@@ -107,9 +107,9 @@ def parse_level(soup, path, text):
         down = link_path(arrow["href"], path) if arrow is not None else None
         first = plain[0] if plain else None
         if first is not None and down is not None and link_path(first["href"], path) == down:
-            name, rest = first.get_text(strip=True), plain[1:]      # первая ссылка и есть регион
+            name, rest = first.get_text(strip=True), plain[1:]  # the first link is the region itself
         elif arrow is not None and arrow.get("title"):
-            name, rest = arrow["title"].strip(), plain               # первая ссылка — город региона
+            name, rest = arrow["title"].strip(), plain  # the first link is the region's main city
         elif first is not None:
             name, rest = first.get_text(strip=True), plain[1:]
         else:
@@ -121,7 +121,7 @@ def parse_level(soup, path, text):
 
 
 def browse_fetch(path, lang):
-    """Один запрос обзора за раз и пауза между запросами к сайту."""
+    """Allows one browse request at a time, with a pause between requests."""
     os.makedirs(BROWSE_DIR, exist_ok=True)
     with open(os.path.join(BROWSE_DIR, ".lock"), "w") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
@@ -142,15 +142,14 @@ LANG_MENU_RE = re.compile(r'top\.location\.href="\\?(/[^"]+)">\s*<div class="lan
 
 
 def home_country(code, lang):
-    """Страна пользователя (код ISO из системной локали) → адрес страницы страны на языке обзора.
-    Английский адрес берётся из таблицы, адрес на другом языке — из меню языков английской страницы (кэш 30 дней).
-    Наружу уходит только обычный запрос страницы страны на rp5."""
+    """User's country (ISO code from the system locale) → address of the country page in the browse language.
+    English addresses come from a table, others from the language menu of the English page (cached for 30 days)."""
     code = (code or "").strip().upper()
     slug = COUNTRY_PATHS.get(code)
     if not slug:
         return {"ok": False, "error": "unknown country"}
     en_path = "/" + slug
-    if lang == "en" or lang in WORLD_PARTIAL:  # для этих языков список стран — английский (см. browse)
+    if lang == "en" or lang in WORLD_PARTIAL:  # these languages use the English country list, see browse()
         return {"ok": True, "path": en_path}
     cache = os.path.join(BROWSE_DIR, "home_%s_%s.json" % (lang, code))
     old = read_old(cache)
@@ -161,13 +160,13 @@ def home_country(code, lang):
     path = found.get(lang)
     if not path:
         return {"ok": True, "path": en_path}
-    path = browse_path(path, lang)  # те же проверки адреса, что и для обзора
+    path = browse_path(path, lang)  # same address checks as for browsing
     write_atomic(cache, {"ts": int(time.time()), "path": path})
     return {"ok": True, "path": path}
 
 
 def browse(arg, lang, now):
-    """Список узлов одного уровня обзора с кэшем на диске. Возвращает словарь для JSON."""
+    """Nodes of one browse level, cached on disk, as a dict for JSON output."""
     if not (arg or "").strip() or arg == "world":
         lang = "en" if lang in WORLD_PARTIAL else lang
     path = browse_path(arg, lang)
@@ -188,7 +187,7 @@ def browse(arg, lang, now):
     title = title.get_text(strip=True) if title else ""
     items = parse_world(soup, path) if world else parse_level(soup, path, text)
     if not items and not world and not soup.find(class_="countryMap-cell"):
-        # конечная страница (сам пункт) или чужая разметка
+        # a leaf page (the place itself) or unknown markup
         items = []
     write_atomic(cache, {"ts": int(time.time()), "title": title, "items": items})
     return {"ok": True, "path": path, "title": title, "items": items, "cached": False}

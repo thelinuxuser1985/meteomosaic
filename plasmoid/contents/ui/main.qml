@@ -14,21 +14,21 @@ import "Sources.js" as Src
 PlasmoidItem {
     id: root
 
-    // Последние успешно прочитанные данные; при ошибке чтения остаются прежними.
+    // last successfully read data; kept if reading fails
     property var weather: null
-    readonly property var src: Src.byId(weather ? weather.source : "")  // источник показанных данных
+    readonly property var src: Src.byId(weather ? weather.source : "")  // source of the displayed data
     property string readError: ""
     property string cityError: ""
-    // Прогноз по дням: не запоминаем, при каждом открытии окна он свёрнут.
+    // the daily forecast is collapsed each time the window opens
     property bool showForecast: false
-    // плавность разворачивания (прогноз на 7 дней, подробности предупреждений)
+    // duration of the expand animation (7-day forecast, alert details)
     readonly property int foldMs: Kirigami.Units.longDuration * 2.5
     property int busyCount: 0
     property double lastKick: 0
     property double lastLangKick: 0
     onExpandedChanged: if (!expanded) showForecast = false
 
-    // Язык и единицы: из настроек, «авто» — по системе.
+    // language and units from the settings; "auto" follows the system
     readonly property string localeName: Qt.locale().name
     LangLoader { id: userLangs }
     readonly property string lang: { userLangs.rev; return S.effectiveLang(Plasmoid.configuration.language, localeName) }
@@ -38,13 +38,13 @@ PlasmoidItem {
 
     Script { id: runScript }
     readonly property string script: "timeout 120 " + runScript.cmd
-    readonly property string readCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/data.json\""
-    readonly property string alertsCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/alerts.json\" 2>/dev/null"
-    readonly property string verifyCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/verify.json\" 2>/dev/null"
-    // Точность прогноза (verify.json): метрики и настоящее состояние включателей в скрипте.
+    readonly property string readCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/data.json\""
+    readonly property string alertsCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/alerts.json\" 2>/dev/null"
+    readonly property string verifyCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/verify.json\" 2>/dev/null"
+    // forecast accuracy (verify.json): metrics and the actual state of the script's switches
     property var verifyRaw: null
     property bool verifyAdopted: false
-    // Строка для подсказки: точность rp5 на завтра за 30 дней или «собираю данные».
+    // tooltip line: 30-day accuracy of rp5 for tomorrow, or "collecting data"
     readonly property string verifyLine: {
         var v = verifyRaw
         if (!Plasmoid.configuration.verifyEnabled || !v || !v.enabled || !weather || v.city !== weather.city
@@ -56,41 +56,42 @@ PlasmoidItem {
         if (d.precip_ok !== undefined) s += ", " + tr("v_tip_pr").replace("{p}", Math.round(d.precip_ok * 100))
         return s
     }
-    // Подсказка на завтра — из того же verify.json, только для текущего города.
+    // hint for tomorrow from verify.json, only for the current city
     readonly property bool verifyOwn: hasData && !!verifyRaw && verifyRaw.enabled === true && verifyRaw.city === weather.city
     readonly property var tomorrowHint: {
         var t = new Date(slowTick)
         t.setDate(t.getDate() + 1)
         var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
-        return h && h.day === isoDate(t) ? h : null  // вчерашний вывод после полуночи не показываем
+        return h && h.day === isoDate(t) ? h : null  // after midnight yesterday's hint is not shown
     }
-    // прогноз национальной метеослужбы на завтра (пока только Молдова, meteo.md; галочка в настройках)
+    // national weather service forecast for tomorrow (Moldova only: meteo.md)
     readonly property var tomorrowNational: {
         var n = hasData && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
         var t = new Date(slowTick)
         t.setDate(t.getDate() + 1)
         return n && n.day === isoDate(t) ? n : null
     }
-    // погода на сегодня словами метеослужбы — для подсказки облачка; тексты только по-русски
+    // today's weather in the words of the national service, for the cloud tooltip; available in Russian only
     readonly property string nationalToday: {
         var n = hasData && lang === "ru" && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
         return n && n.today_text && n.today === isoDate(new Date(slowTick)) ? n.src + ", " + tr("today").toLowerCase() + ": " + n.today_text.toLowerCase() : ""
     }
-    // карточка «Завтра»: с оценкой прогноза, а без неё (сравнение с моделями выключено) — ради строки метеослужбы
+    // the "Tomorrow" card is shown with the forecast rating or, without the model comparison, for the national forecast
+    // alone
     readonly property var tomorrowCard: {
         if (tomorrowHint || !tomorrowNational) return tomorrowHint
         var d = weather.days.filter(function (x) { return x.date === tomorrowNational.day })[0]
         return d ? { day: d.date, tmin: d.tmin, tmax: d.tmax, ptype: d.pint > 0 ? d.ptype : null, precip: d.precip, yes: -1 } : null
     }
-    // обычная точность rp5 на завтра за 30 дней — для той же подсказки; null, пока данных мало
+    // 30-day accuracy of rp5 for tomorrow, for the same tooltip; null while there is too little data
     readonly property var tomorrowAccuracy: {
         var r = verifyOwn && Plasmoid.configuration.verifyEnabled && verifyRaw.sources ? verifyRaw.sources.rp5 : null
         return r && r.ready && r["24"] && r["24"].mae !== undefined ? r["24"] : null
     }
-    // Предупреждения (alerts.json); относятся только к текущему городу и ещё не истекли.
+    // alerts (alerts.json) for the current city that have not expired
     property var alertsRaw: null
     property double alertsTick: Date.now()
-    // то же время, но с шагом 5 минут: от него зависят списки (часы, дни, предупреждения), и они не пересобираются каждую минуту
+    // clock with a 5-minute step: hours, days and alerts depend on it and are not rebuilt every minute
     readonly property double slowTick: Math.floor(alertsTick / 300000) * 300000
     readonly property var alerts: {
         var t = slowTick / 1000
@@ -101,7 +102,8 @@ PlasmoidItem {
     readonly property bool stale: weather !== null && weather.stale === true
     readonly property bool busy: busyCount > 0
 
-    // Туман по замеру станции (current.fog): rp5 в описании о нём не пишет. Замер живёт до следующего срока (3 ч 20 мин).
+    // Fog reported by the station (current.fog), which the rp5 description omits. Valid until the next observation (3 h
+    // 20 min).
     readonly property var fog: {
         var f = hasData ? weather.current.fog : null
         return f && f.ts && slowTick / 1000 - f.ts < 12000 ? f : null
@@ -114,23 +116,23 @@ PlasmoidItem {
 
     Plasmoid.icon: hasData ? skyIcon : "weather-none-available"
     toolTipTextFormat: Text.PlainText
-    // Город ещё не выбран (новая установка): скрипт ничего не скачивает, виджет предлагает выбрать город.
+    // no city chosen yet (new installation): the script downloads nothing and the widget offers to choose one
     readonly property bool noCity: !hasData && weather !== null && weather.no_city === true
     toolTipMainText: hasData ? (weather.place ? weather.place + ": " : "") + S.temp(weather.current.temp, units.temp)
                              : tr(noCity ? "no_city" : "nodata")
-    // предупреждение в подсказке — как строка в окне: «Ветер · жёлтый · до завтра 20:00» (+N — сколько ещё)
+    // alert in the tooltip, as in the window: "Wind · yellow · until tomorrow 20:00" (+N: how many more)
     toolTipSubText: hasData ? skyText
                               + (alerts.length ? "\n⚠ " + alertLine(alerts[0], true)
                                                  + (alerts.length > 1 ? " (+" + (alerts.length - 1) + ")" : "") : "")
                               + (verifyLine ? "\n" + verifyLine : "") : ""
 
-    // Тексты из чужих лент не должны превращаться в разметку (ссылки, картинки) в уведомлении KDE.
+    // texts from external feeds must not become markup (links, images) in a KDE notification
     function esc(s) { return String(s === undefined || s === null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
     function shellQuote(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'" }
 
     function isoDate(d) { return Qt.formatDate(d, "yyyy-MM-dd") }
-    // «Сегодня/завтра» считаются от slowTick (обновляется сам), а не от new Date(): пока данные те же, Repeater
-    // не пересоздаёт строки, и без этой зависимости подпись «завтра» переживала полночь.
+    // "Today" and "tomorrow" depend on slowTick rather than new Date(): without this dependency the labels would not
+    // change at midnight while the data stays the same.
     function dayLabel(iso) {
         var t = new Date(slowTick)
         if (iso === isoDate(t)) return tr("today")
@@ -140,13 +142,13 @@ PlasmoidItem {
         return d.toLocaleDateString(Qt.locale(S.localeOf(lang)), "ddd, d MMM")
     }
 
-    // заголовок строки дня: «Сегодня» / «Завтра» / день недели; ниже — дата (всегда две короткие строки, ничего не обрезается)
+    // day heading: "Today" / "Tomorrow" / weekday, with the date below
     function dayTitle(iso) {
         var t = new Date(slowTick)
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
-        var w = new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.localeOf(lang)), "dddd")  // полное название
+        var w = new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.localeOf(lang)), "dddd")  // full name
         return w.charAt(0).toUpperCase() + w.slice(1)
     }
     function dayDate(iso) {
@@ -155,7 +157,7 @@ PlasmoidItem {
 
     function ageText(ts) {
         if (!ts) return ""
-        var m = Math.round((alertsTick / 1000 - ts) / 60)  // alertsTick: подпись сама обновляется раз в минуту
+        var m = Math.round((alertsTick / 1000 - ts) / 60)  // alertsTick: refreshes the label every minute
         if (m < 1) return tr("now")
         if (m < 60) return tr("ago_min").replace("{n}", m)
         var h = Math.floor(m / 60)
@@ -163,9 +165,8 @@ PlasmoidItem {
         return tr("ago_d").replace("{n}", Math.floor(h / 24))
     }
 
-    // DataSource (engine "executable") кэширует результат по тексту команды: повторное подключение
-    // той же команды отдаёт старый вывод и ничего не запускает. Поэтому к каждой команде
-    // добавляется уникальный комментарий, а источник отключается сразу после получения данных.
+    // DataSource (engine "executable") caches results by command text, so running the same command again would return
+    // the old output. A unique comment is added to every command, and the source is disconnected once the data arrives.
     property int seq: 0
     function unique(cmd) { seq++; return cmd + " #" + seq }
 
@@ -181,8 +182,8 @@ PlasmoidItem {
         runner.connectSource(unique(cmd))
     }
 
-    // Файлы перечитываются, только когда скрипт их изменил (FileWatch). Раз в минуту обновляются подписи времени и
-    // проверяется, не пора ли просить новые данные; если слежение недоступно, файлы читаются здесь же.
+    // Files are read again only when the script changes them (FileWatch). Once a minute the time labels are refreshed
+    // and the schedule is checked; if watching is unavailable, the files are read here as well.
     Loader { id: watch; source: "FileWatch.qml" }
     Connections {
         target: watch.item
@@ -208,7 +209,7 @@ PlasmoidItem {
         }
     }
 
-    // Обновление по расписанию (см. maintain): в фоне, без значка занятости — окно обновится само, когда изменятся файлы.
+    // scheduled update (see maintain): in the background, without a busy indicator
     property bool updating: false
     function update() {
         if (updating) return
@@ -226,7 +227,7 @@ PlasmoidItem {
         }
     }
 
-    // Все команды к скрипту (обновить, сменить город, сменить язык) идут через один исполнитель.
+    // all script commands (update, change city, change language) go through one runner
     P5Support.DataSource {
         id: runner
         engine: "executable"
@@ -250,7 +251,7 @@ PlasmoidItem {
             var out = data["stdout"] || ""
             if (out.length === 0) {
                 root.readError = root.tr("nodata")
-                // новая установка: файла ещё нет — первый запуск скрипта его создаст
+                // new installation: the file does not exist until the script's first run
                 if (root.weather === null && Date.now() - root.lastKick > 600000) root.update()
                 return
             }
@@ -260,13 +261,12 @@ PlasmoidItem {
                 if (obj.current !== undefined || root.weather === null || obj.no_city) {
                     root.weather = obj
                 } else {
-                    // разбор сломался, а свежих данных нет: оставляем прежние, пометим как устаревшие
+                    // parsing failed and there is no fresh data: keep the old data and mark it stale
                     root.weather = Object.assign({}, root.weather, { stale: true, error: obj.error || "" })
                 }
                 root.readError = ""
-                // Город в настройках виджета пуст (умолчания нет), а скрипт его знает (выбран раньше) — берём у скрипта.
-                // После записи weather: onCityUrlChanged увидит, что город уже тот же, и не станет его менять.
-                // То же при поездках: город сменил сам скрипт (место по IP) — настройки показывают текущий город.
+                // Take the city from the script if the widget has none, or if travel mode changed it.
+                // Assigned after weather, so that onCityUrlChanged sees the same city and does not change it again.
                 if (obj.city && (Plasmoid.configuration.cityUrl === ""
                                  || (Plasmoid.configuration.autoLocation && obj.city !== Plasmoid.configuration.cityUrl)))
                     Plasmoid.configuration.cityUrl = obj.city
@@ -302,8 +302,8 @@ PlasmoidItem {
             var v = null
             try { v = out.length > 0 ? JSON.parse(out) : null } catch (e) { v = null }
             root.verifyRaw = v
-            // Первое чтение после запуска: включатели виджета берут состояние скрипта (согласие могло быть
-            // дано из консоли: moldova-weather --verify-models 1). Дальше — наоборот, виджет передаёт выбор скрипту.
+            // On the first read the widget takes the state of the switches from the script, since consent may have been
+            // given on the command line. After that the widget passes its settings to the script.
             if (!root.verifyAdopted && v && v.enabled !== undefined) {
                 root.verifyAdopted = true
                 if (Plasmoid.configuration.verifyEnabled !== v.enabled) Plasmoid.configuration.verifyEnabled = v.enabled
@@ -313,7 +313,7 @@ PlasmoidItem {
         }
     }
 
-    // ---- тексты предупреждений (язык виджета) ----
+    // ---- alert texts (in the widget's language) ----
     function alertTitle(a) {
         switch (a.kind) {
         case "official": return a.title || tr("al_official")
@@ -347,7 +347,7 @@ PlasmoidItem {
         if (a.source === "dwd") return "Deutscher Wetterdienst"
         return a.source === "meteoalarm" ? "MeteoAlarm" : (a.source === "usgs" ? "USGS" : tr("al_src_fc"))
     }
-    // Короткий заголовок строки: тип явления на языке виджета (если известен), иначе заголовок источника.
+    // short title: event type in the widget's language if known, otherwise the source's title
     function alertHead(a) {
         if (a.kind === "official" && a.etype) {
             var t = tr("ev_" + a.etype)
@@ -355,7 +355,7 @@ PlasmoidItem {
         }
         return alertTitle(a)
     }
-    // Цвет уровня: 1 — жёлтый, 2 — оранжевый, 3 — красный (из цветов темы).
+    // level colour from the theme: 1 yellow, 2 orange, 3 red
     function levelColor(l) {
         if (l >= 3) return Kirigami.Theme.negativeTextColor
         if (l === 2) return Qt.tint(Kirigami.Theme.neutralTextColor, Qt.alpha(Kirigami.Theme.negativeTextColor, 0.45))
@@ -370,7 +370,7 @@ PlasmoidItem {
         var k = a.kind === "official" ? a.etype : a.kind
         return m[k] ? m[k] + "-symbolic" : "dialog-warning"
     }
-    // Момент времени для строки «с … до …»: сегодня — только время, завтра — «завтра ЧЧ:ММ», дальше — дата.
+    // moment for "from … until …": time only for today, "tomorrow HH:MM", otherwise with the date
     function alertTime(ts) {
         var d = new Date(ts * 1000)
         var hm = d.toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
@@ -389,31 +389,31 @@ PlasmoidItem {
                          : tr("al_from").replace("{a}", alertTime(a.start))
         return a.end ? tr("al_until").replace("{b}", alertTime(a.end)) : ""
     }
-    // Начало часа ленты (дата и час — по времени города, если его пояс известен; иначе по часам компьютера).
+    // start of the hour in the city's time zone if known, otherwise by the computer's clock
     function hourTs(date, hour) {
         var p = date.split("-")
         if (weather && typeof weather.utc_offset === "number")
             return Date.UTC(+p[0], +p[1] - 1, +p[2], hour) / 1000 - weather.utc_offset
         return new Date(+p[0], +p[1] - 1, +p[2], hour).getTime() / 1000
     }
-    // Одна строка предупреждения, как в окне: тип явления · уровень (· когда).
+    // alert in one line, as in the window: event type · level (· when)
     function alertLine(a, withTime) {
         var s = alertHead(a) + " · " + tr("lvl" + Math.max(1, Math.min(3, a.level || 1)))
         var w = withTime ? alertWhen(a) : ""
         return w ? s + " · " + w : s
     }
-    // Текст не на языке виджета — пометка в строке источника.
+    // text not in the widget's language: noted next to the source
     function alertLangNote(a) {
         if (!a.tlang || a.kind !== "official") return ""
         var want = ({ ua: "uk", cn: "zh" })[lang] || lang
         return a.tlang.indexOf(want) === 0 ? "" : tr("al_nolang")
     }
-    // Предупреждения с отрезком времени — для полосок под лентой часов (землетрясения не отмечаем).
+    // alerts with a time span, for the bars under the hourly strip (earthquakes excluded)
     readonly property var stripAlerts: alerts.filter(function (a) {
         return a.kind !== "quake" && a.start && a.end
     }).slice(0, 3)
 
-    // Уведомление KDE о новых предупреждениях: каждое — один раз (идентификаторы хранятся в настройках).
+    // KDE notification about new alerts, once per alert (ids are stored in the settings)
     Component {
         id: notifComp
         Notification {
@@ -442,7 +442,7 @@ PlasmoidItem {
         Plasmoid.configuration.alertsSeen = JSON.stringify(seen.slice(-100))
     }
 
-    // Выбор источников предупреждений в настройках -> скрипт (запоминает в config.json и пересчитывает).
+    // alert sources from the settings → script (stored in config.json, alerts recalculated)
     readonly property string alertSources: {
         var l = []
         if (Plasmoid.configuration.alertOfficial) l.push("ma")
@@ -450,19 +450,19 @@ PlasmoidItem {
         if (Plasmoid.configuration.alertForecast) l.push("fc")
         return l.length ? l.join(",") : "none"
     }
-    // Согласие на отправку координат в NWS (только США): значение сразу уходит в скрипт.
+    // consent to send coordinates to NWS (USA only), passed to the script at once
     readonly property bool alertPrecise: Plasmoid.configuration.alertPrecise
     onAlertPreciseChanged: {
         if (!ready) return
         run(script + " --alert-precise=" + (alertPrecise ? "1" : "0"))
     }
-    // Поездки: город по IP. Включение — сразу определить место (скрипт, затем обновление).
+    // travel mode: when enabled, detect the place at once and update
     readonly property bool autoLocation: Plasmoid.configuration.autoLocation
     onAutoLocationChanged: {
         if (!ready) return
         run(script + " --auto-location=" + (autoLocation ? "1" : "0") + (autoLocation ? " && " + script : ""))
     }
-    // Строка под заголовком: где определено место (или что найти не удалось).
+    // line under the title: where the place was detected, or that nothing was found
     readonly property string locationLine: {
         var l = hasData && autoLocation ? weather.location : null
         if (!l) return ""
@@ -470,11 +470,11 @@ PlasmoidItem {
         return "📍 " + tr("loc_nf").replace("{n}", l.name || "?")
     }
 
-    // Проверка точности и согласие на запросы к Open-Meteo: выбор сразу уходит в скрипт.
+    // accuracy check and consent to Open-Meteo requests, passed to the script at once
     readonly property string verifyArgs: " --verify=" + (Plasmoid.configuration.verifyEnabled ? "1" : "0")
                                          + " --verify-models=" + (Plasmoid.configuration.verifyModels ? "1" : "0")
     onVerifyArgsChanged: {
-        if (!ready) return  // при первом чтении verify.json сюда приходят значения самого скрипта — повтор безвреден
+        if (!ready) return  // the first read of verify.json also triggers this with the script's own values, which is harmless
         run(script + verifyArgs)
     }
     readonly property bool national: Plasmoid.configuration.national
@@ -482,7 +482,7 @@ PlasmoidItem {
         if (!ready || (verifyRaw && verifyRaw.national_on === national)) return
         run(script + " --national=" + (national ? "1" : "0"))
     }
-    // Для города США без согласия официальных предупреждений нет — объясняем и предлагаем включить.
+    // US city without consent: explain why there are no official alerts and offer to enable them
     readonly property bool needsConsent: alertsRaw !== null && weather !== null && alertsRaw.city === weather.city
         && alertsRaw.status !== undefined && alertsRaw.status.meteoalarm === "needs_coords"
         && !Plasmoid.configuration.alertPrecise && Plasmoid.configuration.alertOfficial
@@ -491,44 +491,43 @@ PlasmoidItem {
         run(script + " --alert-sources=" + shellQuote(alertSources))
     }
 
-    // Расписание: раз в минуту (и при чтении данных) смотрим, не пора ли обновить погоду. После сна и включения компьютера
-    // устаревшие данные обновляются сразу; у каждого пользователя свой отсчёт, поэтому запросы к сайтам не совпадают.
+    // Schedule: checks every minute, and when data is read, whether an update is due. Outdated data is updated right
+    // after resume or startup. Each installation has its own countdown, which spreads the load on the sites.
     function maintain() {
-        if (!weather || busy || updating || !userLangs.ready) return  // пока переводы не прочитаны, язык ещё не окончательный
+        if (!weather || busy || updating || !userLangs.ready) return  // the language is not final until the translations are read
         var now = Date.now()
-        // автоповтор при несовпадении языка — не чаще раза в 10 минут и не при свежей ошибке (сеть, защита rp5)
+        // language mismatch: retry at most every 10 minutes and not right after an error
         var recentError = weather.error_ts !== undefined && now / 1000 - weather.error_ts < 600
         if (weather.lang !== undefined && weather.lang !== lang && !recentError && now - lastLangKick > 600000) {
             lastLangKick = now
             run(script + " --lang=" + shellQuote(lang))
             return
         }
-        if (weather.no_city) return  // без города обновлять нечего
+        if (weather.no_city) return  // nothing to update without a city
         var age = now / 1000 - (weather.updated_ts || 0)
-        // последний сбой — «нет сети» (обычно сразу после сна): повторяем чаще, сайт при этом не нагружается
+        // the last failure was "offline", usually after resume: retry more often, this does not load the site
         var retry = weather.offline === true ? 120000 : 600000
-        if (paused) return  // после сбоя сайта — не раньше срока, который назначил скрипт
+        if (paused) return  // after a site failure wait until the time set by the script
         if ((age >= src.poll || age < -60) && now - lastKick > retry) update()
     }
-    // Смена языка в настройках — сразу, без ограничения по времени. Запуски скрипта идут по очереди
-    // (блокировка в скрипте), поэтому при быстром переключении туда-обратно побеждает последний.
+    // A language change is applied at once. Script runs are queued by its lock, so with quick changes the last one wins.
     onLangChanged: {
-        if (!ready || !userLangs.ready) return  // при запуске язык пользователя появляется чуть позже — это не смена
+        if (!ready || !userLangs.ready) return  // the user's language appears slightly after startup: this is not a change
         lastLangKick = Date.now()
         run(script + " --lang=" + shellQuote(lang))
     }
 
-    // Смена города в настройках: скрипт проверяет страницу, запоминает город и обновляет данные.
+    // a city change in the settings: the script checks the page, stores the city and updates the data
     property bool ready: false
     Component.onCompleted: ready = true
     readonly property string cityUrl: Plasmoid.configuration.cityUrl
     onCityUrlChanged: {
-        if (!ready || cityUrl === "" || (weather && cityUrl === weather.city)) return  // этот город уже выбран в скрипте
-        // чьё это место, скрипт узнаёт по приставке («om:…» — Open-Meteo, без неё — страница rp5)
+        if (!ready || cityUrl === "" || (weather && cityUrl === weather.city)) return  // already selected in the script
+        // the script recognizes the source by the key prefix ("om:…" for Open-Meteo, none for an rp5 page)
         run(script + " --lang=" + shellQuote(lang) + " --city=" + shellQuote(cityUrl))
     }
-    // Кнопка «Обновить». Свежие данные скрипт не перезапрашивает (срок — every в Sources.js) —
-    // вместо пустого запуска на несколько секунд показываем подпись рядом с кнопкой.
+    // "Refresh" button. The script would not reload fresh data (see "every" in Sources.js), so a note is shown instead
+    // of an empty run.
     property bool freshNote: false
     Timer { id: freshTimer; interval: 4000; onTriggered: root.freshNote = false }
     function refreshNow() {
@@ -540,25 +539,25 @@ PlasmoidItem {
         freshNote = false
         run(script + " --retry")
     }
-    // Пауза после сбоя: до retryTs скрипт сайт не трогает. Кнопка пропускает её один раз (--retry).
+    // pause after a failure: the script does not contact the site until retryTs; the button skips it once (--retry)
     readonly property real retryTs: stale && weather.retry_ts ? weather.retry_ts : 0
     readonly property bool paused: retryTs > 0 && retryTs * 1000 > alertsTick
     readonly property bool refreshBlocked: paused && (weather.manual_used === true || (weather.retry_after || 0) > 0)
-    // «rp5 не отвечает (503). Следующая попытка — после 18:40.»
+    // "rp5 does not respond (503). Next attempt after 18:40."
     readonly property string pauseText: {
         if (!paused) return ""
         var time = new Date(retryTs * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
         var site = src.title + (weather.error_code ? " (" + weather.error_code + ")" : "")
         return tr("retry_at").replace("{site}", site).replace("{time}", time)
     }
-    // источник не отвечает (не «нет сети») уже не первый раз — предлагаем погоду Open-Meteo для того же места
+    // repeated failures of the source while online: offer Open-Meteo weather for the same place
     readonly property bool offerOpenMeteo: weather !== null && src.id !== "openmeteo" && weather.stale === true
         && weather.offline !== true && (weather.error_count || 0) >= 2
         && weather.lat !== undefined && weather.lat !== null
 
     compactRepresentation: MouseArea {
         id: compact
-        // Вертикальная панель: температура под значком; горизонтальная: справа от значка.
+        // vertical panel: temperature under the icon; horizontal panel: to the right of it
         readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         readonly property real thickness: vertical ? width : height
         readonly property real iconSize: Math.max(Kirigami.Units.iconSizes.small,
@@ -566,11 +565,11 @@ PlasmoidItem {
         hoverEnabled: true
         onClicked: root.expanded = !root.expanded
 
-        // что показывать в панели и каким шрифтом (настройки «Вид в панели»)
+        // what to show in the panel and in which font
         readonly property bool showIcon: Plasmoid.configuration.panelShow !== "temp"
         readonly property bool showTemp: Plasmoid.configuration.panelShow !== "icon"
         readonly property bool customFont: !Plasmoid.configuration.panelFontAuto
-        // пункты → пиксели; в горизонтальной панели крупный шрифт ограничен её высотой (как у часов)
+        // points → pixels; in a horizontal panel the font size is limited by the height, as for the clock
         readonly property int customPx: {
             var px = Math.round(Plasmoid.configuration.panelFontSize * 96 / 72)
             return Math.max(8, vertical || thickness <= 0 ? px : Math.min(px, Math.round(thickness * 0.8)))
@@ -583,7 +582,7 @@ PlasmoidItem {
         Layout.preferredWidth: Layout.minimumWidth
         Layout.preferredHeight: Layout.minimumHeight
 
-        // отметка о предупреждении: небольшая точка цвета высшего уровня (список отсортирован по уровню)
+        // alert mark: a small dot in the colour of the highest level (the list is sorted by level)
         Rectangle {
             visible: root.alerts.length > 0
             width: Math.max(6, Math.round(compact.iconSize * 0.22))
@@ -612,7 +611,7 @@ PlasmoidItem {
                     : compact.vertical ? Qt.AlignHCenter | Qt.AlignBottom : Qt.AlignVCenter | Qt.AlignRight
             }
             PlasmaComponents.Label {
-                textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+                textFormat: Text.PlainText  // texts from the site are not interpreted as HTML
                 id: tempLabel
                 visible: compact.showTemp
                 text: root.hasData ? S.temp(root.weather.current.temp, root.units.temp) : "—"
@@ -624,7 +623,7 @@ PlasmoidItem {
                     : Qt.font({ family: Kirigami.Theme.defaultFont.family, bold: true,
                                 pointSize: Kirigami.Theme.defaultFont.pointSize })
                 opacity: root.stale ? 0.6 : 1
-                // в узкой вертикальной панели ужимаем шрифт, чтобы температура помещалась
+                // in a narrow vertical panel shrink the font so that the temperature fits
                 fontSizeMode: compact.vertical ? Text.HorizontalFit : Text.FixedSize
                 minimumPixelSize: 8
                 horizontalAlignment: Text.AlignHCenter
@@ -636,22 +635,21 @@ PlasmoidItem {
     }
 
     fullRepresentation: ColumnLayout {
-        // арабский: окно зеркалится справа налево по языку виджета, а не по языку системы
+        // mirror the window according to the widget's language, not the system language
         LayoutMirroring.enabled: S.isRtl(root.lang)
         LayoutMirroring.childrenInherit: true
-        // Размер окна всегда равен размеру содержимого и меняется при разворачивании прогноза.
-        // На рабочем столе (adaptive) размер выбирает пользователь: шире — больше ячеек ленты по часам,
-        // выше — больше дней прогноза; верхняя граница — всё содержимое, чтобы не оставалось пустого места.
-        // В панели и всплывающем окне размер равен содержимому, прогноз по дням — по кнопке.
+        // The window always has the size of its content and changes when the forecast is expanded.
+        // On the desktop (adaptive) the user chooses the size: wider shows more hours, taller shows more days; the
+        // maximum is the full content, so that no empty space remains.
         readonly property bool adaptive: Plasmoid.formFactor === PlasmaCore.Types.Planar
         readonly property real hourCellW: Kirigami.Units.gridUnit * 3
         readonly property real dayRowH: Kirigami.Units.gridUnit * 2.2
-        readonly property real daysBaseH: dayRowH * 3   // высота списка дней в предпочтительном размере
-        // с запасом: самые длинные надписи карточек помещаются в одну строку и моноширинным шрифтом
+        readonly property real daysBaseH: dayRowH * 3  // height of the day list in the preferred size
+        // wide enough for the longest labels in one line, even in a monospace font
         readonly property real baseW: Kirigami.Units.gridUnit * 23
         Layout.minimumWidth: baseW
         Layout.preferredWidth: baseW
-        // без почасовой ленты шире минимума растягивать нечем: максимум равен минимуму
+        // without the hourly strip there is nothing to stretch: the maximum equals the minimum
         Layout.maximumWidth: adaptive && Plasmoid.configuration.showHourly
             ? baseW + Math.max(0, hourlyView.count - 8) * hourCellW
             : baseW
@@ -662,22 +660,21 @@ PlasmoidItem {
 
         id: fullRep
 
-        // Вид на рабочем столе, как у виджетов macOS: приглушённый и без насыщенных цветов — всегда или
-        // пока не наведён курсор (при наведении — обычный вид).
+        // desktop look as on macOS: dimmed and desaturated, always or until hovered
         readonly property bool dimmedNow: adaptive
             && (Plasmoid.configuration.dimMode === "always"
-                || ((Plasmoid.configuration.dimMode === "hover" || Plasmoid.configuration.dimMode === "auto")  // «auto» — прежнее имя режима
+                || (Plasmoid.configuration.dimMode === "hover"
                     && !deskHover.hovered))
         property real dimFrac: dimmedNow ? 1 : 0
         Behavior on dimFrac { NumberAnimation { duration: Kirigami.Units.longDuration * 2; easing.type: Easing.InOutSine } }
-        // прозрачность относится к фону виджета (рамка контейнера Plasma), а не к тексту: текст остаётся чётким
+        // opacity applies to the background (the Plasma container frame), so the text stays sharp
         Binding {
             target: fullRep.deskContainer ? fullRep.deskContainer.background : null
             property: "opacity"
             value: 1 - Plasmoid.configuration.dimTransp / 100 * fullRep.dimFrac
             when: fullRep.deskContainer !== null && fullRep.adaptive
         }
-        // размытая подложка (frosted-эффект) — отдельный элемент контейнера, он и осветлял фон; гасим его так же
+        // the blurred backdrop is a separate element of the container and is faded in the same way
         Binding {
             target: fullRep.deskContainer && fullRep.deskContainer.background ? fullRep.deskContainer.background.maskItem : null
             property: "opacity"
@@ -691,8 +688,8 @@ PlasmoidItem {
         }
         HoverHandler { id: deskHover }
 
-        // Контейнер рабочего стола Plasma не соблюдает Layout.maximum*: рамку можно растянуть больше содержимого,
-        // и остаётся пустое место. Поэтому сами возвращаем размер контейнера к границам содержимого.
+        // The Plasma desktop container ignores Layout.maximum*, so the frame could be stretched beyond the content. Its
+        // size is therefore clamped here.
         property var deskContainer: null
         function findContainer() {
             if (deskContainer || Plasmoid.formFactor !== PlasmaCore.Types.Planar) return
@@ -700,7 +697,7 @@ PlasmoidItem {
             while (c && c.editModeCondition === undefined) c = c.parent
             deskContainer = c
         }
-        // родитель появляется уже после создания, поэтому контейнер ищем с задержкой
+        // the parent appears after creation, so the container is looked up with a delay
         Component.onCompleted: clampTimer.restart()
         Connections {
             target: fullRep.deskContainer
@@ -713,7 +710,7 @@ PlasmoidItem {
         Layout.onMaximumHeightChanged: if (adaptive) clampTimer.restart()
         Timer {
             id: clampTimer
-            interval: 300  // даём закончиться перетаскиванию рамки, не дёргая её на каждый пиксель
+            interval: 300  // waits until resizing ends instead of correcting the frame at every pixel
             onTriggered: {
                 fullRep.findContainer()
                 const c = fullRep.deskContainer
@@ -725,14 +722,14 @@ PlasmoidItem {
             }
         }
 
-        // заголовок
+        // title
         RowLayout {
             Layout.fillWidth: true
             WText {
-                textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+                textFormat: Text.PlainText  // texts from the site are not interpreted as HTML
                 id: placeLabel
-                readonly property string place: root.hasData && root.weather.place ? root.weather.place : "Moldova Weather"
-                // регион — только если помещается: название города важнее
+                readonly property string place: root.hasData && root.weather.place ? root.weather.place : "MeteoMosaic"
+                // the region is shown only if it fits: the city name matters more
                 text: placeFull.advanceWidth <= width ? placeFull.text : place
                 TextMetrics {
                     id: placeFull
@@ -764,7 +761,7 @@ PlasmoidItem {
                 QQC2.ToolTip.text: root.tr("refresh")
                 QQC2.ToolTip.visible: hovered
             }
-            // как в календаре Plasma: настройки прямо из окна виджета
+            // opens the settings directly from the window, as in the Plasma calendar
             PlasmaComponents.ToolButton {
                 icon.name: "configure"
                 Accessible.name: root.tr("settings")
@@ -784,7 +781,7 @@ PlasmoidItem {
             font.pointSize: Kirigami.Theme.smallFont.pointSize
         }
 
-        // предупреждения
+        // messages
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             visible: !root.noCity && (root.stale || root.readError !== "" || root.cityError !== "" || !root.hasData)
@@ -813,7 +810,7 @@ PlasmoidItem {
             text: root.tr("no_python")
         }
 
-        // город не выбран: предлагаем открыть настройки
+        // no city chosen: offer to open the settings
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             visible: root.noCity
@@ -828,7 +825,7 @@ PlasmoidItem {
             ]
         }
 
-        // США: официальные предупреждения требуют согласия на отправку координат
+        // USA: official alerts need consent to send coordinates
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             visible: root.needsConsent
@@ -843,7 +840,7 @@ PlasmoidItem {
             ]
         }
 
-        // предупреждения (официальные, землетрясения, резкая смена погоды по прогнозу)
+        // alerts (official, earthquakes, sharp changes in the forecast)
         Repeater {
             model: root.alerts.slice(0, 3)
             delegate: ColumnLayout {
@@ -873,8 +870,8 @@ PlasmoidItem {
                     WText {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
-                        // «Ветер · жёлтый»: тип явления жирным, уровень — цветом уровня;
-                        // сжимается (с многоточием) только если не хватает места
+                        // "Wind · yellow": event type in bold, level in its colour; elided only if there is not enough
+                        // space
                         text: root.alertHead(card.modelData)
                         font.bold: true
                         Layout.preferredWidth: implicitWidth
@@ -905,9 +902,9 @@ PlasmoidItem {
                     TapHandler { onTapped: card.open = !card.open }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                 }
-                // подробности: обёртка с обрезкой, высота плавно идёт за card.openFrac
-                // Место под подробности (и размер окна) занимается сразу целиком и освобождается в конце:
-                // окно меняет размер один раз, а плавно раскрывается только содержимое внутри.
+                // Details: a clipped wrapper whose height follows card.openFrac. The full space, and so the window size,
+                // is taken at once and released at the end: the window is resized only once while the content inside
+                // unfolds smoothly.
                 Item {
                     readonly property real full: card.open || card.openFrac > 0 ? 1 : 0
                     Layout.fillWidth: true
@@ -930,7 +927,7 @@ PlasmoidItem {
                         wrapMode: Text.WordWrap
                         opacity: 0.8
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
-                        // для официальных: заголовок источника, если он отличается от короткого, затем текст
+                        // official alerts: the source's title if it differs from the short one, then the text
                         text: {
                             var a = card.modelData, t = root.alertBody(a)
                             if (a.kind === "official" && a.title && a.title !== root.alertHead(a)) t = a.title + (t ? "\n" + t : "")
@@ -967,7 +964,7 @@ PlasmoidItem {
             }
         }
 
-        // текущая погода
+        // current weather
         CurrentCard {
             Layout.fillWidth: true
             visible: root.hasData
@@ -977,7 +974,7 @@ PlasmoidItem {
             skyText: root.skyText
             skyIcon: root.skyIcon
             fogTip: root.fogTip
-            age: root.hasData ? (root.alertsTick, root.ageText(root.weather.updated_ts)) : ""  // alertsTick — раз в минуту
+            age: root.hasData ? (root.alertsTick, root.ageText(root.weather.updated_ts)) : ""  // alertsTick: once a minute
             src: root.src
             hour: hourlyView.next
             nationalToday: root.nationalToday
@@ -985,7 +982,7 @@ PlasmoidItem {
             tr: root.tr
         }
 
-        // почасовой прогноз: лента на ближайшие сутки, колесо мыши листает по горизонтали
+        // hourly forecast for the next 24 hours; the mouse wheel scrolls it horizontally
         ListView {
             id: hourlyView
             Layout.fillWidth: true
@@ -996,7 +993,7 @@ PlasmoidItem {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             spacing: 0
-            // часы от текущего; next — тот, что идёт сейчас: осадки в ячейке 16:00 — это выпавшее с 15 до 16
+            // hours from now on; next is the current one, since the 16:00 cell contains precipitation from 15 to 16
             readonly property var next: {
                 if (!root.hasData || !root.weather.hourly) return null
                 var c = cityNow(), t = root.isoDate(c), h = c.getHours()
@@ -1004,7 +1001,7 @@ PlasmoidItem {
             }
             function cityNow() {
                 var now = new Date(root.slowTick)
-                if (typeof root.weather.utc_offset === "number")  // время города: часы ленты идут по его поясу
+                if (typeof root.weather.utc_offset === "number")  // the strip uses the city's time zone
                     now = new Date(now.getTime() + (root.weather.utc_offset + now.getTimezoneOffset() * 60) * 1000)
                 return now
             }
@@ -1016,7 +1013,7 @@ PlasmoidItem {
                 return root.weather.hourly.filter(function (x) {
                     return x.date > today || (x.date === today && x.hour >= h)
                 }).filter(function (x, i) { return i % step === 0 })
-                  .map(function (x) {  // newDay: первая ячейка или смена даты — подписываем днём
+                  .map(function (x) {  // newDay: first cell or a new date, labelled with the day
                       var r = { date: x.date, hour: x.hour, temp: x.temp, icon: x.icon, precip: x.precip,
                                 amount: x.amount, amount_unit: x.amount_unit, chance: x.chance,
                                 wind: x.wind, wind_dir: x.wind_dir, wind_deg: x.wind_deg, newDay: x.date !== prev }
@@ -1028,7 +1025,7 @@ PlasmoidItem {
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: event => {
                     var d = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
-                    // при зеркалировании лента начинается справа: границы от originX, направление обратное
+                    // when mirrored, the strip starts on the right: bounds from originX, reversed direction
                     var sign = hourlyView.effectiveLayoutDirection === Qt.RightToLeft ? -1 : 1
                     hourlyView.contentX = Math.max(hourlyView.originX,
                                           Math.min(hourlyView.originX + hourlyView.contentWidth - hourlyView.width,
@@ -1039,19 +1036,20 @@ PlasmoidItem {
                 id: hourCell
                 required property var modelData
                 required property int index
-                // осадки часа — при наведении на любую часть ячейки, кроме ветра: у него своя подсказка
+                // the precipitation tooltip covers the whole cell except the wind, which has its own
                 HoverHandler { id: hourHover }
                 QQC2.ToolTip.visible: hourHover.hovered && !windHover.hovered
                 QQC2.ToolTip.delay: 300
                 QQC2.ToolTip.text: S.precipTip(modelData.precip || "", modelData, root.units.temp, root.lang,
                                                root.src.chance ? "" : "Open-Meteo")
-                width: fullRep.adaptive ? ListView.view.width / Math.max(1, Math.min(ListView.view.count, Math.floor(ListView.view.width / fullRep.hourCellW))) : ListView.view.width / 8  // в панели ровно 8 часов, остальные — прокруткой
+                // exactly 8 hours in the panel window, scroll for the rest
+                width: fullRep.adaptive ? ListView.view.width / Math.max(1, Math.min(ListView.view.count, Math.floor(ListView.view.width / fullRep.hourCellW))) : ListView.view.width / 8
                 height: ListView.view.height
                 spacing: 2
                 WText {
                     textFormat: Text.PlainText
                     Layout.alignment: Qt.AlignLeft
-                    // первая ячейка нового дня подписана днём, остальные — часом
+                    // the first cell of a new day shows the day, the others the hour
                     text: modelData.newDay
                           ? root.dayLabel(modelData.date) : ""
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -1077,7 +1075,7 @@ PlasmoidItem {
                     text: S.temp(modelData.temp, root.units.temp)
                     font.bold: true
                 }
-                // ветер в ленте: стрелка направления (штиль — кольцо с точкой, нет направления — «≋»); подробности — в подсказке
+                // wind: direction arrow (calm: ring with a dot, no direction: "≋"), details in the tooltip
                 Item {
                     id: windMark
                     readonly property bool calm: S.isCalm(modelData.wind, modelData.wind_dir, modelData.wind_deg)
@@ -1108,7 +1106,7 @@ PlasmoidItem {
                         + S.wind(modelData.wind, root.units.wind, root.lang)
                         + (root.units.wind === "ms" ? "" : " (" + S.wind(modelData.wind, "ms", root.lang) + ")")
                 }
-                // полоски предупреждений: час закрашен, если предупреждение действует в этот час
+                // alert bars: an hour is coloured if an alert is in force during it
                 Repeater {
                     model: root.stripAlerts
                     delegate: Item {
@@ -1129,7 +1127,7 @@ PlasmoidItem {
                             anchors.rightMargin: bar.last ? 3 : 0
                             radius: bar.first || bar.last ? 1.5 : 0
                             color: root.levelColor(bar.modelData.level)
-                            // полоска чуть приглушена, чтобы не спорить с текстом и цветами темы
+                            // slightly dimmed so as not to compete with the text and theme colours
                             opacity: 0.75
                         }
                     }
@@ -1137,7 +1135,7 @@ PlasmoidItem {
             }
         }
 
-        // завтра; стрелка в карточке раскрывает прогноз на 7 дней прямо под ней
+        // tomorrow; the arrow expands the 7-day forecast below the card
         TomorrowHint {
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.smallSpacing
@@ -1155,7 +1153,7 @@ PlasmoidItem {
             onToggled: root.showForecast = !root.showForecast
         }
 
-        // карточки «Завтра» нет (мало данных) — список дней открывает обычная кнопка
+        // without the "Tomorrow" card an ordinary button opens the day list
         PlasmaComponents.Button {
             Layout.fillWidth: true
             visible: root.hasData && !fullRep.adaptive && root.tomorrowCard === null
@@ -1165,8 +1163,8 @@ PlasmoidItem {
             onClicked: root.showForecast = !root.showForecast
         }
 
-        // прогноз по дням. Окно сразу занимает полную высоту списка (в панели) и меняет размер один раз;
-        // плавно раскрывается только содержимое внутри, как шторка вниз при неподвижном окне.
+        // Daily forecast. The window takes the full height of the list at once and is resized only once; the content
+        // inside unfolds smoothly.
         Item {
             id: daysBox
             property real openFrac: fullRep.adaptive || root.showForecast ? 1 : 0
@@ -1179,7 +1177,7 @@ PlasmoidItem {
             Layout.minimumHeight: fullRep.adaptive ? 0 : -1
             Layout.preferredHeight: fullRep.adaptive ? fullRep.daysBaseH : daysView.contentHeight * full
             Layout.maximumHeight: fullRep.adaptive ? fullRep.dayRowH * 7 : Number.POSITIVE_INFINITY
-            // отступ ColumnLayout тоже убирается вместе с местом
+            // the ColumnLayout spacing is removed together with the space
             Layout.topMargin: -fullRep.spacing * (1 - full)
             visible: root.hasData && (fullRep.adaptive || full > 0)
             Item {
@@ -1198,13 +1196,13 @@ PlasmoidItem {
             readonly property int rows: fullRep.adaptive ? Math.max(0, Math.floor(height / fullRep.dayRowH + 0.001)) : 7
             clip: true
             interactive: false
-            // показываемые дни; общий диапазон температур нужен, чтобы полоски дней были сопоставимы между строками
+            // displayed days; they share one temperature range so that the bars are comparable between rows
             readonly property var shown: root.hasData
                    ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(new Date(root.slowTick)) }).slice(0, rows)
                    : []
             readonly property real tLo: shown.length ? Math.min.apply(null, shown.map(function (d) { return d.tmin })) : 0
             readonly property real tHi: shown.length ? Math.max.apply(null, shown.map(function (d) { return d.tmax })) : 1
-            // цвет по температуре (°C): мороз — синий, около нуля — голубой, тепло — зелёный/жёлтый, жара — оранжевый/красный
+            // colour by temperature (°C): frost blue, near zero light blue, warm green/yellow, heat orange/red
             function tempColor(t) {
                 var st = [[-15, 0.62], [0, 0.56], [8, 0.40], [15, 0.17], [25, 0.08], [35, 0.0]]
                 var h = st[0][1]
@@ -1222,9 +1220,9 @@ PlasmoidItem {
             delegate: RowLayout {
                 id: dayRow
                 width: ListView.view.width
-                // описание дня — во всплывающей подсказке, формулировки дословно как у источника
+                // day description in a tooltip, worded as by the source
                 HoverHandler { id: dayHover }
-                // подсказка у курсора (а не по центру широкой строки)
+                // tooltip at the cursor rather than at the centre of a wide row
                 QQC2.ToolTip {
                     visible: dayHover.hovered && text !== ""
                     delay: 400
@@ -1233,9 +1231,9 @@ PlasmoidItem {
                     text: S.dayTip(modelData, modelData.date === root.weather.city_date, root.units.temp, root.lang,
                                    root.src.chance ? "" : "Open-Meteo")
                 }
-                // на рабочем столе строки чуть растягиваются, чтобы список заполнял всю высоту
+                // on the desktop the rows stretch to fill the height
                 height: fullRep.adaptive && ListView.view.rows > 0 ? ListView.view.height / ListView.view.rows : fullRep.dayRowH
-                spacing: Kirigami.Units.smallSpacing * 2   // одинаковые промежутки между всеми столбцами
+                spacing: Kirigami.Units.smallSpacing * 2  // equal gaps between all columns
                 WeatherIcon {
                     source: modelData.icon
                     Layout.preferredWidth: Kirigami.Units.iconSizes.medium
@@ -1262,7 +1260,7 @@ PlasmoidItem {
                         text: root.dayDate(modelData.date)
                     }
                 }
-                // ветер дня: столбец фиксированной ширины — стрелка и скорость стоят на одних и тех же местах во всех строках
+                // wind: fixed column width keeps the arrow and speed aligned in all rows
                 RowLayout {
                     id: dayWind
                     readonly property bool calm: S.isCalm(modelData.wind_max, modelData.wind_dir, modelData.wind_deg)
@@ -1294,7 +1292,7 @@ PlasmoidItem {
                               + S.wind(modelData.wind_max, root.units.wind, root.lang)
                     }
                 }
-                // влажность дня: капля и процент, фиксированные места (помещается и в окне минимальной ширины)
+                // humidity: drop and percentage, fixed width that fits the minimum window size
                 RowLayout {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 3.5
                     Layout.minimumWidth: Layout.preferredWidth
@@ -1320,9 +1318,9 @@ PlasmoidItem {
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize
                     }
                 }
-                // температура дня: минимум — полоска диапазона на общей шкале недели — максимум
+                // temperature: minimum, bar on the common weekly scale, maximum
                 WText {
-                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+                    textFormat: Text.PlainText  // texts from the site are not interpreted as HTML
                     text: S.temp(modelData.tmin, root.units.temp)
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize
                     opacity: 0.6
@@ -1342,12 +1340,12 @@ PlasmoidItem {
                     Layout.fillWidth: true
                     Layout.maximumWidth: Kirigami.Units.gridUnit * 4
                     Layout.preferredHeight: Kirigami.Units.gridUnit
-                    Rectangle {   // дорожка
+                    Rectangle {  // track
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width; height: 4; radius: 2
                         color: Kirigami.Theme.textColor; opacity: 0.12
                     }
-                    Rectangle {   // диапазон дня, цвет от холодного к тёплому
+                    Rectangle {  // range of the day, coloured from cold to warm
                         anchors.verticalCenter: parent.verticalCenter
                         x: Math.min(rangeBar.x0 * parent.width, parent.width - width)
                         width: Math.max(8, (rangeBar.x1 - rangeBar.x0) * parent.width)
@@ -1360,12 +1358,12 @@ PlasmoidItem {
                     }
                 }
                 WText {
-                    textFormat: Text.PlainText  // тексты с сайта не интерпретируем как HTML
+                    textFormat: Text.PlainText  // texts from the site are not interpreted as HTML
                     text: S.temp(modelData.tmax, root.units.temp)
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize
                     font.bold: true
                     horizontalAlignment: Text.AlignRight
-                    font.features: { "tnum": 1 }   // цифры одной ширины — столбец ровный
+                    font.features: { "tnum": 1 }  // digits of equal width keep the column straight
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 2.2
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.alignment: Qt.AlignVCenter
@@ -1375,7 +1373,7 @@ PlasmoidItem {
             }
         }
 
-        // забирает лишнюю высоту, если контейнер на миг выше содержимого: блоки не разъезжаются
+        // takes the extra height while the container is taller than the content, so that the blocks stay together
         Item { Layout.fillHeight: true; Layout.preferredHeight: 0 }
     }
 }

@@ -1,7 +1,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// Барометр: полукруглая шкала со стрелкой. Диапазон 720–780 мм рт. ст. (нормальное ~760).
+// Barometer: a semicircular scale with a needle, 720-780 mmHg (about 760 is normal).
 Canvas {
     id: g
     property real mmhg: 760

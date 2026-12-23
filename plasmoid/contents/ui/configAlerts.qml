@@ -1,4 +1,4 @@
-// Настройки: оповещения и точность прогноза (страница бокового меню).
+// Settings page: alerts and forecast accuracy.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -12,7 +12,7 @@ import "Sources.js" as Src
 KCM.SimpleKCM {
     id: page
 
-    // письмо справа налево: страница настроек зеркалится по выбранному языку виджета
+    // right-to-left languages: mirror the page according to the widget's language
     LayoutMirroring.enabled: S.isRtl(lang)
     LayoutMirroring.childrenInherit: true
 
@@ -43,7 +43,7 @@ KCM.SimpleKCM {
     property string cfg_cityUrl
     property string cfg_cityUrlDefault
 
-    // язык самой страницы настроек — сохранённый: меняется после «Применить», как и виджет
+    // the page uses the saved language, which changes after "Apply"
     LangLoader { id: userLangs }
     readonly property string lang: {
         userLangs.rev
@@ -52,7 +52,7 @@ KCM.SimpleKCM {
     function tr(k) { userLangs.rev; return S.tr(lang, k) }
 
     property int seq: 0
-    // ---- точность прогноза: verify.json пишет скрипт при каждом обновлении ----
+    // ---- forecast accuracy: the script writes verify.json on every update ----
     property var verify: null
     readonly property var vUnits: S.units(cfg_tempUnit, cfg_windUnit, cfg_pressUnit, lang, Qt.locale().name)
     readonly property var vNames: ({ "rp5": "rp5", "om:ecmwf": "ECMWF", "om:icon": "ICON", "om:gfs": "GFS" })
@@ -65,11 +65,11 @@ KCM.SimpleKCM {
         if (m.precip_n) s += "; " + tr("c_v_pr").replace("{p}", Math.round(m.precip_ok * 100)).replace("{n}", m.precip_n)
         return s
     }
-    // строки блока: [{text, bold}] — по источнику заголовок и две строки (завтра / через 2 дня)
+    // lines: [{text, bold}], a heading and two lines (tomorrow / in 2 days) per source
     readonly property var vLines: {
         var v = verify, out = []
         if (!v || !v.enabled || !v.sources) return out
-        var keys = ["rp5", "om:ecmwf", "om:icon", "om:gfs"]  // не начинать строку с «[»: после return без «;» склеится
+        var keys = ["rp5", "om:ecmwf", "om:icon", "om:gfs"]  // do not start the line with "[" after a return without a semicolon
         keys.forEach(function (k) {
             var r = v.sources[k]
             if (!r || (k !== "rp5" && !cfg_verifyModels)) return
@@ -94,14 +94,14 @@ KCM.SimpleKCM {
     }
     Component.onCompleted: {
         seq++
-        verifyReader.connectSource("cat \"${XDG_CACHE_HOME:-$HOME/.cache}/moldova-weather/verify.json\" 2>/dev/null #" + seq)
+        verifyReader.connectSource("cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/verify.json\" 2>/dev/null #" + seq)
     }
 
-    // прогноз метеослужбы предлагаем, только если она есть для выбранного города (определяет скрипт, см. meteomd.py)
+    // offered only if a national forecast exists for the chosen city (see meteomd.py)
     readonly property var natSrc: verify && verify.national_src ? verify.national_src : null
 
     Kirigami.FormLayout {
-        // ---- прогноз метеослужбы ----
+        // ---- national forecast ----
         Item { visible: page.natSrc !== null; Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_nat") }
         QQC2.CheckBox {
             visible: page.natSrc !== null
@@ -119,7 +119,7 @@ KCM.SimpleKCM {
             text: page.natSrc ? page.tr("c_nat_hint").replace("{p}", page.natSrc.place) : ""
         }
 
-        // ---- оповещения ----
+        // ---- alerts ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_alerts") }
         QQC2.CheckBox {
             text: page.tr("c_al_official")
@@ -154,16 +154,15 @@ KCM.SimpleKCM {
             onToggled: page.cfg_alertNotify = checked
         }
 
-        // ---- точность прогноза ----
+        // ---- forecast accuracy ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_verify") }
-        // у источника нет станции-эталона, проверка не ведётся
+        // the source has no reference station, so the check is not available
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             visible: !Src.byPlace(page.cfg_cityUrl).station
             type: Kirigami.MessageType.Information
             text: page.tr("v_om_na")
         }
-        // ---- точность прогноза ----
         QQC2.CheckBox {
             text: page.tr("c_v_on")
             checked: page.cfg_verifyEnabled

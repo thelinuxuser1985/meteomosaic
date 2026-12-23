@@ -1,4 +1,4 @@
-"""Проверка точности: запись прогнозов и замеров станции."""
+"""Accuracy check: storing forecasts and station observations."""
 import os
 import re
 import time
@@ -12,25 +12,26 @@ from .langs import page_lang
 from .net import fetch, is_offline, retry_after, short_error
 from .rp5 import obs_time
 
-OBS_SAME = 2 * 3600  # с: одинаковые замеры ближе этого — один и тот же
+OBS_SAME = 2 * 3600  # seconds: identical observations closer than this are the same one
 
 
 def obs_body(x):
-    """Замер без слов «N часов назад»: текст от температуры до конца."""
+    """Observation text without the "N hours ago" part: from the temperature on."""
     text = x.get("text") or ""
     m = re.search(r"[+\-−]?\s?\d+(?:[.,]\d+)?\s*°\s*C", text)
     return text[m.start():] if m else text
 
 
 def same_obs(a, b):
-    """Один и тот же замер, записанный дважды: rp5 округляет «N часов назад», и время съезжает на час-два."""
+    """True if one observation was recorded twice: rp5 rounds "N hours ago", so its time may shift by an hour or two."""
     return (abs(a["ts"] - b["ts"]) <= OBS_SAME and a.get("temp") == b.get("temp")
             and bool(obs_body(a)) and obs_body(a) == obs_body(b))
 
 
 def unique_obs(rows):
-    """Замеры одного города по времени, без повторов (остаётся первый: его возраст был меньше и точнее).
-    Архив станции точнее информера (время известно, а не «N часов назад»): рядом с ним замер информера не нужен."""
+    """Observations of one city in time order without duplicates; the earliest record wins because its age was rounded
+    least.
+    Archive records have exact times and replace nearby observations from the city page."""
     arch = [x["ts"] for x in rows if x.get("src") == "arch"]
     out = []
     for x in sorted(rows, key=lambda x: x["ts"]):
@@ -41,16 +42,16 @@ def unique_obs(rows):
     return out
 
 
-# Архив станции: обычная страница rp5 по ссылке из информера — замеры за последние сутки, включая время, когда
-# компьютер спал. Один запрос в сутки (~15 КБ) и только при включённой проверке точности.
+# Station archive: an ordinary rp5 page with the last 24 hours of observations, including the time the computer was
+# asleep. Requested once a day and only while the accuracy check is on.
 ARCH_STATE = os.path.join(VERIFY_DIR, "archive_state.json")
 ARCH_EVERY = 18 * 3600
-ARCH_RETRY = 3 * 3600   # после сбоя; дальше 6 → 12 → 18 ч
+ARCH_RETRY = 3 * 3600  # after a failure; then 6 → 12 → 18 h
 
 
 def parse_archive(text, city, lang, now):
-    """Страница архива → замеры [{t, ts, temp, ww, w1, w2, …}]. Столбцы — по обозначениям T, WW, W1, W2 (на всех языках
-    сайта одинаковы), дата — по числу месяца: строки идут от новых к старым."""
+    """Archive page → observations [{t, ts, temp, ww, w1, w2, …}]. Columns are found by T, WW, W1, W2, which are the
+    same in all site languages; dates by the day of the month, rows running from new to old."""
     table = parse_html(text).find(id="archiveTable")
     rows = table.find_all("tr") if table else []
     if not rows:
@@ -60,12 +61,13 @@ def parse_archive(text, city, lang, now):
     day, out = None, []
     for tr in rows[1:]:
         cells = tr.find_all("td", recursive=False)
-        extra = len(cells) - len(head)  # 2 — дата и час, 1 — только час
+        extra = len(cells) - len(head)  # 2: date and hour cells, 1: hour only
         if extra not in (1, 2):
             continue
         if extra == 2:
             nums = {int(n) for n in re.findall(r"(?<!\d)\d{1,2}(?!\d)", cells[0].get_text(" "))}
-            # город может быть в другом поясе: первая дата — сегодня, вчера или завтра; следующие — раньше
+            # the city may be in another time zone: the first date is today, yesterday or tomorrow, the following ones
+            # are earlier
             tries = [now.date() + timedelta(days=k) for k in (0, -1, 1)] if day is None \
                 else [day - timedelta(days=k) for k in range(1, 8)]
             day = next((d for d in tries if d.day in nums), None)
@@ -89,7 +91,7 @@ def parse_archive(text, city, lang, now):
 
 
 def record_archive(extra, data, now):
-    """Раз в сутки дописывает в observations.jsonl замеры из архива станции."""
+    """Appends station archive observations to observations.jsonl once a day."""
     url, city, ts = (extra or {}).get("archive_url"), data["city"], now.timestamp()
     if not url:
         return
@@ -97,7 +99,7 @@ def record_archive(extra, data, now):
     st = state.get(city) or {}
     if ts < (st.get("next_ts") or 0):
         return
-    time.sleep(2)  # robots.txt сайта просит паузу между запросами
+    time.sleep(2)  # the site's robots.txt asks for a pause between requests
     slept = suspended_s()
     try:
         rows = parse_archive(fetch(url, page_lang(data["lang"]))[0], city, page_lang(data["lang"]), now)
@@ -109,7 +111,7 @@ def record_archive(extra, data, now):
             write_atomic(ARCH_STATE, state)
         raise
     if suspended_s() - slept > SLEEP_GAP:
-        return  # дата «сегодня» уже неверна, повторим при следующем обновлении
+        return  # "today" is no longer valid; retry on the next update
     opath = os.path.join(VERIFY_DIR, "observations.jsonl")
     have = {x.get("ts") for x in read_jsonl(opath) if x.get("city") == city and x.get("src") == "arch"}
     for x in sorted(rows, key=lambda x: x["ts"]):
@@ -121,8 +123,8 @@ def record_archive(extra, data, now):
 
 
 def record_verify(extra, data, now):
-    """Шаги 1–2 проверки точности: раз в сутки снимок прогноза, при каждом обновлении — новый замер станции.
-    Время — по часам компьютера (часовой пояс города не известен; см. README)."""
+    """Saves one forecast snapshot a day and every new station observation.
+    Uses the computer's clock, since the city's time zone is not known (see README)."""
     if not extra:
         return
     city = data["city"]
@@ -130,7 +132,7 @@ def record_verify(extra, data, now):
     opath = os.path.join(VERIFY_DIR, "observations.jsonl")
     today = now.date().isoformat()
 
-    # 1. снимок прогноза: первое удачное обновление за день (по городу); записи моделей Open-Meteo (src) не в счёт
+    # 1. forecast snapshot: first successful update of the day; Open-Meteo model records (src) do not count
     if not any(x.get("city") == city and not x.get("src") and x.get("got", "")[:10] == today
                for x in read_jsonl(fpath)):
         pts = []
@@ -149,7 +151,7 @@ def record_verify(extra, data, now):
             prune_jsonl(fpath, now)
             prune_jsonl(opath, now)
 
-    # 2. замер станции: без дублей по времени замера
+    # 2. station observation, without duplicates
     temp = data["current"].get("station_temp")
     age = extra.get("obs_age")
     if temp is None or age is None:
@@ -162,4 +164,4 @@ def record_verify(extra, data, now):
            for x in read_jsonl(opath)):
         return
     append_jsonl(opath, rec)
-OBS_COVER = 5400        # с: замер отвечает за часы в пределах ±1,5 ч (станции SYNOP сообщают раз в 3 ч)
+OBS_COVER = 5400  # seconds: an observation covers ±1.5 h (SYNOP stations report every 3 h)

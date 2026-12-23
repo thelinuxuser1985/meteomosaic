@@ -1,15 +1,15 @@
-"""Разбор HTML на стандартной библиотеке.
+"""HTML parsing with the standard library only.
 
-Сторонний пакет мог пропасть из системы, и виджет переставал обновляться. Методы названы и ведут себя как
-в BeautifulSoup (нужная нам часть), кривая разметка чинится примерно как в libxml2."""
+Methods are named and behave like the subset of BeautifulSoup used here; broken markup is repaired roughly as in
+libxml2."""
 import re
 from html.parser import HTMLParser
 
 
 VOID_TAGS = frozenset("area base br col embed hr img input link meta param source track wbr".split())
-SKIP_TEXT = frozenset(("script", "style", "template"))  # их содержимое — не текст страницы
+SKIP_TEXT = frozenset(("script", "style", "template"))  # their content is not page text
 _P_ENDS = "address blockquote center div dl fieldset form h1 h2 h3 h4 h5 h6 hr ol p pre table ul".split()
-# открывающий тег -> какие незакрытые теги он закрывает (если они на вершине)
+# opening tag → open tags it closes if they are on top of the stack
 AUTO_CLOSE = {t: frozenset(("p",)) for t in _P_ENDS}
 AUTO_CLOSE.update({
     "a": frozenset(("a",)), "li": frozenset(("li", "p")), "option": frozenset(("option",)),
@@ -19,14 +19,14 @@ AUTO_CLOSE.update({
 })
 for _t in ("thead", "tbody", "tfoot"):
     AUTO_CLOSE[_t] = frozenset(("td", "th", "tr", "thead", "tbody", "tfoot", "p"))
-# закрывающий тег не может закрыть тег «важнее» себя: лишний </b> внутри div не закрывает div
+# a closing tag cannot close a more significant one: a stray </b> inside a div does not close the div
 TAG_RANK = {"p": 10, "div": 150, "td": 160, "th": 160, "tr": 170, "thead": 180, "tbody": 180, "tfoot": 180,
             "table": 190, "head": 200, "body": 200, "html": 220}
-MAX_DEPTH = 500  # вложенность больше бывает только в испорченной странице
+MAX_DEPTH = 500  # only a corrupted page nests deeper
 
 
 class Node:
-    """Тег страницы: name, attrs, parent, children (теги и строки)."""
+    """Page element: name, attrs, parent, children (elements and strings)."""
     __slots__ = ("name", "attrs", "parent", "children")
 
     def __init__(self, name, attrs, parent):
@@ -39,7 +39,7 @@ class Node:
         return self.attrs[key]
 
     def _walk(self):
-        """Все вложенные теги и строки по порядку."""
+        """All nested elements and strings in document order."""
         stack = [iter(self.children)]
         while stack:
             for x in stack[-1]:
@@ -74,7 +74,8 @@ class Node:
                 yield x
 
     def find_all(self, name=None, recursive=True, class_=None, **attrs):
-        """Значение атрибута: строка, регулярное выражение или True (атрибут есть); class_ — один из классов."""
+        """Attribute match: a string, a regular expression or True (attribute present); class_ matches any one of the
+        classes."""
         return list(self._iter(name, recursive, class_, attrs))
 
     def find(self, name=None, recursive=True, class_=None, **attrs):
@@ -92,7 +93,7 @@ class Node:
         return next((x for x in sib[i + 1:] if isinstance(x, Node)), None)
 
     def select(self, css):
-        """Простые селекторы: тег, #id, .класс, вложенность пробелом и «>»."""
+        """Simple selectors: tag, #id, .class, descendant (space) and child (>)."""
         steps, child = [], False
         for part in css.split():
             if part == ">":
@@ -175,7 +176,7 @@ class _TreeBuilder(HTMLParser):
 
 
 def parse_html(text):
-    """Страница -> корневой Node."""
+    """Page text → root Node."""
     b = _TreeBuilder()
     b.feed(text)
     b.close()

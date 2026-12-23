@@ -1,4 +1,4 @@
-"""Источник Open-Meteo: модели погоды, весь мир. Запросы и разбор — в ../openmeteo.py."""
+"""Open-Meteo source: weather models, worldwide. Requests and parsing are in ../openmeteo.py."""
 import sys
 
 from ..common import ParseError, haversine
@@ -27,7 +27,7 @@ class OpenMeteo(Source):
         return data, {"om_city": trial["om_city"]}
 
     def near(self, spot, cfg, now):
-        """Пункт геокодера с тем же названием рядом с точкой, иначе — сама точка с названием от сервиса IP."""
+        """Geocoder place of the same name near the spot, otherwise the spot itself with the name from the IP service."""
         lang, om, kind, km = cfg["lang"], None, "coords", 0
         try:
             if spot["name"]:
@@ -49,7 +49,7 @@ class OpenMeteo(Source):
         return data, data["city"], kind, km
 
     def geo(self, city, data, cfg):
-        om = cfg.get("om_city") or {}  # английские названия взяты у геокодера при выборе места
+        om = cfg.get("om_city") or {}  # English names were stored when the place was chosen
         en = om.get("en") or {}
         if not en.get("country"):
             raise ParseError("can't determine the country of the place")

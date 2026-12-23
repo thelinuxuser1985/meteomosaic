@@ -1,7 +1,7 @@
-"""Сбор всех предупреждений в alerts.json: ленты стран, землетрясения USGS, расчёт по прогнозу.
+"""Collects all alerts into alerts.json: national feeds, USGS earthquakes and warnings derived from the forecast.
 
-Ленты скачиваются целиком, отбор по городу делается здесь же: наружу уходит только страна (имя ленты MeteoAlarm).
-Координаты города отправляются только в NWS (США) и только с согласия пользователя."""
+Feeds are downloaded whole and filtered by city locally, so only the country (MeteoAlarm feed name) is disclosed.
+City coordinates are sent only to NWS (USA) and only with the user's consent."""
 import os
 import re
 import sys
@@ -15,19 +15,19 @@ from .meteoalarm import meteoalarm_alerts
 from .net import fetch_json, set_deadline, short_error
 from .sources import by_place
 
-ALERTS_DEADLINE = 40  # секунд на всю фазу предупреждений (служба убивается через 150 с)
+ALERTS_DEADLINE = 40  # seconds for the whole alert phase; the widget kills the script after 120 s
 ALERTS_PATH = os.path.join(CACHE_DIR, "alerts.json")
 USGS_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
-# пороги расчёта по прогнозу (м/с, °C)
+# thresholds for forecast-based alerts (m/s, °C)
 TH_WIND = 15.0
 TH_GUST = 20.0
-TH_SWING = 8.0       # разница средней суточной температуры соседних дней
+TH_SWING = 8.0  # difference in daily mean temperature between neighbouring days
 TH_HEAT = 35.0
 TH_FROST = -20.0
-# землетрясения: (радиус км, магнитуда от)
+# earthquakes: (radius in km, minimum magnitude)
 QUAKE_RULES = ((300, 4.0), (1000, 6.0))
 QUAKE_MAX_AGE = 24 * 3600
-QUAKE_EVERY = 55 * 60   # лента весит ~10 КБ вместе с соединением, а касается города редко: раз в час
+QUAKE_EVERY = 55 * 60  # the feed rarely concerns the city: once an hour is enough
 
 
 def quake_alerts(geo, now):
@@ -57,7 +57,7 @@ def quake_alerts(geo, now):
 
 
 def forecast_alerts(data, now):
-    """Резкие явления по прогнозу rp5 на ближайшие трое суток (язык текста выбирает виджет)."""
+    """Dangerous weather in the rp5 forecast for the next three days. The widget chooses the language of the text."""
     out = []
     days = data.get("days") or []
     ts = now.timestamp()
@@ -97,7 +97,7 @@ def forecast_alerts(data, now):
 
 
 def update_alerts(data, cfg, now):
-    """Обёртка: вся фаза предупреждений укладывается в общий срок ALERTS_DEADLINE секунд."""
+    """Runs the alert phase within ALERTS_DEADLINE seconds."""
     set_deadline(ALERTS_DEADLINE)
     try:
         return _update_alerts(data, cfg, now)
@@ -106,12 +106,12 @@ def update_alerts(data, cfg, now):
 
 
 def _update_alerts(data, cfg, now):
-    """Собирает alerts.json. Сбой одного источника не мешает остальным: его прежние записи остаются."""
+    """Builds alerts.json. If one source fails, its previous items are kept and the others are not affected."""
     old = read_old(ALERTS_PATH) or {}
     if old.get("city") != data.get("city"):
         old = {}
     old_items = old.get("items", [])
-    quake_ts = old.get("quake_ts") or 0  # когда последний раз удалось спросить USGS об этом городе
+    quake_ts = old.get("quake_ts") or 0  # last successful USGS request for this city
     status, items = {}, []
     src = cfg.get("alert_sources", [])
     ts = now.timestamp()
@@ -119,9 +119,8 @@ def _update_alerts(data, cfg, now):
     def keep(source):
         return [i for i in old_items if i.get("source") == source and (i.get("end") or 0) > ts]
 
-    # «Тревожно»: действует предупреждение MeteoAlarm, прогноз обещает опасную погоду в ближайшие 48 ч
-    # или станция сообщила туман (видимость меньше 1 км, в прогнозе его нет) —
-    # тогда ленту MeteoAlarm проверяем при каждом обновлении, иначе реже (ma_interval). Считается локально.
+    # The MeteoAlarm feed is checked on every update while a warning is active, dangerous weather is forecast within 48
+    # h or the station reports fog (visibility below 1 km); otherwise less often, see ma_interval().
     fc_items = forecast_alerts(data, now)
     ma_active = (bool(keep("meteoalarm")) or bool((data.get("current") or {}).get("fog"))
                  or any((a.get("start") or 0) < ts + 48 * 3600 for a in fc_items))
@@ -136,10 +135,10 @@ def _update_alerts(data, cfg, now):
         if geo:
             try:
                 if is_us(geo["country"]):
-                    # США: без согласия на отправку координат официальных предупреждений нет
+                    # USA: no official alerts without consent to send coordinates
                     got, st = nws_alerts(geo, now) if cfg.get("alert_precise") else ([], "needs_coords")
                 elif is_germany(geo["country"]):
-                    # Германия: лента DWD (21 КБ, 304 без изменений) вместо 4 МБ MeteoAlarm
+                    # Germany: the DWD feed (21 KB, 304 if unchanged) instead of 4 MB from MeteoAlarm
                     try:
                         got, st = dwd_alerts(geo, cfg, now)
                         st = "dwd:" + st
@@ -148,7 +147,7 @@ def _update_alerts(data, cfg, now):
                         raise
                 else:
                     got, st = meteoalarm_alerts(geo, cfg, now, ma_active)
-                if st == "unsupported" and not is_us(geo["country"]):  # не европейская страна MeteoAlarm: общий каталог Alert Hub
+                if st == "unsupported" and not is_us(geo["country"]):  # not a MeteoAlarm country: use the Alert Hub catalog
                     got, st = generic_cap_alerts(geo, cfg, now)
                     st = st if st == "unsupported" else "cap:" + st
                 items += got
@@ -183,7 +182,7 @@ def _update_alerts(data, cfg, now):
 
 
 def try_alerts(data, cfg, now):
-    """Предупреждения — дополнение: любой их сбой не должен ломать обновление погоды."""
+    """Alerts are optional: their failure must not break the weather update."""
     try:
         update_alerts(data, cfg, now)
     except Exception as e:

@@ -1,4 +1,4 @@
-// Настройки: место и единицы — источник, город, язык и единицы (страница бокового меню).
+// Settings page: source, city, language and units.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -13,7 +13,7 @@ import "Sources.js" as Src
 KCM.SimpleKCM {
     id: page
 
-    // письмо справа налево: страница настроек зеркалится по выбранному языку виджета
+    // right-to-left languages: mirror the page according to the widget's language
     LayoutMirroring.enabled: S.isRtl(lang)
     LayoutMirroring.childrenInherit: true
 
@@ -29,7 +29,7 @@ KCM.SimpleKCM {
     property string cfg_windUnitDefault
     property string cfg_pressUnit
     property string cfg_pressUnitDefault
-    // язык самой страницы настроек — сохранённый: меняется после «Применить», как и виджет
+    // the page uses the saved language, which changes after "Apply"
     LangLoader { id: userLangs }
     readonly property string lang: {
         userLangs.rev
@@ -39,11 +39,11 @@ KCM.SimpleKCM {
 
     readonly property bool cyrillic: ["ru", "ua", "be"].indexOf(lang) >= 0
 
-    // единицы по системе: пока в настройке «auto», отмечена точка той единицы, что действует
+    // while a unit is set to "auto", the unit actually in use is marked
     readonly property var autoU: S.autoUnits(lang, Qt.locale().name)
     function auto(now) { return tr("c_auto_short") + " (" + now + ")" }
 
-    // языки по алфавиту их названий: латиница, кириллица, арабский, китайский — это порядок кодов символов
+    // languages sorted by their own names in code point order: Latin, Cyrillic, Arabic, Chinese
     readonly property var sortedLangs: {
         userLangs.rev
         return S.langs().sort(function (a, b) { return S.langName(a) < S.langName(b) ? -1 : 1 })
@@ -61,12 +61,12 @@ KCM.SimpleKCM {
     property string checking: ""
     Script { id: script }
 
-    // ---- источник (Sources.js); место хранится в cityUrl с приставкой источника, у Open-Meteo — «om:<id>» ----
+    // ---- source (Sources.js); the place is stored in cityUrl with the source's prefix ----
     property string srcId: Src.byPlace(cfg_cityUrl).id
     readonly property bool srcOm: Src.byId(srcId).picker === "search"
     property var omItems: []
     property bool omBusy: false
-    property string omChosen: ""     // название выбранного места (для строки «Выбрано»)
+    property string omChosen: ""  // name of the chosen place
     function omSearch() {
         var q = omField.text.trim()
         if (q === "") return
@@ -81,16 +81,16 @@ KCM.SimpleKCM {
                                                 .map(function (x) { return ", " + x }).join("")
     }
 
-    // Страна пользователя по системной локали (de_DE → DE): с неё начинается выбор по странам.
+    // the user's country from the system locale (de_DE → DE): browsing starts there
     readonly property string homeCountry: (Qt.locale().name.split(/[_.@-]/)[1] || "").toUpperCase()
-    // Список районных центров Молдовы — только для Молдовы или если уже выбран один из них (решается при открытии).
+    // the list of Moldovan district centres is shown only in Moldova or if one of them is already selected
     property bool showPresets: false
     property string homePath: ""
     property bool homeDone: false
     Component.onCompleted: {
         showPresets = homeCountry === "MD" || indexOfCity(cfg_cityUrl) >= 0
-        if (srcOm) placeReader.connectSource("cat \"${XDG_CONFIG_HOME:-$HOME/.config}/moldova-weather/config.json\" #" + (++seq))
-        else if (cfg_cityUrl === "") startBrowse()  // город ещё не выбран: сразу открываем выбор со страны пользователя
+        if (srcOm) placeReader.connectSource("cat \"${XDG_CONFIG_HOME:-$HOME/.config}/meteomosaic/config.json\" #" + (++seq))
+        else if (cfg_cityUrl === "") startBrowse()  // no city yet: start browsing from the user's country
     }
 
     function startBrowse() {
@@ -104,7 +104,7 @@ KCM.SimpleKCM {
                                      + " --lang=" + shellQuote(lang) + " #" + seq)
         }
     }
-    // Когда готовы и список стран, и адрес страны пользователя — выбираем её (дальше грузятся её регионы).
+    // once both the country list and the user's country page are known, select it
     function tryHome() {
         if (homeDone || homePath === "" || levels.length < 1 || levels[0].sel !== 0) return
         homeDone = true
@@ -119,15 +119,15 @@ KCM.SimpleKCM {
         checking = u
         status.text = tr("c_checking")
         status.ok = true
-        // уникальный комментарий: DataSource кэширует результат по тексту команды
+        // unique comment: DataSource caches results by command text
         seq++
         checker.connectSource("timeout 120 " + script.cmd + " --check=" + shellQuote(u)
                               + " --lang=" + shellQuote(lang) + " #" + seq)
     }
 
-    // ---- обзор: мир -> страна -> регион -> пункт (списки берёт скрипт, он же кэширует) ----
+    // ---- browsing: world → country → region → place (loaded and cached by the script) ----
     property var levels: []          // [{items: [{text, path, city}], sel}]
-    property int browseToken: 0      // растёт при каждом выборе: устаревшие ответы отбрасываются
+    property int browseToken: 0  // increases with every choice; outdated answers are ignored
     property bool browseBusy: false
     property bool browseStarted: false
     property var pendingBrowse: ({})
@@ -201,7 +201,7 @@ KCM.SimpleKCM {
                 page.homePath = r.path
                 page.tryHome()
             } else {
-                page.homeDone = true  // страна не найдена — пользователь выберет сам
+                page.homeDone = true  // country not found: the user chooses it
             }
         }
     }
@@ -214,7 +214,7 @@ KCM.SimpleKCM {
             try {
                 var r = JSON.parse(data["stdout"])
                 status.ok = r.ok
-                // адрес вида «Погода_в_…» заменяем номером страницы, если поле с тех пор не менялось
+                // replace a name-based address with the page number unless the field has changed since
                 if (r.ok && r.city && r.city !== page.checking && urlField.text.trim() === page.checking) {
                     urlField.text = r.city
                     page.cfg_cityUrl = r.city
@@ -248,7 +248,7 @@ KCM.SimpleKCM {
         }
     }
 
-    // название уже выбранного места Open-Meteo — из настроек скрипта
+    // name of the already chosen Open-Meteo place, from the script's settings
     P5Support.DataSource {
         id: placeReader
         engine: "executable"
@@ -261,8 +261,8 @@ KCM.SimpleKCM {
         }
     }
 
-    // Выпадающий список значения настройки. При смене языка модель пересоздаётся, и ComboBox
-    // сбрасывает выбор на первый пункт; поэтому выбор восстанавливается после каждой смены модели.
+    // Drop-down for a setting value. A language change rebuilds the model and resets ComboBox to the first item, so the
+    // selection is restored after every model change.
     component ValueCombo: QQC2.ComboBox {
         id: vc
         property var items: []
@@ -285,18 +285,18 @@ KCM.SimpleKCM {
     }
 
     Kirigami.FormLayout {
-        // ---- источник погоды ----
+        // ---- weather source ----
         RadioOptions {
             Kirigami.FormData.label: page.tr("c_source")
             items: Src.LIST.map(function (s) { return { value: s.id, text: page.tr(s.option) } })
             value: page.srcId
             onPicked: v => {
-                page.srcId = v  // сам источник меняется, когда выбрано место
+                page.srcId = v  // the source itself changes once a place is chosen
                 if (!page.srcOm && !page.browseStarted && page.cfg_cityUrl === "") page.startBrowse()
             }
         }
 
-        // ---- Open-Meteo: поиск места ----
+        // ---- place search ----
         QQC2.Label {
             visible: page.srcOm
             Layout.maximumWidth: Kirigami.Units.gridUnit * 24
@@ -354,7 +354,7 @@ KCM.SimpleKCM {
             text: page.tr("c_om_now") + ": " + page.omChosen
         }
 
-        // ---- rp5: город ----
+        // ---- rp5: city ----
         QQC2.ComboBox {
             id: cityCombo
             visible: page.showPresets && !page.srcOm
@@ -450,7 +450,7 @@ KCM.SimpleKCM {
 
         Item { Kirigami.FormData.isSection: true }
 
-        // поездки: город по IP
+        // travel mode: city by IP address
         QQC2.CheckBox {
             Kirigami.FormData.label: page.tr("c_travel")
             text: page.tr("c_autoloc")
@@ -465,13 +465,13 @@ KCM.SimpleKCM {
             text: page.tr("c_autoloc_hint")
         }
 
-        // ---- язык и единицы ----
+        // ---- language and units ----
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: page.tr("c_p_units") }
         ValueCombo {
             Kirigami.FormData.label: page.tr("c_language")
             items: [{ value: "auto", text: page.auto(S.langName(S.siteLang(Qt.locale().name))) }].concat(
                 page.sortedLangs.map(function (l) { return { value: l, text: S.langName(l) } }))
-            // выбранного перевода больше нет — действует английский, его и показываем
+            // the chosen translation no longer exists: show English, which is in effect
             value: page.cfg_language === "auto" || page.sortedLangs.indexOf(page.cfg_language) >= 0 ? page.cfg_language : "en"
             onPicked: v => page.cfg_language = v
         }

@@ -1,12 +1,12 @@
 .pragma library
 .import "LangData.js" as L
 
-// Подписи виджета и пересчёт единиц измерения. Переводы — в файлах contents/lang/*.json (см. tools/build_langs.py)
-// и в папке пользователя (LangLoader.qml). Данные скрипт хранит в метрических единицах (°C, м/с, мм рт. ст.).
+// Widget texts and unit conversion. Translations are in contents/lang/*.json (see tools/build_langs.py) and in the
+// user's folder (LangLoader.qml). The script stores metric values (°C, m/s, mmHg).
 
 var T = Object.assign({}, L.data)
 
-// Переводы пользователя {код: {name, locale, rtl, decimal, beaufort, strings}} — поверх встроенных.
+// user translations {code: {name, locale, rtl, decimal, beaufort, strings}} override the bundled ones
 function addLangs(o) {
     for (var k in o) {
         var d = Object.assign({}, L.data[k] || {}, o[k])
@@ -20,7 +20,7 @@ function langName(lang) { return T[lang] ? T[lang].name : lang }
 function localeOf(lang) { return (T[lang] || T.en).locale }
 function isRtl(lang) { return !!T[lang] && T[lang].rtl === true }
 
-// Код локали Qt (ru_RU, uk_UA, zh_CN, en_US...) -> код языка виджета; перевода нет — английский
+// Qt locale (ru_RU, uk_UA, zh_CN, en_US, …) → widget language, English if there is no translation
 function siteLang(localeName) {
     var c = String(localeName || "").toLowerCase().split(/[_.@-]/)[0]
     if (c === "uk") c = "ua"
@@ -28,7 +28,7 @@ function siteLang(localeName) {
     return T[c] ? c : "en"
 }
 
-// Язык по настройке: "auto" — язык системы; выбранного перевода больше нет — английский
+// language from the settings: "auto" is the system language; English if the chosen translation no longer exists
 function effectiveLang(setting, localeName) {
     return !setting || setting === "auto" ? siteLang(localeName) : siteLang(setting)
 }
@@ -38,9 +38,9 @@ function tr(lang, key) {
     return d[key] !== undefined ? d[key] : T.en.strings[key]
 }
 
-// ---- единицы ----
+// ---- units ----
 
-// Автовыбор по языку и стране локали: США и пр. — °F/mph/inHg, Россия и соседи — м/с и мм рт. ст.
+// automatic units by locale: USA etc. °F/mph/inHg, Russia and its neighbours m/s and mmHg
 function autoUnits(lang, localeName) {
     var country = String(localeName || "").split(/[_.@-]/)[1] || ""
     country = country.toUpperCase()
@@ -59,7 +59,7 @@ function units(cfgTemp, cfgWind, cfgPress, lang, localeName) {
     }
 }
 
-// Точка росы по формуле Магнуса (°C) из температуры и относительной влажности; нет данных — null
+// dew point (°C) by the Magnus formula from temperature and relative humidity, or null
 function dewPoint(t, rh) {
     if (t === null || t === undefined || rh === null || rh === undefined || rh <= 0) return null
     var a = 17.27, b = 237.7
@@ -86,16 +86,16 @@ function tempBig(c, unit) {
     return v + " °" + (unit === "f" ? "F" : "C")
 }
 
-// Разница температур (ошибка прогноза) с одним знаком после запятой; signed — со знаком «+».
+// temperature difference with one decimal; signed adds "+"
 function tempDelta(c, unit, lang, signed) {
     if (c === null || c === undefined) return "—"
     var v = unit === "f" ? c * 9 / 5 : c
-    var s = (signed && v > 0 ? "+" : "") + v.toFixed(1).replace(/\.0$/, "")  // «2°», а не «2,0°»
+    var s = (signed && v > 0 ? "+" : "") + v.toFixed(1).replace(/\.0$/, "")  // "2°" rather than "2.0°"
     if ((T[lang] || T.en).decimal === ",") s = s.replace(".", ",")
     return s + "°"
 }
 
-// Число ровно с одним знаком после запятой — для столбцов и подсказок («2,0», а не «2»)
+// exactly one decimal ("2.0"), for columns and tooltips
 function oneDigit(v, lang) {
     if (v === null || v === undefined) return "—"
     var s = v.toFixed(1)
@@ -107,13 +107,13 @@ function tempOne(c, unit, lang) {
 }
 function tempDeltaOne(c, unit, lang) { return oneDigit(unit === "f" ? c * 9 / 5 : c, lang) + "°" }
 
-// Штиль: скорость 0 или rp5 вместо направления пишет «ШТЛ» (на своём языке), а скорости не даёт или даёт 1 м/с.
+// Calm: speed 0, or rp5 writes "calm" in its language instead of a direction, with no speed or 1 m/s.
 function isCalm(ms, dir, deg) {
     if (ms === 0) return true
     return (ms === null || ms === undefined || ms <= 1) && !!dir && typeof deg !== "number"
 }
 
-// Сила осадков за час: amount в мм (снег — в см); где температура в °F — в дюймах. Нет данных — пустая строка.
+// Hourly precipitation: mm (snow in cm), or inches where the temperature is in °F. Empty string without data.
 function precipRate(amount, unit, tempUnit, lang) {
     if (typeof amount !== "number") return ""
     var inch = tempUnit === "f", v = inch ? amount / (unit === "cm" ? 2.54 : 25.4) : amount
@@ -123,7 +123,7 @@ function precipRate(amount, unit, tempUnit, lang) {
     return s + " " + tr(lang, inch ? "u_inh" : unit === "cm" ? "u_cmh" : "u_mmh")
 }
 
-// Подсказка об осадках: какие, сила и вероятность (chanceSrc — откуда она, если не из источника погоды)
+// precipitation tooltip: type, amount and chance (chanceSrc names its origin if it is not the weather source)
 function precipTip(name, x, tempUnit, lang, chanceSrc) {
     var out = [tr(lang, "precip") + ": " + (name ? name.charAt(0).toLowerCase() + name.slice(1) : tr(lang, "none"))]
     var rate = name && x ? precipRate(x.amount, x.amount_unit, tempUnit, lang) : ""
@@ -133,7 +133,7 @@ function precipTip(name, x, tempUnit, lang, chanceSrc) {
     return out.join("\n")
 }
 
-// Подсказка дня: небо, осадки, сколько всего (today — за оставшиеся часы) и вероятность
+// day tooltip: sky, precipitation, total amount (today: remaining hours) and chance
 function dayTip(d, today, tempUnit, lang, chanceSrc) {
     var inch = tempUnit === "f", sums = d.amounts || {}, parts = []
     function sum(v, unit) {
@@ -160,8 +160,7 @@ function windValue(ms, unit) {
     }
 }
 
-// «балл» с правильным склонением после числа (0–12): формы для 1, для 2–4 и для остальных — в файле языка;
-// где склонения нет — обычное название единицы
+// Beaufort number with the correct plural form (0-12) from the language file, or the plain unit name if it has none
 function bftWord(n, lang) {
     var f = (T[lang] || T.en).beaufort
     if (!f || f.length !== 3) return tr(lang, "u_bft")
@@ -184,7 +183,7 @@ function pressure(mmhg, unit, lang) {
     }
 }
 
-// Коротко для карточки «сейчас»: «749 мм» вместо «749 мм рт. ст.»; полностью — в подсказке
+// short form for the current weather card: "749 mm" instead of "749 mmHg"
 function pressureShort(mmhg, unit, lang) {
     if (mmhg === null || mmhg === undefined) return "—"
     if (unit === "inhg") return (mmhg * 0.0393701).toFixed(2) + "″"

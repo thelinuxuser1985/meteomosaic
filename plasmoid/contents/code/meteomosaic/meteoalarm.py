@@ -1,4 +1,4 @@
-"""Предупреждения MeteoAlarm (Европа)."""
+"""MeteoAlarm warnings (Europe)."""
 import json
 import os
 import re
@@ -11,21 +11,20 @@ from .common import CACHE_DIR, SITE_TO_ISO, clean_text, parse_time, read_old, wr
 from .net import MAX_FEED, feed_url_ok, fetch_raw, head_size, short_error
 
 MA_ATOM = "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-%s"
-MA_JSON = "https://feeds.meteoalarm.org/api/v1/warnings/feeds-%s"  # тексты на всех языках внутри, CAP-файлы не нужны
-MA_STATE = os.path.join(CACHE_DIR, "meteoalarm.json")   # по стране: выбранная лента, размеры, подходящие записи
-MA_CAP_CACHE = os.path.join(CACHE_DIR, "meteoalarm_cap.json")  # тексты предупреждений по адресу и языку
-# Ленты MeteoAlarm без сжатия и без ETag/Last-Modified: экономим частотой и выбором более лёгкой ленты.
-# Частота зависит от обстановки: спокойно — реже; есть предупреждение MeteoAlarm, прогноз опасной погоды или туман
-# на станции — при каждом обновлении погоды. Маленькую ленту (пустая — 1 КБ) всегда проверяем при каждом обновлении.
-MA_CALM = 55 * 60          # спокойно: раз в час (таймер — каждые 30 мин, 5 мин — запас на разброс запуска)
-MA_CALM_MID = 115 * 60     # спокойно и лента ≥ MA_MID: раз в 2 ч
-MA_ACTIVE_BIG = 55 * 60    # тревожно и лента ≥ MA_BIG: раз в час (лента меньше — при каждом обновлении)
+MA_JSON = "https://feeds.meteoalarm.org/api/v1/warnings/feeds-%s"  # contains texts in all languages, no CAP files needed
+MA_STATE = os.path.join(CACHE_DIR, "meteoalarm.json")  # per country: chosen feed, sizes, matching entries
+MA_CAP_CACHE = os.path.join(CACHE_DIR, "meteoalarm_cap.json")  # warning texts by address and language
+# MeteoAlarm feeds have no compression, ETag or Last-Modified, so traffic is limited by picking the smaller feed and
+# polling less often in calm weather. Small feeds are checked on every weather update.
+MA_CALM = 55 * 60  # calm: once an hour, with 5 min of slack for the schedule
+MA_CALM_MID = 115 * 60  # calm and feed ≥ MA_MID: every 2 h
+MA_ACTIVE_BIG = 55 * 60  # alert state and feed ≥ MA_BIG: once an hour; smaller feeds on every update
 MA_SMALL = 32 * 1024
 MA_MID = 300 * 1024
 MA_BIG = 1024 * 1024
-MA_PROBE_EVERY = 7 * 86400  # раз в неделю сравнивать размеры Atom и JSON (запросы HEAD, ленты не скачиваются)
-MA_NONE_EVERY = 86400       # у страны нет ленты (404) — спрашивать снова через сутки
-# слаги лент MeteoAlarm, не совпадающие с английским названием страны на rp5
+MA_PROBE_EVERY = 7 * 86400  # compare the Atom and JSON sizes weekly (HEAD requests)
+MA_NONE_EVERY = 86400  # no feed for the country (404): ask again after a day
+# MeteoAlarm slugs that differ from the English country name on rp5
 MA_SLUGS = {"czech-republic": "czechia", "north-macedonia": "republic-of-north-macedonia",
             "macedonia": "republic-of-north-macedonia", "bosnia-and-herzegovina": "bosnia-herzegovina",
             "uk": "united-kingdom", "great-britain": "united-kingdom", "the-netherlands": "netherlands",
@@ -33,7 +32,7 @@ MA_SLUGS = {"czech-republic": "czechia", "north-macedonia": "republic-of-north-m
 
 
 def ma_level_type(title, event):
-    """Уровень и тип из заголовка записи Atom («Yellow Snow-ice Warning issued for …»)."""
+    """Level and type from an Atom entry title ("Yellow Snow-ice Warning issued for …")."""
     m = re.match(r"\s*(Green|Yellow|Orange|Red)\s+(.+?)\s+Warning", title or "", re.I)
     if not m:
         return 0, alert_type(event)
@@ -49,33 +48,34 @@ MA_TITLE_TYPES = {"wind": "wind", "snowice": "snow", "thunderstorm": "thunder", 
 
 
 def ma_interval(size, active):
-    """Сколько секунд между запросами ленты: по размеру ленты и обстановке (0 — при каждом обновлении погоды)."""
+    """Seconds between feed requests, by feed size and situation; 0 means on every weather update."""
     if active:
         return MA_ACTIVE_BIG if size >= MA_BIG else 0
-    if 0 < size < MA_SMALL:  # 0 — размер неизвестен
+    if 0 < size < MA_SMALL:  # 0: size unknown
         return 0
     return MA_CALM_MID if size >= MA_MID else MA_CALM
 
 
 def ma_pick_format(slug, s, ts):
-    """Какую ленту страны брать: Atom или JSON — что меньше (у разных стран по-разному: Молдова JSON 17 КБ против
-    Atom 63 КБ, Швейцария JSON 6,7 МБ против Atom 1,3 МБ). Размеры сверяются раз в неделю запросами HEAD."""
+    """Chooses the smaller of the country's Atom and JSON feeds; which one is smaller varies by country.
+    Sizes are compared weekly with HEAD requests."""
     if s.get("fmt") in ("atom", "json") and ts - (s.get("probe_ts") or 0) < MA_PROBE_EVERY:
         return s["fmt"]
     try:
         a, j = head_size(MA_ATOM % slug), head_size(MA_JSON % slug)
-    except Exception as e:  # не удалось сравнить — прежний выбор, сравним в другой раз
+    except Exception as e:  # comparison failed: keep the previous choice
         print("meteoalarm probe error:", short_error(e), file=sys.stderr)
         return s.get("fmt") or "atom"
-    # Atom — по умолчанию (на нём проверены 404 и отбор районов); JSON — если он точно меньше и в пределах MAX_FEED
+    # Atom is the default; JSON only if it is certainly smaller and within MAX_FEED
     fmt = "json" if a is not None and j is not None and j < a and j <= MAX_FEED else "atom"
     s.update(fmt=fmt, probe_ts=int(ts), sizes={"atom": a, "json": j})
     return fmt
 
 
 def ma_entries(slug, names, now, active):
-    """Подходящие по названию района записи ленты страны (Atom или JSON — см. ma_pick_format). Между запросами
-    (ma_interval) берутся сохранённые записи. Возвращает (записи, «unsupported» | None)."""
+    """Entries of the country feed that match the area by name. Between requests (ma_interval) the saved ones are
+    used.
+    Returns (entries, "unsupported" | None)."""
     st = read_old(MA_STATE) or {}
     s = st.get(slug) or {}
     ts = now.timestamp()
@@ -92,16 +92,16 @@ def ma_entries(slug, names, now, active):
         except urllib.error.HTTPError as e:
             if e.code != 404 or fmt != "json":
                 raise
-            fmt = s["fmt"] = "atom"  # JSON-ленты вдруг нет — Atom (и сравнение размеров заново через неделю)
+            fmt = s["fmt"] = "atom"  # the JSON feed disappeared: use Atom
             raw = fetch_raw(MA_ATOM % slug, raw=True)
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
-        out, size, unsupported = [], 0, True  # у страны нет ленты MeteoAlarm
+        out, size, unsupported = [], 0, True  # the country has no MeteoAlarm feed
     else:
         out = ma_json_parse(raw, names) if fmt == "json" else ma_atom_parse(raw, names)
         size, unsupported = len(raw), False
-    st = {k: v for k, v in st.items() if ts - (v.get("ts") or 0) < MA_PROBE_EVERY}  # другие страны долго не храним
+    st = {k: v for k, v in st.items() if ts - (v.get("ts") or 0) < MA_PROBE_EVERY}  # do not keep other countries for long
     st[slug] = {"ts": int(ts), "fmt": fmt, "probe_ts": s.get("probe_ts"), "sizes": s.get("sizes"), "size": size,
                 "unsupported": unsupported, "names": names, "entries": out}
     write_atomic(MA_STATE, st)
@@ -109,7 +109,7 @@ def ma_entries(slug, names, now, active):
 
 
 def ma_json_level(params, severity):
-    """Уровень из awareness_level («2; yellow; Moderate»): жёлтый 1, оранжевый 2, красный 3; зелёный 0."""
+    """Level from awareness_level ("2; yellow; Moderate"): yellow 1, orange 2, red 3, green 0."""
     for p in params or []:
         if isinstance(p, dict) and p.get("valueName") == "awareness_level":
             m = re.search(r"green|yellow|orange|red", str(p.get("value", "")), re.I)
@@ -119,7 +119,7 @@ def ma_json_level(params, severity):
 
 
 def ma_json_parse(raw, names):
-    """JSON-лента: одно предупреждение — со всеми районами и текстами на всех языках сразу (CAP-файлы не нужны)."""
+    """JSON feed: each warning contains all its areas and texts in all languages."""
     feed = json.loads(raw.decode("utf-8", "replace"))
     out = []
     warnings = feed.get("warnings") if isinstance(feed, dict) else None
@@ -152,7 +152,7 @@ def ma_json_parse(raw, names):
 
 
 def ma_pick_text(texts, lang):
-    """Текст на языке виджета, иначе английский, иначе первый."""
+    """Text in the widget's language, else English, else the first one."""
     iso = SITE_TO_ISO.get(lang, lang)
     for want in (iso, "en"):
         t = next((x for x in texts if x.get("tlang", "").startswith(want)), None)
@@ -162,7 +162,7 @@ def ma_pick_text(texts, lang):
 
 
 def ma_atom_parse(raw, names):
-    """Atom-лента: одна запись на пару «предупреждение × район»; текст — в CAP-файле по ссылке записи."""
+    """Atom feed: one entry per warning and area; the text is in the linked CAP file."""
     root = ET.fromstring(safe_xml(raw))
     out = []
     for en in root:
@@ -183,13 +183,13 @@ def ma_atom_parse(raw, names):
 
 
 def ma_cap_text(url, lang, now):
-    """Заголовок и текст предупреждения на языке виджета (иначе английский) из CAP-файла записи.
-    Кэш по адресу и языку: текст одного выпуска не меняется."""
+    """Title and text in the widget's language (else English) from the entry's CAP file.
+    Cached by address and language: the text of an issued warning never changes."""
     cache = read_old(MA_CAP_CACHE) or {}
     key = "%s|%s" % (url, lang)
     if key in cache:
         return cache[key]
-    feed_url_ok(url)  # только feeds.meteoalarm.org
+    feed_url_ok(url)  # only feeds.meteoalarm.org
     root = ET.fromstring(safe_xml(fetch_raw(url, raw=True)))
     infos = [c for c in root if xtag(c) == "info"]
     iso = SITE_TO_ISO.get(lang, lang)
@@ -211,8 +211,8 @@ def ma_cap_text(url, lang, now):
 
 
 def meteoalarm_alerts(geo, cfg, now, active=False):
-    """active — есть действующее предупреждение MeteoAlarm или прогноз опасной погоды,
-    или станция сообщила туман: ленту проверять чаще."""
+    """active: a warning is in force, dangerous weather is forecast or the station reports fog, so the feed is checked
+    more often."""
     slug = re.sub(r"[^a-z]+", "-", geo["country"].lower()).strip("-")
     slug = MA_SLUGS.get(slug, slug)
     names = [norm_name(n) for n in geo["names"]] + [norm_name(n) for n in cfg.get("alert_area", [])]
@@ -228,7 +228,7 @@ def meteoalarm_alerts(geo, cfg, now, active=False):
         start, end = parse_time(e["onset"]), parse_time(e["expires"])
         if (end is not None and end < ts) or (start is not None and start > ts + 48 * 3600):
             continue
-        if "level" in e:  # запись JSON-ленты: уровень и тип уже разобраны
+        if "level" in e:  # JSON feed entry: level and type are already parsed
             lvl, etype = int(e.get("level") or 0), e.get("etype") or ""
         else:
             lvl, etype = ma_level_type(e.get("title", ""), e["event"])
@@ -241,7 +241,7 @@ def meteoalarm_alerts(geo, cfg, now, active=False):
         elif e.get("cap") and fetched < CAP_MAX_FETCH:
             try:
                 det = ma_cap_text(e["cap"], cfg["lang"], now)
-            except Exception as ex:  # без текста — всё равно показываем: тип, уровень и время есть в ленте
+            except Exception as ex:  # show it even without text: type, level and time come from the feed
                 print("meteoalarm cap error:", short_error(ex), file=sys.stderr)
             fetched += 1
         out.append({

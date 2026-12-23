@@ -5,8 +5,8 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import "Strings.js" as S
 
-// Подсказка на завтра: прогноз одной строкой, а значок (и фраза при наведении) — насколько ему верить, по согласию rp5 и трёх моделей
-// (verify.json → hint, считает скрипт: tomorrow_hint).
+// Hint for tomorrow: the forecast in one line, with an icon showing how far to trust it, judged by agreement between rp5
+// and three models (verify.json → hint, computed by tomorrow_hint in the script).
 Rectangle {
     id: card
     property var hint: null
@@ -15,18 +15,18 @@ Rectangle {
     property string lang
     property string tempUnit
     property var tr: k => k
-    property bool foldable: false  // стрелка «Прогноз на 7 дней»
-    property real foldFrac: 0      // насколько раскрыт список дней (0–1): поворот стрелки
+    property bool foldable: false  // arrow for the 7-day forecast
+    property real foldFrac: 0  // how far the day list is open (0-1): rotates the arrow
     signal toggled()
     property var levelColor: l => Kirigami.Theme.textColor
 
-    readonly property bool wet: !!hint && !!hint.ptype  // осадки обещает rp5
-    readonly property int yes: hint ? hint.yes : 0      // сколько моделей из трёх обещают осадки; -1 — сравнения нет
+    readonly property bool wet: !!hint && !!hint.ptype  // rp5 forecasts precipitation
+    readonly property int yes: hint ? hint.yes : 0  // models out of three that forecast precipitation; -1: no comparison
     readonly property bool judged: yes >= 0
     readonly property string kind: wet ? (yes >= 2 ? "ok" : "doubt") : (yes > 0 ? "umbrella" : "ok")
     readonly property color accent: kind === "ok" ? Kirigami.Theme.positiveTextColor : levelColor(kind === "doubt" ? 1 : 2)
     function lower(s) { return s.charAt(0).toLowerCase() + s.slice(1) }
-    // здесь hint.ptype, а не wet: при смене прогноза wet может обновиться позже этих строк
+    // hint.ptype rather than wet: wet may be updated after these lines when the forecast changes
     readonly property string headline: {
         if (!hint) return ""
         var a = S.temp(hint.tmin, tempUnit), b = S.temp(hint.tmax, tempUnit)
@@ -34,13 +34,13 @@ Rectangle {
         return tr(a === b ? "hint_t1" : "hint_t").replace("{a}", a === b ? a : a.replace("°", ""))  // «+2…+10°»
             .replace("{b}", b).replace("{p}", p)
     }
-    readonly property string verdict: {  // простыми словами, при наведении
+    readonly property string verdict: {  // plain wording for the tooltip
         if (!hint || !judged) return ""
         var k = hint.ptype ? ["doubt", "doubt", "most", "ok"][yes] : ["ok", "wet", "wet", "most"][yes]
         return tr("hint_" + k).replace("{p}", tr("hint_" + hint.ptype))
     }
 
-    // обычная точность: ошибка температуры и сколько раз угаданы осадки
+    // usual accuracy: temperature error and share of correct precipitation forecasts
     readonly property string usual: {
         if (!accuracy) return ""
         var s = tr("hint_acc").replace("{e}", S.tempDeltaOne(accuracy.mae, tempUnit, lang))
@@ -48,7 +48,7 @@ Rectangle {
         return s
     }
 
-    // прогноз национальной метеослужбы, подписан её сайтом («meteo.md: …»); слова погоды — с её сайта, поэтому только на том же языке
+    // national forecast labelled with its site; its wording is shown only in the same language
     readonly property string natLine: natText ? national.src + ": " + natText : ""
     readonly property string natUrl: national && /^https:\/\/[^\s"<>]+$/.test(national.url || "") ? national.url : ""
     readonly property string natText: {
@@ -57,7 +57,7 @@ Rectangle {
         var t = d.tmin === null || d.tmin === undefined || a === b ? b : tr("nat_range").replace("{a}", a.replace("°", "")).replace("{b}", b)
         return t + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
     }
-    // не поместилось в одну строку — полностью в подсказке
+    // did not fit in one line: show the full text in the tooltip
     readonly property string cut: (head.truncated ? headline + "\n" : "") + (nat.truncated ? natLine + "\n" : "")
     readonly property string tip: [cut.trim(), verdict, usual].filter(function (x) { return x !== "" }).join("\n\n")
 
@@ -93,7 +93,7 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: card.natText !== ""
                 spacing: 0
-                // название сайта — ссылка на страницу района
+                // the site name links to the district page
                 WText {
                     text: card.national ? card.national.src : ""
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -142,7 +142,7 @@ Rectangle {
     Accessible.name: headline + (natLine ? ". " + natLine : "")
     Accessible.description: tip
     HoverHandler { id: hover }
-    // своя подсказка: стандартная не шире 14 gridUnit и переносит последнее слово строки
+    // custom tooltip: the standard one is at most 14 gridUnit wide and wraps the last word
     QQC2.ToolTip {
         id: bubble
         visible: hover.hovered && !fold.hovered && card.tip !== ""

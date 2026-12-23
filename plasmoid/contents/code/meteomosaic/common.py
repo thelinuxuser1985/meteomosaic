@@ -1,4 +1,4 @@
-"""Общее: пути, запись файлов, мелкие функции."""
+"""Shared paths, file writing and small helpers."""
 import fcntl
 import json
 import math
@@ -10,20 +10,20 @@ from datetime import datetime
 
 from . import __version__
 
-# Города по умолчанию нет: пока пользователь его не выбрал, скрипт ничего не скачивает.
+# There is no default city: nothing is downloaded until the user chooses one.
 DEFAULT_LANG = "en"
-MIN_INTERVAL = 600  # секунд между сетевыми запросами
-USER_AGENT = "moldova-weather/%s (KDE Plasma widget)" % __version__  # честное имя клиента
-CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "moldova-weather")
+MIN_INTERVAL = 600  # seconds between network requests
+USER_AGENT = "meteomosaic/%s (KDE Plasma widget)" % __version__
+CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "meteomosaic")
 OUT_PATH = os.path.join(CACHE_DIR, "data.json")
-CONFIG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "moldova-weather")
+CONFIG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "meteomosaic")
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-# проверка точности прогноза: история не в кэше, чтобы переживала очистку ~/.cache
-VERIFY_DIR = os.path.join(DATA_HOME, "moldova-weather", "verify")
-SLEEP_GAP = 60  # с: сон длиннее этого посреди запроса — время запуска больше не годится
-VERIFY_KEEP_DAYS = 90  # записи старше — удаляются
-VERIFY_LEAD = (12, 60)  # часов вперёд: какие точки прогноза запоминать (для сравнений +24 и +48 ч)
-# Точный список доменов rp5 (проверены 2026-12-06; rp5.co.za указан на страницах сайта, но не отвечал).
+# the accuracy history is kept outside ~/.cache so that clearing the cache does not remove it
+VERIFY_DIR = os.path.join(DATA_HOME, "meteomosaic", "verify")
+SLEEP_GAP = 60  # seconds: after a longer sleep during a request the start time is no longer valid
+VERIFY_KEEP_DAYS = 90  # days: older records are deleted
+VERIFY_LEAD = (12, 60)  # hours ahead: forecast points kept for the +24 h and +48 h comparison
+# Exact list of rp5 domains.
 RP5_DOMAINS = ("rp5.ru", "rp5.md", "rp5.ua", "rp5.by", "rp5.kz", "rp5.lv", "rp5.am", "rp5.in", "rp5.co.za")
 HOST_RE = re.compile(r"^(www\.)?(%s)$" % "|".join(re.escape(d) for d in RP5_DOMAINS))
 
@@ -62,7 +62,7 @@ def append_jsonl(path, rec):
 
 
 def prune_jsonl(path, now):
-    """Удаляет записи старше VERIFY_KEEP_DAYS (по полю ts)."""
+    """Deletes records older than VERIFY_KEEP_DAYS (by the ts field)."""
     rows = read_jsonl(path)
     edge = now.timestamp() - VERIFY_KEEP_DAYS * 86400
     keep = [x for x in rows if x.get("ts", 0) >= edge]
@@ -104,15 +104,15 @@ def write_atomic(path, data):
 
 
 def lock():
-    """Один запуск за раз (таймер и смена города из виджета не должны писать файлы одновременно)."""
+    """Allows one run at a time, so that scheduled updates and city changes do not write the same files."""
     os.makedirs(CACHE_DIR, exist_ok=True)
     f = open(os.path.join(CACHE_DIR, ".lock"), "w")
-    fcntl.flock(f, fcntl.LOCK_EX)  # снимется при выходе из процесса
+    fcntl.flock(f, fcntl.LOCK_EX)  # released when the process exits
     return f
 
 
 def suspended_s():
-    """Сколько секунд с загрузки компьютер провёл во сне (BOOTTIME считает сон, MONOTONIC — нет)."""
+    """Seconds the computer has slept since boot (BOOTTIME includes sleep, MONOTONIC does not)."""
     return time.clock_gettime(time.CLOCK_BOOTTIME) - time.clock_gettime(time.CLOCK_MONOTONIC)
 GEO_PATH = os.path.join(CACHE_DIR, "geo.json")
 SITE_TO_ISO = {"ua": "uk", "cn": "zh"}
@@ -120,7 +120,7 @@ SITE_TO_ISO = {"ua": "uk", "cn": "zh"}
 
 def clean_text(s, limit):
     s = re.sub(r"[\x00-\x1f\x7f]+", " ", str(s or ""))
-    # символы направления текста (RLO/LRO/изоляты и т. п.) позволяют подменить порядок букв в уведомлении
+    # text direction characters (RLO, LRO, isolates) could be used to spoof text in a notification
     s = re.sub("[\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", s).strip()
     return s[:limit]
 

@@ -1,5 +1,5 @@
-// Сообщает, что скрипт изменил свои файлы в ~/.cache/moldova-weather: система сама присылает событие, опрашивать не нужно.
-// Отдельным файлом через Loader: если этих модулей Qt в системе нет, виджет читает файлы раз в минуту.
+// Signals changes of the script's files in ~/.cache/meteomosaic, so no polling is needed.
+// Loaded through a Loader: without these Qt modules the widget reads the files once a minute.
 import QtQuick
 import QtCore
 import Qt.labs.folderlistmodel
@@ -10,7 +10,7 @@ FolderListModel {
     readonly property bool working: status === FolderListModel.Ready && count > 0
     property var seen: ({})
 
-    folder: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/moldova-weather"
+    folder: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/meteomosaic"
     nameFilters: ["data.json", "alerts.json", "verify.json"]
     showDirs: false
     onStatusChanged: check()

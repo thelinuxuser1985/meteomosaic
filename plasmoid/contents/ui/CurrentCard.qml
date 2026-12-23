@@ -4,7 +4,8 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import "Strings.js" as S
 
-// Погода сейчас: слева значок, температура и небо, справа — ветер, влажность, давление и осадки (2 × 2).
+// Current weather: icon, temperature and sky on the left; wind, humidity, pressure and precipitation (2 × 2) on the
+// right.
 Rectangle {
     id: card
     property var cur: ({})        // data.json → current
@@ -13,10 +14,10 @@ Rectangle {
     property string skyText
     property string skyIcon
     property string fogTip
-    property string age           // «8 мин назад»
-    property var src: ({})       // запись из Sources.js
-    property var hour: null       // ближайший час ленты: сила и вероятность осадков
-    property string nationalToday // «meteo.md: слабый дождь»
+    property string age  // "8 min ago"
+    property var src: ({})  // entry of Sources.js
+    property var hour: null  // nearest hour of the strip: amount and chance of precipitation
+    property string nationalToday  // "meteo.md: light rain"
     property string sourceUrl
     property var tr: k => k
 
@@ -29,7 +30,7 @@ Rectangle {
         return k.charAt(0).toUpperCase() + k.slice(1) + ": " + value
     }
 
-    // высота всегда одна: место под строку «ощущается как» учтено, даже когда её нет
+    // constant height: space for the "feels like" line is reserved even when it is absent
     implicitHeight: Math.max(right.implicitHeight, bigTemp.implicitHeight + Math.ceil(normal.height) + Math.ceil(small.height)) + Kirigami.Units.largeSpacing * 2
     FontMetrics { id: normal; font.family: bigTemp.font.family; font.pointSize: Kirigami.Theme.defaultFont.pointSize }
     FontMetrics { id: small; font.family: bigTemp.font.family; font.pointSize: Kirigami.Theme.smallFont.pointSize }
@@ -48,7 +49,7 @@ Rectangle {
             Layout.preferredWidth: Kirigami.Units.iconSizes.large * 1.15
             Layout.preferredHeight: Layout.preferredWidth
         }
-        // тексты с сайта не интерпретируем как HTML
+        // texts from the site are not interpreted as HTML
         ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
@@ -56,18 +57,18 @@ Rectangle {
             spacing: 0
             WText {
                 id: bigTemp
-                // в моноширинном шрифте пробел перед градусом слишком широкий
+                // in a monospace font the space before the degree sign is too wide
                 text: customFont ? S.tempBig(card.cur.temp, card.units.temp).replace(" °", "°") : S.tempBig(card.cur.temp, card.units.temp)
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2
                 font.bold: true
             }
-            // идут осадки — пишем, какие; небо тогда в подсказке. Всегда одна строка.
+            // during precipitation its name is shown instead of the sky, which moves to the tooltip; always one line
             WText {
                 id: sky
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.ceil(normal.height)
                 verticalAlignment: Text.AlignVCenter
-                // длинное описание чуть мельче, а не обрезано; карточка при этом не меняет размер
+                // a long description is shrunk rather than cut, the card keeps its size
                 fontSizeMode: Text.HorizontalFit
                 minimumPointSize: Kirigami.Theme.smallFont.pointSize
                 elide: Text.ElideRight
@@ -79,7 +80,7 @@ Rectangle {
                 QQC2.ToolTip.text: tip + (tip && card.fogTip ? "\n" : "") + card.fogTip
             }
             WText {
-                // rp5 показывает «ощущается как» не всегда: без значения строки нет
+                // rp5 does not always provide "feels like"
                 visible: typeof card.cur.feels === "number"
                 Layout.fillWidth: true
                 elide: Text.ElideRight
@@ -97,11 +98,12 @@ Rectangle {
                 columns: 2
                 columnSpacing: Kirigami.Units.largeSpacing * 1.5
                 rowSpacing: Kirigami.Units.smallSpacing * 1.5
-                // ветер: стрелка направления
+                // wind: direction arrow
                 DetailTile {
                     colW: 4.7
                     value: card.calm ? card.tr("calm")
-                        : (!card.hasDeg && card.cur.wind_dir ? card.cur.wind_dir + " " : "") + S.wind(card.cur.wind, card.units.wind, card.lang).split(" ").slice(0, 2).join(" ")  // «6 баллов» без «по Бофорту»
+                        // without "Beaufort"
+                        : (!card.hasDeg && card.cur.wind_dir ? card.cur.wind_dir + " " : "") + S.wind(card.cur.wind, card.units.wind, card.lang).split(" ").slice(0, 2).join(" ")
                     tip: card.line("wind", card.calm ? card.tr("calm") : (card.cur.wind_dir ? card.cur.wind_dir + ", " : "")
                                            + S.wind(card.cur.wind, card.units.wind, card.lang))
                          + (card.cur.gust ? "\n" + card.line("gusts", S.wind(card.cur.gust, card.units.wind, card.lang)) : "")
@@ -111,21 +113,21 @@ Rectangle {
                     WText { anchors.centerIn: parent; visible: !card.hasDeg && !card.calm; text: "≋"; textFormat: Text.PlainText
                                              font.pixelSize: parent.height * 0.8 }
                 }
-                // влажность: капля, заполненная по проценту; в подсказке — и точка росы
+                // humidity: a drop filled by percentage; the tooltip also shows the dew point
                 DetailTile {
                     colW: 4.2
                     value: card.hasHum ? card.cur.humidity + " %" : "—"
                     tip: card.line("humidity", value) + (card.dew !== null ? "\n" + card.line("dew", S.temp(card.dew, card.units.temp)) : "")
                     HumidityDrop { anchors.fill: parent; percent: card.hasHum ? card.cur.humidity : 0 }
                 }
-                // давление: барометр со стрелкой
+                // pressure: gauge
                 DetailTile {
                     colW: 4.7
                     value: S.pressureShort(card.cur.pressure, card.units.press, card.lang)
                     tip: card.line("pressure", S.pressure(card.cur.pressure, card.units.press, card.lang))
                     PressureGauge { anchors.fill: parent; mmhg: typeof card.cur.pressure === "number" ? card.cur.pressure : 760 }
                 }
-                // осадки: какие именно — словами под температурой и в подсказке
+                // precipitation: the type is written under the temperature and in the tooltip
                 DetailTile {
                     colW: 4.2
                     value: card.cur.phenomena ? card.tr("wet") : card.tr("dry")
@@ -134,7 +136,7 @@ Rectangle {
                     PrecipCloud { anchors.fill: parent; wet: !!card.cur.phenomena }
                 }
             }
-            // когда обновлено и ссылка на источник; полностью — в подсказках
+            // update time and link to the source; details in the tooltips
             RowLayout {
                 spacing: Kirigami.Units.smallSpacing
                 WText {

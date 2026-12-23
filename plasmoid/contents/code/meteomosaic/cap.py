@@ -1,4 +1,4 @@
-"""Предупреждения остального мира: каталог Alert Hub ВМО (CAP) и NWS (США)."""
+"""Alerts outside Europe: the WMO Alert Hub catalog (CAP) and NWS (USA)."""
 import json
 import os
 import re
@@ -15,8 +15,8 @@ HUB_URL = "https://severeweather.wmo.int/json/sources.json"
 HUB_PATH = os.path.join(CACHE_DIR, "alerthub.json")
 HUB_TTL = 7 * 86400
 ENTRY_MAX_AGE = 3 * 86400
-# Названия стран rp5 (en) -> названия в каталоге ВМО (после norm_name). Сравнение только точное: подстрока давала
-# ложные пары (Niger/Nigeria, Sudan/South Sudan, Guinea/Guinea-Bissau, Romania/Oman, Somalia/Mali, Ireland/United Kingdom…).
+# rp5 country names (en) → names in the WMO catalog (after norm_name). Only exact matches are used: substrings give
+# false pairs such as Niger/Nigeria, Romania/Oman or Guinea/Guinea-Bissau.
 COUNTRY_ALIAS = {"russia": "russianfederation", "usa": "unitedstatesofamerica", "unitedstates": "unitedstatesofamerica",
                  "uk": "unitedkingdomofgreatbritainandnorthernireland", "southkorea": "republicofkorea",
                  "northkorea": "democraticpeoplesrepublicofkorea",
@@ -32,7 +32,7 @@ NAME_NOISE = re.compile(r"\b(region|oblast|krai|kray|district|city|republic|prov
 
 
 def hub_sources():
-    """Каталог официальных CAP-лент мира (Alert Hub ВМО), кэш на 7 дней."""
+    """Catalog of official CAP feeds (WMO Alert Hub), cached for 7 days."""
     c = read_old(HUB_PATH)
     if c and time.time() - c.get("ts", 0) < HUB_TTL and c.get("sources"):
         return c["sources"]
@@ -40,7 +40,7 @@ def hub_sources():
         raw = json.loads(fetch_raw(HUB_URL))
     except Exception:
         if c and c.get("sources"):
-            return c["sources"]  # каталог недоступен: пользуемся старым
+            return c["sources"]  # catalog unavailable: use the cached one
         raise
     out = []
     for x in raw.get("sources", []):
@@ -68,7 +68,7 @@ def country_matches(rp5_country, hub_country):
 
 
 def pick_feed(feeds, lang):
-    for want in ("/en/", "-en", "/en.", "_en"):  # английский: имена в нём совпадают с английскими названиями rp5
+    for want in ("/en/", "-en", "/en.", "_en"):  # the English catalog matches rp5's English country names
         for f in feeds:
             if want in f:
                 return f
@@ -80,8 +80,8 @@ def cap_xml(url):
 
 
 def cap_alert_from(url, lang, org, lang_miss=None):
-    """Читает один CAP-файл. Для не-английских языков сначала пробует версию /xx/ той же ленты;
-    если у ленты такой версии нет (lang_miss — префиксы, где она уже не нашлась), больше не спрашиваем."""
+    """Reads one CAP file. For other languages the /xx/ version of the feed is tried first; prefixes without such a
+    version are remembered in lang_miss."""
     root = None
     iso = SITE_TO_ISO.get(lang, lang)
     prefix = url.split("/en/", 1)[0]
@@ -118,8 +118,8 @@ def cap_alert_from(url, lang, org, lang_miss=None):
 
 
 def generic_cap_alerts(geo, cfg, now):
-    """Официальные предупреждения страны из ленты Alert Hub ВМО (любая страна мира, лучшая попытка).
-    Записи ленты отбираются по названиям города/области в тексте (без координат); читаются только подошедшие."""
+    """Official alerts of a country from its Alert Hub feed (best effort).
+    Entries are filtered by city and region names in the text; only matching ones are read."""
     srcs = [x for x in hub_sources() if country_matches(geo["country"], x["country"])]
     if not srcs:
         return [], "unsupported"
@@ -132,7 +132,7 @@ def generic_cap_alerts(geo, cfg, now):
     feed_err = None
     feed_ok = 0
     for src in srcs:
-        # сломанная или недоступная лента не должна отменять остальные ленты страны
+        # a broken feed must not cancel the country's other feeds
         try:
             feed_url = pick_feed(src["feeds"], cfg["lang"])
             root = ET.fromstring(safe_xml(fetch_raw(feed_url, any_host=True, raw=True)))
@@ -161,7 +161,7 @@ def generic_cap_alerts(geo, cfg, now):
                 link = (xfind(e, "link").text or "").strip()
             if link.startswith("https://"):
                 cands.append((upd or 0, link, src["name"]))
-    if feed_ok == 0 and feed_err is not None:  # упали все ленты — пусть сработает «оставить прежние предупреждения»
+    if feed_ok == 0 and feed_err is not None:  # all feeds failed: let the caller keep the previous alerts
         raise feed_err
     cands.sort(reverse=True)
     lang_miss = set()
@@ -175,7 +175,7 @@ def generic_cap_alerts(geo, cfg, now):
         same = next((o for o in out if o["title"] == a["title"] and o["text"] == a["text"]), None)
         if same is None:
             out.append(a)
-        else:  # одно и то же предупреждение по соседним дням/районам — одной карточкой на весь период
+        else:  # merge the same alert for adjacent days or areas into one covering the whole period
             same["start"] = min(x for x in (same["start"], a["start"]) if x is not None) if (same["start"] or a["start"]) else None
             same["end"] = max(x for x in (same["end"], a["end"]) if x is not None) if (same["end"] or a["end"]) else None
     return out, "ok"
@@ -189,8 +189,9 @@ def is_us(country):
 
 
 def nws_alerts(geo, now):
-    """США: NWS отдаёт оповещения только по точке. Запрос уходит в api.weather.gov с координатами города,
-    округлёнными до сотых градуса (~1 км), — только после явного согласия пользователя (alert_precise)."""
+    """USA: NWS serves alerts by point only, so the city's coordinates (rounded to 0.01°, about 1 km) are sent to
+    api.weather.gov.
+    Requires explicit consent (alert_precise)."""
     feed = json.loads(fetch_raw(NWS_URL % (geo["lat"], geo["lon"])))
     ts = now.timestamp()
     out = []
