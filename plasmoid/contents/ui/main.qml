@@ -408,7 +408,16 @@ PlasmoidItem {
         var want = ({ ua: "uk", cn: "zh" })[lang] || lang
         return a.tlang.indexOf(want) === 0 ? "" : tr("al_nolang")
     }
-    // alerts with a time span, for the bars under the hourly strip (earthquakes excluded)
+    // details of an official alert: the source's title if it differs from the short one, then the text
+    function alertDetailText(a) {
+        var t = alertBody(a)
+        return a.kind === "official" && a.title && a.title !== alertHead(a) ? a.title + (t ? "\n" + t : "") : t
+    }
+    function alertSourceText(a) {
+        var n = alertLangNote(a)
+        return alertSource(a) + (n ? " · " + n : "")
+    }
+    // alerts with a time span, for the ribbons under the hourly strip (earthquakes excluded)
     readonly property var stripAlerts: alerts.filter(function (a) {
         return a.kind !== "quake" && a.start && a.end
     }).slice(0, 3)
@@ -842,16 +851,15 @@ PlasmoidItem {
 
         // alerts (official, earthquakes, sharp changes in the forecast)
         Repeater {
-            model: root.alerts.slice(0, 3)
+            // alerts without a ribbon under the hourly strip; red ones are always shown here as well
+            model: root.alerts.filter(function (a) {
+                return a.level >= 3 || hourlyView.ribbonAlerts.indexOf(a) < 0
+            }).slice(0, 3)
             delegate: ColumnLayout {
                 id: card
                 required property var modelData
                 required property int index
                 property bool open: false
-                property real openFrac: open ? 1 : 0
-                Behavior on openFrac {
-                    NumberAnimation { duration: root.foldMs; easing.type: Easing.InOutSine }
-                }
                 readonly property color accent: root.levelColor(modelData.level)
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
@@ -897,68 +905,21 @@ PlasmoidItem {
                         Layout.preferredWidth: Kirigami.Units.iconSizes.small * 0.75
                         Layout.preferredHeight: Kirigami.Units.iconSizes.small * 0.75
                         opacity: 0.6
-                        rotation: 180 * card.openFrac
+                        rotation: 180 * cardDetails.openFrac
                     }
                     TapHandler { onTapped: card.open = !card.open }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                 }
-                // Details: a clipped wrapper whose height follows card.openFrac. The full space, and so the window size,
-                // is taken at once and released at the end: the window is resized only once while the content inside
-                // unfolds smoothly.
-                Item {
-                    readonly property real full: card.open || card.openFrac > 0 ? 1 : 0
+                AlertDetails {
+                    id: cardDetails
+                                    open: card.open
+                                    Layout.leftMargin: Kirigami.Units.iconSizes.medium * 0.875 + Kirigami.Units.smallSpacing
                     Layout.fillWidth: true
-                    Layout.leftMargin: Kirigami.Units.iconSizes.medium * 0.875 + Kirigami.Units.smallSpacing
-                    Layout.preferredHeight: details.implicitHeight * full
-                    Layout.topMargin: -card.spacing * (1 - full)
-                    visible: full > 0
-                Item {
-                    width: parent.width
-                    height: details.implicitHeight * card.openFrac
-                    clip: true
-                    opacity: card.openFrac
-                ColumnLayout {
-                    id: details
-                    width: parent.width
-                    spacing: Kirigami.Units.smallSpacing
-                    WText {
-                        textFormat: Text.PlainText
-                        Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        opacity: 0.8
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
-                        // official alerts: the source's title if it differs from the short one, then the text
-                        text: {
-                            var a = card.modelData, t = root.alertBody(a)
-                            if (a.kind === "official" && a.title && a.title !== root.alertHead(a)) t = a.title + (t ? "\n" + t : "")
-                            return t
-                        }
-                        visible: text !== ""
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        WText {
-                            textFormat: Text.PlainText
-                            Layout.fillWidth: true
-                            wrapMode: Text.WordWrap
-                            opacity: 0.6
-                            font.pointSize: Kirigami.Theme.smallFont.pointSize
-                            text: {
-                                var n = root.alertLangNote(card.modelData)
-                                return root.alertSource(card.modelData) + (n ? " · " + n : "")
-                            }
-                        }
-                        PlasmaComponents.ToolButton {
-                            readonly property string url: /^https:\/\/[^\s"<>]+$/.test(card.modelData.url || "") ? card.modelData.url : ""
-                            visible: url !== ""
-                            icon.name: "document-open-remote"
-                            text: root.tr("al_details")
-                            font.pointSize: Kirigami.Theme.smallFont.pointSize
-                            onClicked: Qt.openUrlExternally(url)
-                        }
-                    }
-                }
-                }
+                    body: root.alertDetailText(card.modelData)
+                    source: root.alertSourceText(card.modelData)
+                    url: card.modelData.url || ""
+                    linkLabel: root.tr("al_details")
+                    duration: root.foldMs
                 }
                 Kirigami.Separator { Layout.fillWidth: true; opacity: 0.6 }
             }
@@ -987,12 +948,34 @@ PlasmoidItem {
             id: hourlyView
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 5.2 + root.stripAlerts.length * 5
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 5.2 + ribbonsHeight
             visible: root.hasData && count > 0 && Plasmoid.configuration.showHourly
             orientation: ListView.Horizontal
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             spacing: 0
+            property string openAlert: ""  // id of the alert whose details are open below the strip
+            property bool openShort: false  // its ribbon had no room for the level and time: the details repeat them
+            readonly property real cellW: width / (fullRep.adaptive
+                ? Math.max(1, Math.min(count, Math.floor(width / fullRep.hourCellW))) : 8)
+            readonly property real ribbonH: Math.ceil(ribbonMetrics.height) + 4
+            readonly property real ribbonsHeight: ribbonAlerts.length * (ribbonH + 3)
+            // first and last hour cells covered by an alert, -1 if it is outside the strip
+            function spanOf(alert) {
+                var cells = model, a = -1, b = -1
+                var len = 3600 * Math.max(1, Plasmoid.configuration.hourStep || 1)
+                for (var i = 0; i < cells.length; i++) {
+                    var t0 = root.hourTs(cells[i].date, cells[i].hour)
+                    if (alert.start < t0 + len && alert.end > t0) {
+                        if (a < 0) a = i
+                        b = i
+                    }
+                }
+                return [a, b]
+            }
+            readonly property var ribbonAlerts: Plasmoid.configuration.showHourly
+                ? root.stripAlerts.filter(function (a) { return spanOf(a)[0] >= 0 }) : []
+            FontMetrics { id: ribbonMetrics; font: Kirigami.Theme.smallFont }
             // hours from now on; next is the current one, since the 16:00 cell contains precipitation from 15 to 16
             readonly property var next: {
                 if (!root.hasData || !root.weather.hourly) return null
@@ -1043,8 +1026,8 @@ PlasmoidItem {
                 QQC2.ToolTip.text: S.precipTip(modelData.precip || "", modelData, root.units.temp, root.lang,
                                                root.src.chance ? "" : "Open-Meteo")
                 // exactly 8 hours in the panel window, scroll for the rest
-                width: fullRep.adaptive ? ListView.view.width / Math.max(1, Math.min(ListView.view.count, Math.floor(ListView.view.width / fullRep.hourCellW))) : ListView.view.width / 8
-                height: ListView.view.height
+                width: hourlyView.cellW
+                height: hourlyView.height - hourlyView.ribbonsHeight
                 spacing: 2
                 WText {
                     textFormat: Text.PlainText
@@ -1106,32 +1089,108 @@ PlasmoidItem {
                         + S.wind(modelData.wind, root.units.wind, root.lang)
                         + (root.units.wind === "ms" ? "" : " (" + S.wind(modelData.wind, "ms", root.lang) + ")")
                 }
-                // alert bars: an hour is coloured if an alert is in force during it
-                Repeater {
-                    model: root.stripAlerts
-                    delegate: Item {
-                        id: bar
-                        required property var modelData
-                        readonly property var cell: parent ? parent : null
-                        readonly property int hs: Math.max(1, Plasmoid.configuration.hourStep || 1)
-                        readonly property double t0: root.hourTs(cell.modelData.date, cell.modelData.hour)
-                        readonly property bool on: modelData.start < t0 + 3600 * hs && modelData.end > t0
-                        readonly property bool first: on && modelData.start >= t0
-                        readonly property bool last: on && modelData.end <= t0 + 3600 * hs
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 3
-                        Rectangle {
-                            visible: bar.on
-                            anchors.fill: parent
-                            anchors.leftMargin: bar.first ? 3 : 0
-                            anchors.rightMargin: bar.last ? 3 : 0
-                            radius: bar.first || bar.last ? 1.5 : 0
-                            color: root.levelColor(bar.modelData.level)
-                            // slightly dimmed so as not to compete with the text and theme colours
-                            opacity: 0.75
+            }
+
+            // Alert ribbons under the hours an alert covers, labelled with its icon and type. They lie above the
+            // scrolled content, so the label stays visible while the strip is scrolled; a click opens the alert's details
+            // below the strip, so the ribbon stays under the pointer.
+            Repeater {
+                model: hourlyView.ribbonAlerts
+                delegate: Item {
+                    id: ribbon
+                    required property var modelData
+                    required property int index
+                    readonly property bool rtl: hourlyView.effectiveLayoutDirection === Qt.RightToLeft
+                    readonly property var span: hourlyView.spanOf(modelData)
+                    readonly property real scrolled: rtl ? -hourlyView.contentX - hourlyView.width
+                                                         : hourlyView.contentX - hourlyView.originX
+                    // visible part, measured from the side the strip starts on
+                    readonly property real rawFrom: span[0] * hourlyView.cellW - scrolled + 1
+                    readonly property real rawTo: (span[1] + 1) * hourlyView.cellW - scrolled - 1
+                    // covered hours are scrolled out of view: only a label at the edge they are behind
+                    readonly property bool later: rawFrom > hourlyView.width - 20
+                    readonly property bool earlier: rawTo < 20
+                    readonly property real labelW: Math.min(hourlyView.width, hourlyView.ribbonH + Kirigami.Units.smallSpacing * 3
+                                                            + ribbonMetrics.advanceWidth(label) + 4)
+                    readonly property real from: later ? hourlyView.width - labelW : earlier ? 0 : Math.max(0, rawFrom)
+                    readonly property real to: later ? hourlyView.width : earlier ? labelW : Math.min(hourlyView.width, rawTo)
+                    // the longest label that fits
+                    readonly property string label: {
+                        var a = modelData, head = root.alertHead(a), w = root.alertWhen(a)
+                        if (later) return head + " · " + w + " ›"
+                        if (earlier) return "‹ " + head
+                        var room = Math.min(hourlyView.width, rawTo) - Math.max(0, rawFrom) - hourlyView.ribbonH - 16
+                        var all = [root.alertLine(a, true), head + " · " + w, head]
+                        for (var i = 0; i < 2; i++) if (ribbonMetrics.advanceWidth(all[i]) <= room) return all[i]
+                        return head
+                    }
+                    readonly property color accent: root.levelColor(modelData.level)
+                    readonly property bool open: hourlyView.openAlert === modelData.id
+                    parent: hourlyView
+                    visible: span[0] >= 0
+                    x: rtl ? hourlyView.width - to : from
+                    y: hourlyView.height - hourlyView.ribbonsHeight + 3 + index * (hourlyView.ribbonH + 3)
+                    width: Math.max(0, to - from)
+                    height: hourlyView.ribbonH
+                    clip: true
+                    Rectangle {
+                        // square edge where the alert continues beyond the visible hours
+                        readonly property bool cutStart: ribbon.span[0] * hourlyView.cellW < ribbon.scrolled - 1
+                        readonly property bool cutEnd: (ribbon.span[1] + 1) * hourlyView.cellW - ribbon.scrolled > hourlyView.width + 1
+                        anchors.fill: parent
+                        anchors.leftMargin: (ribbon.rtl ? cutEnd : cutStart) ? -radius : 0
+                        anchors.rightMargin: (ribbon.rtl ? cutStart : cutEnd) ? -radius : 0
+                        radius: Kirigami.Units.cornerRadius
+                        opacity: ribbon.later || ribbon.earlier ? 0.6 : 1
+                        color: Qt.alpha(ribbon.accent, ribbonHover.hovered || ribbon.open ? 0.28 : 0.16)
+                    }
+                    RowLayout {
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, parent.width - 4)
+                        spacing: Kirigami.Units.smallSpacing
+                        Kirigami.Icon {
+                            source: root.alertIcon(ribbon.modelData)
+                            color: ribbon.accent
+                            isMask: true
+                            fallback: "dialog-warning"
+                            Layout.preferredWidth: ribbon.height - 4
+                            Layout.preferredHeight: ribbon.height - 4
+                        }
+                        WText {
+                            textFormat: Text.PlainText
+                            Layout.fillWidth: true
+                            text: ribbon.label
+                            elide: Text.ElideRight
+                            color: ribbon.accent
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
                         }
                     }
+                    HoverHandler { id: ribbonHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler {
+                        onTapped: {
+                            if (!ribbon.open) hourlyView.openShort = ribbon.label !== root.alertLine(ribbon.modelData, true)
+                            hourlyView.openAlert = ribbon.open ? "" : ribbon.modelData.id
+                        }
+                    }
+                    QQC2.ToolTip.visible: ribbonHover.hovered && !ribbon.open
+                    QQC2.ToolTip.delay: 300
+                    QQC2.ToolTip.text: root.alertLine(modelData, true)
                 }
+            }
+        }
+
+        Repeater {
+            model: hourlyView.ribbonAlerts
+            delegate: AlertDetails {
+                required property var modelData
+                open: hourlyView.openAlert === modelData.id
+                Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.smallSpacing
+                body: (hourlyView.openShort ? root.alertLine(modelData, true) + "\n" : "") + root.alertDetailText(modelData)
+                source: root.alertSourceText(modelData)
+                url: modelData.url || ""
+                linkLabel: root.tr("al_details")
+                duration: root.foldMs
             }
         }
 
