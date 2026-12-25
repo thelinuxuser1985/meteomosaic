@@ -24,7 +24,7 @@
         "Id": "io.github.thelinuxuser1985.meteomosaic",
         "License": "GPL-3.0-or-later",
         "Name": "MeteoMosaic",
-        "Version": "1.0",
+        "Version": "1.1",
         "Website": "https://github.com/thelinuxuser1985/meteomosaic"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

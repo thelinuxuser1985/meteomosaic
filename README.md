@@ -108,7 +108,7 @@ Parsing is language-independent (CSS classes, not words).
 
 Needs Plasma 6 and `python3` (no extra Python packages). Any of these, no sudo:
 
-    kpackagetool6 -t Plasma/Applet -i meteomosaic-1.0.plasmoid   # a ready package
+    kpackagetool6 -t Plasma/Applet -i meteomosaic-1.1.plasmoid   # a ready package
     ./install.sh                                              # from this folder; also adds the `meteomosaic` console command
 
 Then: right-click panel → *Add Widgets* → "MeteoMosaic". To update, use `-u` instead of `-i` (or run `./install.sh` again) and
