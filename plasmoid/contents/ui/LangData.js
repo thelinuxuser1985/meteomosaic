@@ -189,7 +189,7 @@ var data = {
    "u_kn": "knots",
    "u_bft": "Beaufort",
    "u_mmhg": "mmHg",
-   "u_mmhg_s": "mmHg",
+   "u_mmhg_s": "mm",
    "u_hpa": "hPa",
    "u_inhg": "inHg",
    "hint_t": "Tomorrow {a}…{b}, {p}",
