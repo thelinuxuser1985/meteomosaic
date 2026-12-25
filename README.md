@@ -7,6 +7,14 @@ Optionally it adds the ECMWF, ICON and GFS models to the check, so you can see w
 
 MeteoMosaic — Ваша погода из Ваших источников. Погодный виджет для KDE Plasma 6, который сам проверяет точность своего прогноза (русское описание ниже).
 
+<p align="center">
+  <img src="docs/screenshots/light.png" width="32%" alt="Widget window, light theme: current weather, hourly strip and 7-day forecast">
+  <img src="docs/screenshots/dark.png" width="32%" alt="Widget window, dark theme">
+  <img src="docs/screenshots/rain-alert.png" width="32%" alt="Precipitation bars during heavy rain with a yellow rain alert under the hours">
+</p>
+
+*Chisinau, 25 December 2026. The heavy rain and the alert in the third picture are sample data.*
+
 MeteoMosaic is an independent project. It is not an official app of any weather service and is not affiliated with
 rp5, Open-Meteo or meteo.md. It works for places all over the world; for Moldova it can also show the national forecast (meteo.md).
 
