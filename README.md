@@ -52,7 +52,7 @@ Choose the source that suits your place; the window always says where the data c
 | **meteo.md** (extra line, not a main source yet) | official forecast for tomorrow | Moldova |
 
 **Your national service or a local station is missing?** Each main source is a separate module, so new ones can be added, provided the
-site's terms allow it. Ask for a source or write one: [CONTRIBUTING.md](CONTRIBUTING.md). There is no field in the settings for
+site's terms allow it. [Ask for a source](https://github.com/thelinuxuser1985/meteomosaic/issues) or write one: [CONTRIBUTING.md](CONTRIBUTING.md). There is no field in the settings for
 an arbitrary site: every source needs its own small module.
 
 ## How it works

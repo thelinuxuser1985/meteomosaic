@@ -11,7 +11,7 @@ if [ -n "$missing" ]; then
   echo "Missing required commands:$missing (need Plasma 6 and Python 3)." >&2
   exit 1
 fi
-PKG="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/plasmoids/io.github.thelinuxuser85.meteomosaic"
+PKG="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/plasmoids/io.github.thelinuxuser1985.meteomosaic"
 if [ -d "$PKG" ]; then
   kpackagetool6 -t Plasma/Applet -u "$D/plasmoid"
 else

@@ -13,7 +13,7 @@ from . import __version__
 # There is no default city: nothing is downloaded until the user chooses one.
 DEFAULT_LANG = "en"
 MIN_INTERVAL = 600  # seconds between network requests
-USER_AGENT = "meteomosaic/%s (KDE Plasma widget)" % __version__
+USER_AGENT = "meteomosaic/%s (KDE Plasma widget; +https://github.com/thelinuxuser1985/meteomosaic)" % __version__
 CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "meteomosaic")
 OUT_PATH = os.path.join(CACHE_DIR, "data.json")
 CONFIG_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "meteomosaic")

@@ -3,9 +3,10 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Юра"
+                "Name": "thelinuxuser1985"
             }
         ],
+        "BugReportUrl": "https://github.com/thelinuxuser1985/meteomosaic/issues",
         "Category": "Environment and Weather",
         "Description": "Weather forecast that checks its own accuracy: weather stations, alerts, travel mode",
         "Description[ar]": "توقعات طقس تتحقق من دقتها بنفسها: محطات أرصاد وتنبيهات ووضع السفر",
@@ -20,10 +21,11 @@
         "Description[uk]": "Прогноз погоди, що сам перевіряє свою точність: метеостанції, попередження, режим подорожей",
         "Description[zh_CN]": "会自我检验准确度的天气预报：气象站数据、预警、旅行模式",
         "Icon": "weather-few-clouds",
-        "Id": "io.github.thelinuxuser85.meteomosaic",
+        "Id": "io.github.thelinuxuser1985.meteomosaic",
         "License": "GPL-3.0-or-later",
         "Name": "MeteoMosaic",
-        "Version": "1.0"
+        "Version": "1.0",
+        "Website": "https://github.com/thelinuxuser1985/meteomosaic"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

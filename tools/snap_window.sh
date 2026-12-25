@@ -4,7 +4,7 @@
 # Renders the widget window in a separate plasmashell on a virtual KWin; the real panel and settings are not touched.
 # Exit code 124 means it ran until the timeout, which is the expected result.
 D="$(cd "$(dirname "$0")/.." && pwd)"; OUT="$(realpath -m "$2")"; N=$(mktemp -d); trap 'rm -rf "$N"' EXIT
-P=$N/data/plasma/plasmoids/io.github.thelinuxuser85.meteomosaic
+P=$N/data/plasma/plasmoids/io.github.thelinuxuser1985.meteomosaic
 mkdir -p $N/config $N/cache/meteomosaic $N/state
 cat > $N/session.sh <<R
 #!/bin/bash
@@ -38,7 +38,7 @@ lastScreen=0
 plugin=org.kde.panel
 
 [Containments][1][Applets][2]
-plugin=io.github.thelinuxuser85.meteomosaic
+plugin=io.github.thelinuxuser1985.meteomosaic
 
 [Containments][1][Applets][2][Configuration][General]
 cityUrl=https://rp5.ru/9855
