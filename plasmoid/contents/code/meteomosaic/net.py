@@ -1,10 +1,12 @@
 """Network: size-limited downloads, address and redirect checks, error classification."""
 import errno
 import gzip
+import http.client
 import io
 import json
 import re
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -118,9 +120,30 @@ def short_error(e):
         return "the site answered with code %d" % e.code
     if is_offline(e):
         return "no network"
+    if isinstance(e, OSError) and e.filename:
+        return str(e)  # a local file, not the network
     if isinstance(e, (urllib.error.URLError, OSError)):
         return "no connection to the site"
     return "%s: %s" % (type(e).__name__, e)
+
+
+def error_kind(e):
+    """Reason of a failed update for the widget, which has a text for each kind (err_* in the translations)."""
+    if isinstance(e, urllib.error.HTTPError):
+        return "busy" if e.code == 429 else "denied" if e.code in (401, 403, 451) else "http"
+    if is_offline(e):
+        return "offline"
+    if isinstance(e, urllib.error.URLError):
+        e = e.reason if isinstance(e.reason, Exception) else ConnectionError(e.reason)
+    if isinstance(e, TimeoutError):
+        return "timeout"
+    if isinstance(e, ssl.SSLCertVerificationError):  # also a ValueError
+        return "cert"
+    if isinstance(e, OSError):
+        return "local" if e.filename else "connect"
+    if isinstance(e, http.client.HTTPException):
+        return "connect"
+    return "parse"
 
 
 FEED_HOSTS = ("feeds.meteoalarm.org", "earthquake.usgs.gov", "severeweather.wmo.int", "api.weather.gov",

@@ -36,7 +36,7 @@ from .langs import check_lang, page_lang, ui_lang, user_langs
 from .location import LOC_PATH, try_locate
 from .meteomd import try_national
 from .metrics import compute_verify, try_verify, try_verify_metrics, verify_report
-from .net import is_offline, retry_after, retry_time, short_error
+from .net import error_kind, is_offline, retry_after, retry_time, short_error
 from .openmeteo import om_search
 from .rp5 import build, load_and_build
 from .sources import by_name, by_place, current, current_city, known
@@ -300,7 +300,7 @@ def save_failure(path, old, e, manual, place, now):
     """Failure: keeps the previous data marked stale, or writes only the error details if there is none."""
     offline = is_offline(e)
     res = dict(old) if old.get("current") else dict(place, ok=False)
-    res.update(stale=True, error=short_error(e), error_ts=int(now.timestamp()),
+    res.update(stale=True, error=short_error(e), error_kind=error_kind(e), error_ts=int(now.timestamp()),
                error_count=int(old.get("error_count") or 0) + (0 if offline else 1),  # being offline does not extend the pause
                error_code=e.code if isinstance(e, urllib.error.HTTPError) else 0,
                offline=offline, retry_after=retry_after(e), manual_used=manual)

@@ -223,6 +223,7 @@ PlasmoidItem {
         onNewData: (source, data) => {
             disconnectSource(source)
             root.updating = false
+            root.checkScript(data)
             if (!watch.item || !watch.item.working) root.reload()
         }
     }
@@ -238,6 +239,8 @@ PlasmoidItem {
                 root.cityError = data["exit code"] !== 0
                     ? root.tr("city_failed") + ": " + (data["stderr"] || "").replace(/^error:\s*/, "").trim()
                     : ""
+            } else {
+                root.checkScript(data)
             }
             root.reload()
         }
@@ -262,7 +265,8 @@ PlasmoidItem {
                     root.weather = obj
                 } else {
                     // parsing failed and there is no fresh data: keep the old data and mark it stale
-                    root.weather = Object.assign({}, root.weather, { stale: true, error: obj.error || "" })
+                    root.weather = Object.assign({}, root.weather, { stale: true, error: obj.error || "",
+                        error_kind: obj.error_kind, error_code: obj.error_code, retry_ts: obj.retry_ts })
                 }
                 root.readError = ""
                 // Take the city from the script if the widget has none, or if travel mode changed it.
@@ -552,12 +556,25 @@ PlasmoidItem {
     readonly property real retryTs: stale && weather.retry_ts ? weather.retry_ts : 0
     readonly property bool paused: retryTs > 0 && retryTs * 1000 > alertsTick
     readonly property bool refreshBlocked: paused && (weather.manual_used === true || (weather.retry_after || 0) > 0)
-    // "rp5 does not respond (503). Next attempt after 18:40."
-    readonly property string pauseText: {
-        if (!paused) return ""
-        var time = new Date(retryTs * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
-        var site = src.title + (weather.error_code ? " (" + weather.error_code + ")" : "")
-        return tr("retry_at").replace("{site}", site).replace("{time}", time)
+    // why the last update failed: "rp5 answered with an error (503). Next attempt after 18:40."
+    readonly property string failText: {
+        if (scriptError !== "") return tr("err_script").replace("{e}", () => scriptError)
+        if (!weather || !weather.stale) return ""
+        var kind = weather.error_kind || "", out = []
+        if (kind === "local") out.push(tr("err_script").replace("{e}", () => plain(weather.error || "")))
+        else if (["offline", "timeout", "connect", "cert", "busy", "denied", "http", "parse"].indexOf(kind) >= 0)
+            out.push(tr("err_" + kind).replace("{site}", src.title).replace("{code}", weather.error_code || ""))
+        if (paused) out.push(tr("next_at").replace("{time}",
+            new Date(retryTs * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")))
+        return out.join(" ")
+    }
+    // The script crashed or was stopped, so it could not write the reason to data.json: last line of its output.
+    property string scriptError: ""
+    function plain(s) { return s.replace(/[<>&]/g, " ").slice(0, 200) }
+    function checkScript(data) {
+        var code = data["exit code"], err = (data["stderr"] || "").trim()
+        if (code === 0 || code === 127 || /^error:/m.test(err)) scriptError = ""  // 127: see noPython
+        else scriptError = plain(code === 124 ? "timeout" : err.split("\n").pop() || "exit code " + code)
     }
     // repeated failures of the source while online: offer Open-Meteo weather for the same place
     readonly property bool offerOpenMeteo: weather !== null && src.id !== "openmeteo" && weather.stale === true
@@ -793,12 +810,12 @@ PlasmoidItem {
         // messages
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: !root.noCity && (root.stale || root.readError !== "" || root.cityError !== "" || !root.hasData)
+            visible: !root.noCity && (root.stale || root.scriptError !== "" || root.readError !== "" || root.cityError !== "" || !root.hasData)
             type: Kirigami.MessageType.Warning
             text: root.cityError !== "" ? root.cityError
-                  : !root.hasData ? root.tr("nodata") + ". " + (root.pauseText !== "" ? root.pauseText : root.tr("nodata_hint"))
-                  : root.stale ? root.tr("stale").replace("{age}", root.ageText(root.weather.updated_ts))
-                                 + (root.pauseText !== "" ? ". " + root.pauseText : "")
+                  : !root.hasData ? root.tr("nodata") + ". " + (root.failText !== "" ? root.failText : root.tr("nodata_hint"))
+                  : root.stale || root.scriptError !== "" ? root.tr("stale").replace("{age}", root.ageText(root.weather.updated_ts))
+                                 + (root.failText !== "" ? ". " + root.failText : "")
                                  + (root.offerOpenMeteo ? " " + root.tr("om_fb_note") : "")
                   : root.readError
             actions: [
