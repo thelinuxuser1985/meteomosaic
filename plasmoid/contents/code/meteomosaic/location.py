@@ -68,15 +68,16 @@ def rp5_candidates(cc, region, name, now):
 
     def scan(items):
         for it in items:
-            pts = ([{"name": it["name"], "city": it["city"]}] if it.get("city") and not it.get("path") else [])
-            for pl in pts + (it.get("places") or []):
+            own = [{"name": it["name"], "city": it["city"], "main": bool(it.get("path"))}] if it.get("city") else []
+            for pl in own + (it.get("places") or []):
                 if pl.get("city") and _loc_norm(pl["name"]) == want:
-                    # "Munich" before "Munich (airport)"
-                    found.append((0 if "(" not in pl["name"] else 1, pl["city"]))
+                    # "Munich", then the main place of a district with the same name (it may be another town), then
+                    # "Munich (airport)"
+                    found.append((2 if "(" in pl["name"] else 1 if pl.get("main") else 0, pl["city"]))
 
     items = get("/" + slug)
     scan(items)
-    if not found and wreg:
+    if not any(rank == 0 for rank, _ in found) and wreg:
         regs = [it for it in items if it.get("path") and (_loc_norm(it["name"]) == wreg
                 or (len(wreg) > 3 and (wreg in _loc_norm(it["name"]) or _loc_norm(it["name"]) in wreg)))]
         for r in regs[:1]:
