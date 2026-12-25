@@ -37,12 +37,21 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_h` | {n} h ago | hace {n} h | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | hace {n} d | {n} is replaced by a number — keep it | |
 | `settings` | Widget settings… | Ajustes del widget… |  | |
-| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} no responde. Próximo intento después de las {time}. |  | |
+| `next_at` | Next attempt after {time}. | Próximo intento después de las {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
+| `err_offline` | No internet connection. The widget will refresh when it is back. | Sin conexión a internet. El widget se actualizará cuando vuelva. |  | |
+| `err_timeout` | {site} did not answer in time. | {site} no respondió a tiempo. |  | |
+| `err_connect` | Could not connect to {site}. | No se pudo conectar con {site}. |  | |
+| `err_cert` | Could not verify the certificate of {site}: check the date and time on this computer. | No se pudo verificar el certificado de {site}: compruebe la fecha y la hora del equipo. |  | |
+| `err_busy` | {site} asks to wait: too many requests. | {site} pide esperar: demasiadas solicitudes. |  | |
+| `err_denied` | {site} denied access ({code}). | {site} denegó el acceso ({code}). |  | |
+| `err_http` | {site} answered with an error ({code}). | {site} respondió con un error ({code}). | {site} is e.g. rp5, {code} is e.g. 503 — keep them | |
+| `err_parse` | Could not read the answer from {site}: the site may have changed and the widget may need an update. | No se pudo leer la respuesta de {site}: puede que el sitio haya cambiado y el widget necesite una actualización. |  | |
+| `err_script` | Error in the widget itself: {e} | Error en el propio widget: {e} | {e} is replaced by a technical message in English — keep it | |
 | `fresh` | Data is up to date | Datos actualizados |  | |
 | `refresh` | Refresh now | Actualizar ahora | tooltip of the refresh button | |
 | `updating` | Updating… | Actualizando… |  | |
 | `nodata` | No data yet | Aún no hay datos |  | |
-| `nodata_hint` | Press “Refresh” or wait a minute |  |  | |
+| `nodata_hint` | Press “Refresh” or wait a minute | Pulse «Actualizar ahora» o espere un minuto |  | |
 | `stale` | Could not refresh, showing saved data ({age}) | No se pudo actualizar, se muestran datos guardados ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Ciudad no cambiada | error message | |
 | `c_city` | City: | Ciudad: | settings: dropdown label | |
@@ -51,7 +60,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_checking` | Checking… | Comprobando… |  | |
 | `c_found` | Found | Encontrada |  | |
 | `c_unsuitable` | Not suitable | No válido |  | |
-| `c_cant` | Could not check |  |  | |
+| `c_cant` | Could not check | No se pudo comprobar |  | |
 | `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Sirve cualquier ciudad del mundo de rp5: elíjala con «Elegir por país…». ¿No la encuentra? Búsquela en rp5 desde el navegador (su buscador solo funciona allí), abra la página de la ciudad y pegue aquí la dirección. También sirve el número de página. | settings: help text under the city selector | |
 | `b_browse` | Choose by country… | Elegir por país… | button | |
 | `b_country` | — country — | — país — |  | |
@@ -78,11 +87,11 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_pshow_icon` | Icon only | Solo icono |  | |
 | `c_font_manual` | Manual | Manual |  | |
 | `c_font_choose` | Choose font… | Elegir letra… |  | |
-| `c_wfont_sys` | System |  |  | |
-| `c_wfont` | Font in the window: |  |  | |
-| `c_pfont` | Font in the panel: |  |  | |
-| `dry` | dry |  |  | |
-| `wet` | wet |  |  | |
+| `c_wfont_sys` | System | Del sistema |  | |
+| `c_wfont` | Font in the window: | Letra en la ventana: |  | |
+| `c_pfont` | Font in the panel: | Letra en el panel: |  | |
+| `dry` | dry | seco |  | |
+| `wet` | wet | precip. |  | |
 | `c_dim_tr` | Dimmed transparency: | Transparencia atenuada: |  | |
 | `c_dim_sat` | Color fade: | Pérdida de color: |  | |
 | `c_dim_hover` | Dimmed unless the pointer is over it | Atenuado hasta pasar el cursor |  | |
@@ -134,7 +143,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_om_now` | Selected | Seleccionado |  | |
 | `src_om` | Source: Open-Meteo | Fuente: Open-Meteo |  | |
 | `om_fb` | Show Open-Meteo weather | Mostrar el tiempo de Open-Meteo |  | |
-| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 no responde. Puede cambiar a Open-Meteo: las coordenadas de la ciudad (redondeadas a ~1 km) se enviarán a api.open-meteo.com. |  | |
+| `om_fb_note` | You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | Puede cambiar a Open-Meteo: las coordenadas de la ciudad (redondeadas a ~1 km) se enviarán a api.open-meteo.com. |  | |
 | `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | La comprobación de precisión solo funciona con la fuente rp5: Open-Meteo no tiene una estación meteorológica para comparar. |  | |
 | `al_src_fc` | rp5 forecast | pronóstico rp5 |  | |
 | `c_alerts` | Alerts | Alertas | settings: side menu item (short) | |
@@ -176,29 +185,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_kn` | knots | nudos |  | |
 | `u_bft` | Beaufort | Beaufort | wind unit: Beaufort scale | |
 | `u_mmhg` | mmHg | mmHg |  | |
-| `u_mmhg_s` | mmHg |  |  | |
+| `u_mmhg_s` | mm | mm |  | |
 | `u_hpa` | hPa | hPa |  | |
 | `u_inhg` | inHg | inHg |  | |
-| `hint_t` | Tomorrow {a}…{b}, {p} |  | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
-| `hint_t1` | Tomorrow {a}, {p} |  | the same when the lowest and highest temperature are equal | |
-| `hint_dry` | no precipitation |  | inserted into hint_t, lower case | |
-| `hint_maybe` | precipitation possible |  | inserted into hint_t, lower case | |
-| `hint_rain` | Rain |  | inserted as {p} into hint_doubt | |
-| `hint_snow` | Snow |  | inserted as {p} into hint_doubt | |
-| `hint_mixed` | Precipitation |  | rain and snow; inserted as {p} into hint_doubt | |
-| `hint_ok` | Forecasts agree, you can rely on this |  | tooltip of the forecast card | |
-| `hint_doubt` | {p} uncertain: forecasts differ |  | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
-| `hint_most` | Precipitation likely: most forecasts expect it |  | tooltip of the forecast card | |
-| `hint_wet` | Precipitation possible: forecasts differ |  | tooltip of the forecast card | |
-| `hint_acc` | Temperature: off by about {e} |  | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
-| `hint_acc_pr` | Precipitation: right on {n} of {m} days |  | tooltip, next line; {n} of {m} = numbers of days | |
-| `fog_tip` | Station reading at {t}: visibility {v} km |  | tooltip of “Fog” (current weather) | |
-| `fog_fc` | rp5 forecast: {d} |  | tooltip, next line; {d} = sky description from the forecast | |
-| `nat_range` | {a}…{b} |  | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
-| `c_nat` | National weather service |  | settings, section title | |
-| `c_nat_on` | Show tomorrow’s forecast from {s} |  | settings checkbox; {s} = name of the site, e.g. meteo.md | |
-| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. |  | settings; {p} = name of the district | |
-| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. |  | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `hint_t` | Tomorrow {a}…{b}, {p} | Mañana {a}…{b}, {p} | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
+| `hint_t1` | Tomorrow {a}, {p} | Mañana {a}, {p} | the same when the lowest and highest temperature are equal | |
+| `hint_dry` | no precipitation | sin precipitaciones | inserted into hint_t, lower case | |
+| `hint_maybe` | precipitation possible | posibles precipitaciones | inserted into hint_t, lower case | |
+| `hint_rain` | Rain | Lluvia | inserted as {p} into hint_doubt | |
+| `hint_snow` | Snow | Nieve | inserted as {p} into hint_doubt | |
+| `hint_mixed` | Precipitation | Precipitación | rain and snow; inserted as {p} into hint_doubt | |
+| `hint_ok` | Forecasts agree, you can rely on this | Los pronósticos coinciden, puede confiar en ellos | tooltip of the forecast card | |
+| `hint_doubt` | {p} uncertain: forecasts differ | {p}: dudosa, los pronósticos difieren | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
+| `hint_most` | Precipitation likely: most forecasts expect it | Precipitación probable: la espera la mayoría de los pronósticos | tooltip of the forecast card | |
+| `hint_wet` | Precipitation possible: forecasts differ | Precipitación posible: los pronósticos difieren | tooltip of the forecast card | |
+| `hint_acc` | Temperature: off by about {e} | Temperatura: error de unos {e} | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
+| `hint_acc_pr` | Precipitation: right on {n} of {m} days | Precipitación: acierto en {n} de {m} días | tooltip, next line; {n} of {m} = numbers of days | |
+| `fog_tip` | Station reading at {t}: visibility {v} km | Medición de la estación a las {t}: visibilidad {v} km | tooltip of “Fog” (current weather) | |
+| `fog_fc` | rp5 forecast: {d} | Pronóstico de rp5: {d} | tooltip, next line; {d} = sky description from the forecast | |
+| `nat_range` | {a}…{b} | {a}…{b} | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
+| `c_nat` | National weather service | Servicio meteorológico nacional | settings, section title | |
+| `c_nat_on` | Show tomorrow’s forecast from {s} | Mostrar el pronóstico para mañana de {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
+| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Distrito: {p}. La página se carga dos veces al día; su ciudad no se envía. | settings; {p} = name of the district | |
+| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | El widget necesita Python 3: instale el paquete python3 y reinicie Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Despejado | weather description | |
 | `weather.mainly_clear` | Mostly clear | Mayormente despejado | weather description | |
 | `weather.partly` | Partly cloudy | Parcialmente nublado | weather description | |
@@ -223,7 +232,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `weather.snowsh_h` | Heavy snow showers | Chubascos de nieve intensos | weather description | |
 | `weather.thunder` | Thunderstorm | Tormenta | weather description | |
 | `weather.thunder_hail` | Thunderstorm with hail | Tormenta con granizo | weather description | |
-| `weather.mixed` | Rain and snow |  | weather description | |
+| `weather.mixed` | Rain and snow | Aguanieve | weather description | |
 | `wind_dirs` | N | N | wind direction | |
 | `wind_dirs` | NE | N-E | wind direction | |
 | `wind_dirs` | E | E | wind direction | |

@@ -7,8 +7,8 @@ The **Current translation** was made by a machine. Please correct it in the last
 |---|---|---|---|---|
 | `c_general` | General | عام | settings tab title | |
 | `today` | Today | اليوم | forecast day name | |
-| `tomorrow` | Tomorrow | غداً | forecast day name | |
-| `feels` | feels like | يبدو كأنه | “feels like −5°” | |
+| `tomorrow` | Tomorrow | غدًا | forecast day name | |
+| `feels` | feels like | يبدو كأنه ‎ | “feels like −5°” | |
 | `wind` | Wind | الرياح |  | |
 | `gusts` | gusts | هبات | wind gusts, e.g. “gusts 9 m/s” | |
 | `calm` | calm | سكون |  | |
@@ -37,12 +37,21 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_h` | {n} h ago | قبل {n} س | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | قبل {n} يوم | {n} is replaced by a number — keep it | |
 | `settings` | Widget settings… | إعدادات الأداة… |  | |
-| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} لا يستجيب. المحاولة التالية بعد {time}. |  | |
+| `next_at` | Next attempt after {time}. | المحاولة التالية بعد {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
+| `err_offline` | No internet connection. The widget will refresh when it is back. | لا يوجد اتصال بالإنترنت. ستُحدَّث الودجة عند عودته. |  | |
+| `err_timeout` | {site} did not answer in time. | لم يستجب {site} في الوقت المناسب. |  | |
+| `err_connect` | Could not connect to {site}. | تعذّر الاتصال بـ {site}. |  | |
+| `err_cert` | Could not verify the certificate of {site}: check the date and time on this computer. | تعذّر التحقق من شهادة {site}: تحقق من التاريخ والوقت على الحاسوب. |  | |
+| `err_busy` | {site} asks to wait: too many requests. | يطلب {site} الانتظار: طلبات كثيرة جدًا. |  | |
+| `err_denied` | {site} denied access ({code}). | رفض {site} الوصول ({code}). |  | |
+| `err_http` | {site} answered with an error ({code}). | ردّ {site} بخطأ ({code}). | {site} is e.g. rp5, {code} is e.g. 503 — keep them | |
+| `err_parse` | Could not read the answer from {site}: the site may have changed and the widget may need an update. | تعذّرت قراءة رد {site}: ربما تغيّر الموقع وتحتاج الودجة إلى تحديث. |  | |
+| `err_script` | Error in the widget itself: {e} | خطأ في الودجة نفسها: {e} | {e} is replaced by a technical message in English — keep it | |
 | `fresh` | Data is up to date | البيانات محدّثة |  | |
 | `refresh` | Refresh now | تحديث الآن | tooltip of the refresh button | |
 | `updating` | Updating… | جارٍ التحديث… |  | |
 | `nodata` | No data yet | لا توجد بيانات بعد |  | |
-| `nodata_hint` | Press “Refresh” or wait a minute |  |  | |
+| `nodata_hint` | Press “Refresh” or wait a minute | اضغط «تحديث الآن» أو انتظر دقيقة |  | |
 | `stale` | Could not refresh, showing saved data ({age}) | تعذّر التحديث، تُعرض البيانات المحفوظة ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | لم تتغير المدينة | error message | |
 | `c_city` | City: | المدينة: | settings: dropdown label | |
@@ -51,7 +60,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_checking` | Checking… | جارٍ التحقق… |  | |
 | `c_found` | Found | تم العثور |  | |
 | `c_unsuitable` | Not suitable | غير مناسب |  | |
-| `c_cant` | Could not check |  |  | |
+| `c_cant` | Could not check | تعذّر التحقق |  | |
 | `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | يصلح أي مدينة في العالم من rp5: اخترها بزر «اختيار حسب الدولة…». لم تجدها؟ ابحث عنها في rp5 من المتصفح (البحث لديهم يعمل هناك فقط)، افتح صفحة المدينة والصق العنوان هنا. يكفي أيضاً رقم الصفحة. | settings: help text under the city selector | |
 | `b_browse` | Choose by country… | اختيار حسب الدولة… | button | |
 | `b_country` | — country — | — الدولة — |  | |
@@ -78,11 +87,11 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_pshow_icon` | Icon only | الأيقونة فقط |  | |
 | `c_font_manual` | Manual | يدوي |  | |
 | `c_font_choose` | Choose font… | اختر الخط… |  | |
-| `c_wfont_sys` | System |  |  | |
-| `c_wfont` | Font in the window: |  |  | |
-| `c_pfont` | Font in the panel: |  |  | |
-| `dry` | dry |  |  | |
-| `wet` | wet |  |  | |
+| `c_wfont_sys` | System | خط النظام |  | |
+| `c_wfont` | Font in the window: | الخط في النافذة: |  | |
+| `c_pfont` | Font in the panel: | الخط في اللوحة: |  | |
+| `dry` | dry | جاف |  | |
+| `wet` | wet | هطول |  | |
 | `c_dim_tr` | Dimmed transparency: | الشفافية في وضع التعتيم: |  | |
 | `c_dim_sat` | Color fade: | إخفاء الألوان: |  | |
 | `c_dim_hover` | Dimmed unless the pointer is over it | معتم حتى يمر المؤشر فوقه |  | |
@@ -134,7 +143,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_om_now` | Selected | المحدد |  | |
 | `src_om` | Source: Open-Meteo | المصدر: Open-Meteo |  | |
 | `om_fb` | Show Open-Meteo weather | عرض طقس Open-Meteo |  | |
-| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 لا يستجيب. يمكنك التبديل إلى Open-Meteo: ستُرسل إحداثيات المدينة (مقرّبة إلى ~1 كم) إلى api.open-meteo.com. |  | |
+| `om_fb_note` | You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | يمكنك التبديل إلى Open-Meteo: ستُرسل إحداثيات المدينة (مقرّبة إلى ~1 كم) إلى api.open-meteo.com. |  | |
 | `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | التحقق من الدقة يعمل فقط مع مصدر rp5: لا توجد لدى Open-Meteo محطة أرصاد للمقارنة. |  | |
 | `al_src_fc` | rp5 forecast | توقعات rp5 |  | |
 | `c_alerts` | Alerts | التنبيهات | settings: side menu item (short) | |
@@ -176,29 +185,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_kn` | knots | عقدة |  | |
 | `u_bft` | Beaufort | بوفورت | wind unit: Beaufort scale | |
 | `u_mmhg` | mmHg | مم زئبق |  | |
-| `u_mmhg_s` | mmHg |  |  | |
-| `u_hpa` | hPa | هكتوباسكال |  | |
+| `u_mmhg_s` | mm | مم |  | |
+| `u_hpa` | hPa | hPa |  | |
 | `u_inhg` | inHg | بوصة زئبق |  | |
-| `hint_t` | Tomorrow {a}…{b}, {p} |  | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
-| `hint_t1` | Tomorrow {a}, {p} |  | the same when the lowest and highest temperature are equal | |
-| `hint_dry` | no precipitation |  | inserted into hint_t, lower case | |
-| `hint_maybe` | precipitation possible |  | inserted into hint_t, lower case | |
-| `hint_rain` | Rain |  | inserted as {p} into hint_doubt | |
-| `hint_snow` | Snow |  | inserted as {p} into hint_doubt | |
-| `hint_mixed` | Precipitation |  | rain and snow; inserted as {p} into hint_doubt | |
-| `hint_ok` | Forecasts agree, you can rely on this |  | tooltip of the forecast card | |
-| `hint_doubt` | {p} uncertain: forecasts differ |  | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
-| `hint_most` | Precipitation likely: most forecasts expect it |  | tooltip of the forecast card | |
-| `hint_wet` | Precipitation possible: forecasts differ |  | tooltip of the forecast card | |
-| `hint_acc` | Temperature: off by about {e} |  | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
-| `hint_acc_pr` | Precipitation: right on {n} of {m} days |  | tooltip, next line; {n} of {m} = numbers of days | |
-| `fog_tip` | Station reading at {t}: visibility {v} km |  | tooltip of “Fog” (current weather) | |
-| `fog_fc` | rp5 forecast: {d} |  | tooltip, next line; {d} = sky description from the forecast | |
-| `nat_range` | {a}…{b} |  | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
-| `c_nat` | National weather service |  | settings, section title | |
-| `c_nat_on` | Show tomorrow’s forecast from {s} |  | settings checkbox; {s} = name of the site, e.g. meteo.md | |
-| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. |  | settings; {p} = name of the district | |
-| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. |  | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `hint_t` | Tomorrow {a}…{b}, {p} | غدًا ‎{a}…{b}، {p} | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
+| `hint_t1` | Tomorrow {a}, {p} | غدًا ‎{a}، {p} | the same when the lowest and highest temperature are equal | |
+| `hint_dry` | no precipitation | بلا هطول | inserted into hint_t, lower case | |
+| `hint_maybe` | precipitation possible | هطول محتمل | inserted into hint_t, lower case | |
+| `hint_rain` | Rain | مطر | inserted as {p} into hint_doubt | |
+| `hint_snow` | Snow | ثلج | inserted as {p} into hint_doubt | |
+| `hint_mixed` | Precipitation | هطول | rain and snow; inserted as {p} into hint_doubt | |
+| `hint_ok` | Forecasts agree, you can rely on this | التوقعات متفقة، يمكن الاعتماد عليها | tooltip of the forecast card | |
+| `hint_doubt` | {p} uncertain: forecasts differ | {p} غير مؤكد: التوقعات مختلفة | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
+| `hint_most` | Precipitation likely: most forecasts expect it | الهطول مرجّح: معظم التوقعات تشير إليه | tooltip of the forecast card | |
+| `hint_wet` | Precipitation possible: forecasts differ | الهطول ممكن: التوقعات مختلفة | tooltip of the forecast card | |
+| `hint_acc` | Temperature: off by about {e} | الحرارة: الخطأ نحو {e} | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
+| `hint_acc_pr` | Precipitation: right on {n} of {m} days | الهطول: توقعات صحيحة في {n} من {m} أيام | tooltip, next line; {n} of {m} = numbers of days | |
+| `fog_tip` | Station reading at {t}: visibility {v} km | قياس المحطة عند {t}: مدى الرؤية {v} كم | tooltip of “Fog” (current weather) | |
+| `fog_fc` | rp5 forecast: {d} | توقعات rp5: {d} | tooltip, next line; {d} = sky description from the forecast | |
+| `nat_range` | {a}…{b} | ‎{a}…{b} | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
+| `c_nat` | National weather service | خدمة الأرصاد الوطنية | settings, section title | |
+| `c_nat_on` | Show tomorrow’s forecast from {s} | إظهار توقعات الغد من {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
+| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | المنطقة: {p}. تُحمَّل الصفحة مرتين يوميًا؛ ولا تُرسل مدينتك. | settings; {p} = name of the district | |
+| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | تحتاج الودجة إلى Python 3: ثبّت الحزمة python3 وأعد تشغيل Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | صافٍ | weather description | |
 | `weather.mainly_clear` | Mostly clear | صافٍ غالبًا | weather description | |
 | `weather.partly` | Partly cloudy | غائم جزئيًا | weather description | |
@@ -223,7 +232,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `weather.snowsh_h` | Heavy snow showers | زخات ثلج كثيفة | weather description | |
 | `weather.thunder` | Thunderstorm | عاصفة رعدية | weather description | |
 | `weather.thunder_hail` | Thunderstorm with hail | عاصفة رعدية مع بَرَد | weather description | |
-| `weather.mixed` | Rain and snow |  | weather description | |
+| `weather.mixed` | Rain and snow | مطر وثلج | weather description | |
 | `wind_dirs` | N | شم | wind direction | |
 | `wind_dirs` | NE | شم شر | wind direction | |
 | `wind_dirs` | E | شر | wind direction | |

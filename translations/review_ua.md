@@ -37,12 +37,21 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_h` | {n} h ago | {n} год тому | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} дн тому | {n} is replaced by a number — keep it | |
 | `settings` | Widget settings… | Налаштування віджета… |  | |
-| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} не відповідає. Наступна спроба — після {time}. |  | |
+| `next_at` | Next attempt after {time}. | Наступна спроба — після {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
+| `err_offline` | No internet connection. The widget will refresh when it is back. | Немає підключення до інтернету. Віджет оновиться сам, коли мережа з’явиться. |  | |
+| `err_timeout` | {site} did not answer in time. | {site} не відповів вчасно. |  | |
+| `err_connect` | Could not connect to {site}. | Не вдалося з’єднатися з {site}. |  | |
+| `err_cert` | Could not verify the certificate of {site}: check the date and time on this computer. | Не вдалося перевірити сертифікат {site}: перевірте дату й час на комп’ютері. |  | |
+| `err_busy` | {site} asks to wait: too many requests. | {site} просить зачекати: забагато запитів. |  | |
+| `err_denied` | {site} denied access ({code}). | {site} відмовив у доступі ({code}). |  | |
+| `err_http` | {site} answered with an error ({code}). | {site} відповів помилкою ({code}). | {site} is e.g. rp5, {code} is e.g. 503 — keep them | |
+| `err_parse` | Could not read the answer from {site}: the site may have changed and the widget may need an update. | Не вдалося розібрати відповідь {site}: можливо, сайт змінився і віджет потребує оновлення. |  | |
+| `err_script` | Error in the widget itself: {e} | Помилка в самому віджеті: {e} | {e} is replaced by a technical message in English — keep it | |
 | `fresh` | Data is up to date | Дані свіжі |  | |
 | `refresh` | Refresh now | Оновити зараз | tooltip of the refresh button | |
 | `updating` | Updating… | Оновлення… |  | |
 | `nodata` | No data yet | Даних поки немає |  | |
-| `nodata_hint` | Press “Refresh” or wait a minute |  |  | |
+| `nodata_hint` | Press “Refresh” or wait a minute | Натисніть «Оновити зараз» або зачекайте хвилину |  | |
 | `stale` | Could not refresh, showing saved data ({age}) | Не вдалося оновити дані, показано збережені ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Місто не змінено | error message | |
 | `c_city` | City: | Місто: | settings: dropdown label | |
@@ -51,7 +60,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_checking` | Checking… | Перевіряю… |  | |
 | `c_found` | Found | Знайдено |  | |
 | `c_unsuitable` | Not suitable | Не підходить |  | |
-| `c_cant` | Could not check |  |  | |
+| `c_cant` | Could not check | Не вдалося перевірити |  | |
 | `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Підійде будь-яке місто світу з rp5: оберіть його кнопкою «Обрати за країнами…». Не знайшли? Знайдіть місто на rp5 у браузері (пошук там працює лише в браузері), відкрийте його сторінку та вставте адресу сюди. Підійде й просто номер сторінки. | settings: help text under the city selector | |
 | `b_browse` | Choose by country… | Обрати за країнами… | button | |
 | `b_country` | — country — | — країна — |  | |
@@ -78,11 +87,11 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_pshow_icon` | Icon only | Лише значок |  | |
 | `c_font_manual` | Manual | Вручну |  | |
 | `c_font_choose` | Choose font… | Вибрати шрифт… |  | |
-| `c_wfont_sys` | System |  |  | |
-| `c_wfont` | Font in the window: |  |  | |
-| `c_pfont` | Font in the panel: |  |  | |
-| `dry` | dry |  |  | |
-| `wet` | wet |  |  | |
+| `c_wfont_sys` | System | Системний |  | |
+| `c_wfont` | Font in the window: | Шрифт у вікні: |  | |
+| `c_pfont` | Font in the panel: | Шрифт на панелі: |  | |
+| `dry` | dry | сухо |  | |
+| `wet` | wet | опади |  | |
 | `c_dim_tr` | Dimmed transparency: | Прозорість у приглушеному вигляді: |  | |
 | `c_dim_sat` | Color fade: | Знебарвлення: |  | |
 | `c_dim_hover` | Dimmed unless the pointer is over it | Приглушений, доки не наведено курсор |  | |
@@ -134,7 +143,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_om_now` | Selected | Вибрано |  | |
 | `src_om` | Source: Open-Meteo | Джерело: Open-Meteo |  | |
 | `om_fb` | Show Open-Meteo weather | Показати погоду Open-Meteo |  | |
-| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 не відповідає. Можна перейти на Open-Meteo: координати міста (з округленням до ~1 км) буде надіслано на api.open-meteo.com. |  | |
+| `om_fb_note` | You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | Можна перейти на Open-Meteo: координати міста (з округленням до ~1 км) буде надіслано на api.open-meteo.com. |  | |
 | `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | Перевірка точності працює лише з джерелом rp5: у Open-Meteo немає метеостанції для порівняння. |  | |
 | `al_src_fc` | rp5 forecast | прогноз rp5 |  | |
 | `c_alerts` | Alerts | Попередження | settings: side menu item (short) | |
@@ -176,29 +185,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_kn` | knots | вузли |  | |
 | `u_bft` | Beaufort | б. Бофорта | wind unit: Beaufort scale | |
 | `u_mmhg` | mmHg | мм рт. ст. |  | |
-| `u_mmhg_s` | mmHg |  |  | |
+| `u_mmhg_s` | mm | мм |  | |
 | `u_hpa` | hPa | гПа |  | |
 | `u_inhg` | inHg | дюйми рт. ст. |  | |
-| `hint_t` | Tomorrow {a}…{b}, {p} |  | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
-| `hint_t1` | Tomorrow {a}, {p} |  | the same when the lowest and highest temperature are equal | |
-| `hint_dry` | no precipitation |  | inserted into hint_t, lower case | |
-| `hint_maybe` | precipitation possible |  | inserted into hint_t, lower case | |
-| `hint_rain` | Rain |  | inserted as {p} into hint_doubt | |
-| `hint_snow` | Snow |  | inserted as {p} into hint_doubt | |
-| `hint_mixed` | Precipitation |  | rain and snow; inserted as {p} into hint_doubt | |
-| `hint_ok` | Forecasts agree, you can rely on this |  | tooltip of the forecast card | |
-| `hint_doubt` | {p} uncertain: forecasts differ |  | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
-| `hint_most` | Precipitation likely: most forecasts expect it |  | tooltip of the forecast card | |
-| `hint_wet` | Precipitation possible: forecasts differ |  | tooltip of the forecast card | |
-| `hint_acc` | Temperature: off by about {e} |  | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
-| `hint_acc_pr` | Precipitation: right on {n} of {m} days |  | tooltip, next line; {n} of {m} = numbers of days | |
-| `fog_tip` | Station reading at {t}: visibility {v} km |  | tooltip of “Fog” (current weather) | |
-| `fog_fc` | rp5 forecast: {d} |  | tooltip, next line; {d} = sky description from the forecast | |
-| `nat_range` | {a}…{b} |  | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
-| `c_nat` | National weather service |  | settings, section title | |
-| `c_nat_on` | Show tomorrow’s forecast from {s} |  | settings checkbox; {s} = name of the site, e.g. meteo.md | |
-| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. |  | settings; {p} = name of the district | |
-| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. |  | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `hint_t` | Tomorrow {a}…{b}, {p} | Завтра {a}…{b}, {p} | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
+| `hint_t1` | Tomorrow {a}, {p} | Завтра {a}, {p} | the same when the lowest and highest temperature are equal | |
+| `hint_dry` | no precipitation | без опадів | inserted into hint_t, lower case | |
+| `hint_maybe` | precipitation possible | можливі опади | inserted into hint_t, lower case | |
+| `hint_rain` | Rain | Дощ | inserted as {p} into hint_doubt | |
+| `hint_snow` | Snow | Сніг | inserted as {p} into hint_doubt | |
+| `hint_mixed` | Precipitation | Опади | rain and snow; inserted as {p} into hint_doubt | |
+| `hint_ok` | Forecasts agree, you can rely on this | Прогнози збігаються, можна довіряти | tooltip of the forecast card | |
+| `hint_doubt` | {p} uncertain: forecasts differ | {p} під питанням: прогнози розходяться | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
+| `hint_most` | Precipitation likely: most forecasts expect it | Опади ймовірні: так вважає більшість прогнозів | tooltip of the forecast card | |
+| `hint_wet` | Precipitation possible: forecasts differ | Опади не виключені: прогнози розходяться | tooltip of the forecast card | |
+| `hint_acc` | Temperature: off by about {e} | Температура: похибка близько {e} | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
+| `hint_acc_pr` | Precipitation: right on {n} of {m} days | Опади: прогноз справдився в {n} з {m} днів | tooltip, next line; {n} of {m} = numbers of days | |
+| `fog_tip` | Station reading at {t}: visibility {v} km | Замір станції о {t}: видимість {v} км | tooltip of “Fog” (current weather) | |
+| `fog_fc` | rp5 forecast: {d} | Прогноз rp5: {d} | tooltip, next line; {d} = sky description from the forecast | |
+| `nat_range` | {a}…{b} | {a}…{b} | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
+| `c_nat` | National weather service | Прогноз метеослужби | settings, section title | |
+| `c_nat_on` | Show tomorrow’s forecast from {s} | Показувати прогноз на завтра з {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
+| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Район: {p}. Сторінка завантажується двічі на добу; ваше місто не передається. | settings; {p} = name of the district | |
+| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Віджету потрібен Python 3: встановіть пакет python3 і перезапустіть Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Ясно | weather description | |
 | `weather.mainly_clear` | Mostly clear | Малохмарно | weather description | |
 | `weather.partly` | Partly cloudy | Мінлива хмарність | weather description | |
@@ -223,7 +232,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `weather.snowsh_h` | Heavy snow showers | Сильний зливовий сніг | weather description | |
 | `weather.thunder` | Thunderstorm | Гроза | weather description | |
 | `weather.thunder_hail` | Thunderstorm with hail | Гроза з градом | weather description | |
-| `weather.mixed` | Rain and snow |  | weather description | |
+| `weather.mixed` | Rain and snow | Дощ зі снігом | weather description | |
 | `wind_dirs` | N | Пн | wind direction | |
 | `wind_dirs` | NE | Пн-С | wind direction | |
 | `wind_dirs` | E | С | wind direction | |

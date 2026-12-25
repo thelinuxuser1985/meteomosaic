@@ -37,12 +37,21 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_h` | {n} h ago | {n} sa önce | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} gün önce | {n} is replaced by a number — keep it | |
 | `settings` | Widget settings… | Widget ayarları… |  | |
-| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} yanıt vermiyor. Sonraki deneme: {time} sonrası. |  | |
+| `next_at` | Next attempt after {time}. | Sonraki deneme: {time} sonrası. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
+| `err_offline` | No internet connection. The widget will refresh when it is back. | İnternet bağlantısı yok. Bağlantı gelince widget kendisi güncellenecek. |  | |
+| `err_timeout` | {site} did not answer in time. | {site} zamanında yanıt vermedi. |  | |
+| `err_connect` | Could not connect to {site}. | {site} ile bağlantı kurulamadı. |  | |
+| `err_cert` | Could not verify the certificate of {site}: check the date and time on this computer. | {site} sertifikası doğrulanamadı: bilgisayarın tarih ve saatini denetleyin. |  | |
+| `err_busy` | {site} asks to wait: too many requests. | {site} beklemenizi istiyor: çok fazla istek. |  | |
+| `err_denied` | {site} denied access ({code}). | {site} erişimi reddetti ({code}). |  | |
+| `err_http` | {site} answered with an error ({code}). | {site} hata döndürdü ({code}). | {site} is e.g. rp5, {code} is e.g. 503 — keep them | |
+| `err_parse` | Could not read the answer from {site}: the site may have changed and the widget may need an update. | {site} yanıtı okunamadı: site değişmiş ve widget’ın güncellenmesi gerekiyor olabilir. |  | |
+| `err_script` | Error in the widget itself: {e} | Widget’ın kendisinde hata: {e} | {e} is replaced by a technical message in English — keep it | |
 | `fresh` | Data is up to date | Veriler güncel |  | |
 | `refresh` | Refresh now | Şimdi güncelle | tooltip of the refresh button | |
 | `updating` | Updating… | Güncelleniyor… |  | |
 | `nodata` | No data yet | Henüz veri yok |  | |
-| `nodata_hint` | Press “Refresh” or wait a minute |  |  | |
+| `nodata_hint` | Press “Refresh” or wait a minute | “Şimdi güncelle” düğmesine basın veya bir dakika bekleyin |  | |
 | `stale` | Could not refresh, showing saved data ({age}) | Güncellenemedi, kayıtlı veriler gösteriliyor ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Şehir değiştirilmedi | error message | |
 | `c_city` | City: | Şehir: | settings: dropdown label | |
@@ -51,7 +60,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_checking` | Checking… | Denetleniyor… |  | |
 | `c_found` | Found | Bulundu |  | |
 | `c_unsuitable` | Not suitable | Uygun değil |  | |
-| `c_cant` | Could not check |  |  | |
+| `c_cant` | Could not check | Denetlenemedi |  | |
 | `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | rp5’teki dünyanın herhangi bir şehri olur: “Ülkeye göre seç…” ile seçin. Bulamadınız mı? Şehri tarayıcıda rp5’te arayın (aramaları yalnızca orada çalışır), sayfasını açın ve adresi buraya yapıştırın. Sayfa numarası da olur. | settings: help text under the city selector | |
 | `b_browse` | Choose by country… | Ülkeye göre seç… | button | |
 | `b_country` | — country — | — ülke — |  | |
@@ -78,11 +87,11 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_pshow_icon` | Icon only | Yalnızca simge |  | |
 | `c_font_manual` | Manual | Elle |  | |
 | `c_font_choose` | Choose font… | Yazı tipi seç… |  | |
-| `c_wfont_sys` | System |  |  | |
-| `c_wfont` | Font in the window: |  |  | |
-| `c_pfont` | Font in the panel: |  |  | |
-| `dry` | dry |  |  | |
-| `wet` | wet |  |  | |
+| `c_wfont_sys` | System | Sistem |  | |
+| `c_wfont` | Font in the window: | Penceredeki yazı tipi: |  | |
+| `c_pfont` | Font in the panel: | Paneldeki yazı tipi: |  | |
+| `dry` | dry | kuru |  | |
+| `wet` | wet | yağışlı |  | |
 | `c_dim_tr` | Dimmed transparency: | Soluk modda saydamlık: |  | |
 | `c_dim_sat` | Color fade: | Renk solması: |  | |
 | `c_dim_hover` | Dimmed unless the pointer is over it | İşaretçi üzerine gelene kadar soluk |  | |
@@ -134,7 +143,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_om_now` | Selected | Seçili |  | |
 | `src_om` | Source: Open-Meteo | Kaynak: Open-Meteo |  | |
 | `om_fb` | Show Open-Meteo weather | Open-Meteo hava durumunu göster |  | |
-| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 yanıt vermiyor. Open-Meteo’ya geçebilirsiniz: şehrin koordinatları (~1 km’ye yuvarlanmış) api.open-meteo.com adresine gönderilir. |  | |
+| `om_fb_note` | You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | Open-Meteo’ya geçebilirsiniz: şehrin koordinatları (~1 km’ye yuvarlanmış) api.open-meteo.com adresine gönderilir. |  | |
 | `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | Doğruluk kontrolü yalnızca rp5 kaynağıyla çalışır: Open-Meteo’nun karşılaştırma için hava istasyonu yoktur. |  | |
 | `al_src_fc` | rp5 forecast | rp5 tahmini |  | |
 | `c_alerts` | Alerts | Uyarılar | settings: side menu item (short) | |
@@ -176,29 +185,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_kn` | knots | knot |  | |
 | `u_bft` | Beaufort | Beaufort | wind unit: Beaufort scale | |
 | `u_mmhg` | mmHg | mmHg |  | |
-| `u_mmhg_s` | mmHg |  |  | |
+| `u_mmhg_s` | mm | mm |  | |
 | `u_hpa` | hPa | hPa |  | |
 | `u_inhg` | inHg | inHg |  | |
-| `hint_t` | Tomorrow {a}…{b}, {p} |  | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
-| `hint_t1` | Tomorrow {a}, {p} |  | the same when the lowest and highest temperature are equal | |
-| `hint_dry` | no precipitation |  | inserted into hint_t, lower case | |
-| `hint_maybe` | precipitation possible |  | inserted into hint_t, lower case | |
-| `hint_rain` | Rain |  | inserted as {p} into hint_doubt | |
-| `hint_snow` | Snow |  | inserted as {p} into hint_doubt | |
-| `hint_mixed` | Precipitation |  | rain and snow; inserted as {p} into hint_doubt | |
-| `hint_ok` | Forecasts agree, you can rely on this |  | tooltip of the forecast card | |
-| `hint_doubt` | {p} uncertain: forecasts differ |  | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
-| `hint_most` | Precipitation likely: most forecasts expect it |  | tooltip of the forecast card | |
-| `hint_wet` | Precipitation possible: forecasts differ |  | tooltip of the forecast card | |
-| `hint_acc` | Temperature: off by about {e} |  | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
-| `hint_acc_pr` | Precipitation: right on {n} of {m} days |  | tooltip, next line; {n} of {m} = numbers of days | |
-| `fog_tip` | Station reading at {t}: visibility {v} km |  | tooltip of “Fog” (current weather) | |
-| `fog_fc` | rp5 forecast: {d} |  | tooltip, next line; {d} = sky description from the forecast | |
-| `nat_range` | {a}…{b} |  | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
-| `c_nat` | National weather service |  | settings, section title | |
-| `c_nat_on` | Show tomorrow’s forecast from {s} |  | settings checkbox; {s} = name of the site, e.g. meteo.md | |
-| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. |  | settings; {p} = name of the district | |
-| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. |  | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `hint_t` | Tomorrow {a}…{b}, {p} | Yarın {a}…{b}, {p} | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
+| `hint_t1` | Tomorrow {a}, {p} | Yarın {a}, {p} | the same when the lowest and highest temperature are equal | |
+| `hint_dry` | no precipitation | yağış yok | inserted into hint_t, lower case | |
+| `hint_maybe` | precipitation possible | yağış olabilir | inserted into hint_t, lower case | |
+| `hint_rain` | Rain | Yağmur | inserted as {p} into hint_doubt | |
+| `hint_snow` | Snow | Kar | inserted as {p} into hint_doubt | |
+| `hint_mixed` | Precipitation | Yağış | rain and snow; inserted as {p} into hint_doubt | |
+| `hint_ok` | Forecasts agree, you can rely on this | Tahminler uyuşuyor, güvenebilirsiniz | tooltip of the forecast card | |
+| `hint_doubt` | {p} uncertain: forecasts differ | {p} belirsiz: tahminler farklı | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
+| `hint_most` | Precipitation likely: most forecasts expect it | Yağış olası: tahminlerin çoğu bunu bekliyor | tooltip of the forecast card | |
+| `hint_wet` | Precipitation possible: forecasts differ | Yağış olabilir: tahminler farklı | tooltip of the forecast card | |
+| `hint_acc` | Temperature: off by about {e} | Sıcaklık: hata yaklaşık {e} | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
+| `hint_acc_pr` | Precipitation: right on {n} of {m} days | Yağış: {m} günün {n} gününde doğru | tooltip, next line; {n} of {m} = numbers of days | |
+| `fog_tip` | Station reading at {t}: visibility {v} km | İstasyon ölçümü, {t}: görüş mesafesi {v} km | tooltip of “Fog” (current weather) | |
+| `fog_fc` | rp5 forecast: {d} | rp5 tahmini: {d} | tooltip, next line; {d} = sky description from the forecast | |
+| `nat_range` | {a}…{b} | {a}…{b} | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
+| `c_nat` | National weather service | Ulusal meteoroloji servisi | settings, section title | |
+| `c_nat_on` | Show tomorrow’s forecast from {s} | Yarının tahminini {s} sitesinden göster | settings checkbox; {s} = name of the site, e.g. meteo.md | |
+| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | İlçe: {p}. Sayfa günde iki kez yüklenir; şehriniz gönderilmez. | settings; {p} = name of the district | |
+| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Widget için Python 3 gerekli: python3 paketini kurun ve Plasma’yı yeniden başlatın. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Açık | weather description | |
 | `weather.mainly_clear` | Mostly clear | Çoğunlukla açık | weather description | |
 | `weather.partly` | Partly cloudy | Parçalı bulutlu | weather description | |
@@ -223,7 +232,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `weather.snowsh_h` | Heavy snow showers | Yoğun kar sağanağı | weather description | |
 | `weather.thunder` | Thunderstorm | Gök gürültülü fırtına | weather description | |
 | `weather.thunder_hail` | Thunderstorm with hail | Dolulu gök gürültülü fırtına | weather description | |
-| `weather.mixed` | Rain and snow |  | weather description | |
+| `weather.mixed` | Rain and snow | Karla karışık yağmur | weather description | |
 | `wind_dirs` | N | K | wind direction | |
 | `wind_dirs` | NE | KD | wind direction | |
 | `wind_dirs` | E | D | wind direction | |

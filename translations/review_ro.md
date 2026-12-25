@@ -37,12 +37,21 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_h` | {n} h ago | acum {n} h | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | acum {n} zile | {n} is replaced by a number — keep it | |
 | `settings` | Widget settings… | Setările widgetului… |  | |
-| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} nu răspunde. Următoarea încercare după {time}. |  | |
+| `next_at` | Next attempt after {time}. | Următoarea încercare după {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
+| `err_offline` | No internet connection. The widget will refresh when it is back. | Nu există conexiune la internet. Widgetul se va actualiza când aceasta revine. |  | |
+| `err_timeout` | {site} did not answer in time. | {site} nu a răspuns la timp. |  | |
+| `err_connect` | Could not connect to {site}. | Nu s-a putut stabili conexiunea cu {site}. |  | |
+| `err_cert` | Could not verify the certificate of {site}: check the date and time on this computer. | Nu s-a putut verifica certificatul {site}: verificați data și ora calculatorului. |  | |
+| `err_busy` | {site} asks to wait: too many requests. | {site} cere să așteptați: prea multe cereri. |  | |
+| `err_denied` | {site} denied access ({code}). | {site} a refuzat accesul ({code}). |  | |
+| `err_http` | {site} answered with an error ({code}). | {site} a răspuns cu o eroare ({code}). | {site} is e.g. rp5, {code} is e.g. 503 — keep them | |
+| `err_parse` | Could not read the answer from {site}: the site may have changed and the widget may need an update. | Nu s-a putut citi răspunsul de la {site}: poate că site-ul s-a schimbat și widgetul are nevoie de o actualizare. |  | |
+| `err_script` | Error in the widget itself: {e} | Eroare în widget: {e} | {e} is replaced by a technical message in English — keep it | |
 | `fresh` | Data is up to date | Datele sunt actuale |  | |
 | `refresh` | Refresh now | Actualizează acum | tooltip of the refresh button | |
 | `updating` | Updating… | Se actualizează… |  | |
 | `nodata` | No data yet | Încă nu sunt date |  | |
-| `nodata_hint` | Press “Refresh” or wait a minute |  |  | |
+| `nodata_hint` | Press “Refresh” or wait a minute | Apăsați „Actualizează acum” sau așteptați un minut |  | |
 | `stale` | Could not refresh, showing saved data ({age}) | Nu s-a putut actualiza, se afișează datele salvate ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Orașul nu a fost schimbat | error message | |
 | `c_city` | City: | Oraș: | settings: dropdown label | |
@@ -51,7 +60,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_checking` | Checking… | Se verifică… |  | |
 | `c_found` | Found | Găsit |  | |
 | `c_unsuitable` | Not suitable | Nu se potrivește |  | |
-| `c_cant` | Could not check |  |  | |
+| `c_cant` | Could not check | Nu s-a putut verifica |  | |
 | `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Merge orice oraș din lume de pe rp5: alegeți-l cu butonul „Alege după țară…”. Nu l-ați găsit? Căutați-l pe rp5 în browser (căutarea lor funcționează doar acolo), deschideți pagina orașului și lipiți aici adresa. Merge și doar numărul paginii. | settings: help text under the city selector | |
 | `b_browse` | Choose by country… | Alege după țară… | button | |
 | `b_country` | — country — | — țară — |  | |
@@ -78,11 +87,11 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_pshow_icon` | Icon only | Doar pictograma |  | |
 | `c_font_manual` | Manual | Manual |  | |
 | `c_font_choose` | Choose font… | Alege fontul… |  | |
-| `c_wfont_sys` | System |  |  | |
-| `c_wfont` | Font in the window: |  |  | |
-| `c_pfont` | Font in the panel: |  |  | |
-| `dry` | dry |  |  | |
-| `wet` | wet |  |  | |
+| `c_wfont_sys` | System | De sistem |  | |
+| `c_wfont` | Font in the window: | Font în fereastră: |  | |
+| `c_pfont` | Font in the panel: | Font în panou: |  | |
+| `dry` | dry | uscat |  | |
+| `wet` | wet | precip. |  | |
 | `c_dim_tr` | Dimmed transparency: | Transparență în modul estompat: |  | |
 | `c_dim_sat` | Color fade: | Estomparea culorilor: |  | |
 | `c_dim_hover` | Dimmed unless the pointer is over it | Estompat până treci cu cursorul peste el |  | |
@@ -134,7 +143,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_om_now` | Selected | Selectat |  | |
 | `src_om` | Source: Open-Meteo | Sursa: Open-Meteo |  | |
 | `om_fb` | Show Open-Meteo weather | Arată vremea Open-Meteo |  | |
-| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 nu răspunde. Puteți trece la Open-Meteo: coordonatele orașului (rotunjite la ~1 km) vor fi trimise către api.open-meteo.com. |  | |
+| `om_fb_note` | You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | Puteți trece la Open-Meteo: coordonatele orașului (rotunjite la ~1 km) vor fi trimise către api.open-meteo.com. |  | |
 | `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | Verificarea preciziei funcționează doar cu sursa rp5: Open-Meteo nu are o stație meteo pentru comparație. |  | |
 | `al_src_fc` | rp5 forecast | prognoza rp5 |  | |
 | `c_alerts` | Alerts | Alerte | settings: side menu item (short) | |
@@ -176,29 +185,29 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `u_kn` | knots | noduri |  | |
 | `u_bft` | Beaufort | Beaufort | wind unit: Beaufort scale | |
 | `u_mmhg` | mmHg | mmHg |  | |
-| `u_mmhg_s` | mmHg |  |  | |
+| `u_mmhg_s` | mm | mm |  | |
 | `u_hpa` | hPa | hPa |  | |
 | `u_inhg` | inHg | inHg |  | |
-| `hint_t` | Tomorrow {a}…{b}, {p} |  | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
-| `hint_t1` | Tomorrow {a}, {p} |  | the same when the lowest and highest temperature are equal | |
-| `hint_dry` | no precipitation |  | inserted into hint_t, lower case | |
-| `hint_maybe` | precipitation possible |  | inserted into hint_t, lower case | |
-| `hint_rain` | Rain |  | inserted as {p} into hint_doubt | |
-| `hint_snow` | Snow |  | inserted as {p} into hint_doubt | |
-| `hint_mixed` | Precipitation |  | rain and snow; inserted as {p} into hint_doubt | |
-| `hint_ok` | Forecasts agree, you can rely on this |  | tooltip of the forecast card | |
-| `hint_doubt` | {p} uncertain: forecasts differ |  | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
-| `hint_most` | Precipitation likely: most forecasts expect it |  | tooltip of the forecast card | |
-| `hint_wet` | Precipitation possible: forecasts differ |  | tooltip of the forecast card | |
-| `hint_acc` | Temperature: off by about {e} |  | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
-| `hint_acc_pr` | Precipitation: right on {n} of {m} days |  | tooltip, next line; {n} of {m} = numbers of days | |
-| `fog_tip` | Station reading at {t}: visibility {v} km |  | tooltip of “Fog” (current weather) | |
-| `fog_fc` | rp5 forecast: {d} |  | tooltip, next line; {d} = sky description from the forecast | |
-| `nat_range` | {a}…{b} |  | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
-| `c_nat` | National weather service |  | settings, section title | |
-| `c_nat_on` | Show tomorrow’s forecast from {s} |  | settings checkbox; {s} = name of the site, e.g. meteo.md | |
-| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. |  | settings; {p} = name of the district | |
-| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. |  | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `hint_t` | Tomorrow {a}…{b}, {p} | Mâine {a}…{b}, {p} | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
+| `hint_t1` | Tomorrow {a}, {p} | Mâine {a}, {p} | the same when the lowest and highest temperature are equal | |
+| `hint_dry` | no precipitation | fără precipitații | inserted into hint_t, lower case | |
+| `hint_maybe` | precipitation possible | precipitații posibile | inserted into hint_t, lower case | |
+| `hint_rain` | Rain | Ploaie | inserted as {p} into hint_doubt | |
+| `hint_snow` | Snow | Ninsoare | inserted as {p} into hint_doubt | |
+| `hint_mixed` | Precipitation | Precipitații | rain and snow; inserted as {p} into hint_doubt | |
+| `hint_ok` | Forecasts agree, you can rely on this | Prognozele coincid, vă puteți baza pe ele | tooltip of the forecast card | |
+| `hint_doubt` | {p} uncertain: forecasts differ | {p} – incert: prognozele diferă | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
+| `hint_most` | Precipitation likely: most forecasts expect it | Precipitații probabile: așa indică majoritatea prognozelor | tooltip of the forecast card | |
+| `hint_wet` | Precipitation possible: forecasts differ | Precipitații posibile: prognozele diferă | tooltip of the forecast card | |
+| `hint_acc` | Temperature: off by about {e} | Temperatură: eroare de circa {e} | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
+| `hint_acc_pr` | Precipitation: right on {n} of {m} days | Precipitații: prognoză corectă în {n} din {m} zile | tooltip, next line; {n} of {m} = numbers of days | |
+| `fog_tip` | Station reading at {t}: visibility {v} km | Măsurătoarea stației la {t}: vizibilitate {v} km | tooltip of “Fog” (current weather) | |
+| `fog_fc` | rp5 forecast: {d} | Prognoza rp5: {d} | tooltip, next line; {d} = sky description from the forecast | |
+| `nat_range` | {a}…{b} | {a}…{b} | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
+| `c_nat` | National weather service | Serviciul meteorologic național | settings, section title | |
+| `c_nat_on` | Show tomorrow’s forecast from {s} | Afișează prognoza pentru mâine de la {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
+| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Raionul: {p}. Pagina se încarcă de două ori pe zi; orașul dvs. nu este transmis. | settings; {p} = name of the district | |
+| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Widgetul are nevoie de Python 3: instalați pachetul python3 și reporniți Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Senin | weather description | |
 | `weather.mainly_clear` | Mostly clear | Predominant senin | weather description | |
 | `weather.partly` | Partly cloudy | Parțial noros | weather description | |
@@ -223,7 +232,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `weather.snowsh_h` | Heavy snow showers | Averse puternice de ninsoare | weather description | |
 | `weather.thunder` | Thunderstorm | Oraj | weather description | |
 | `weather.thunder_hail` | Thunderstorm with hail | Oraj cu grindină | weather description | |
-| `weather.mixed` | Rain and snow |  | weather description | |
+| `weather.mixed` | Rain and snow | Lapoviță | weather description | |
 | `wind_dirs` | N | N | wind direction | |
 | `wind_dirs` | NE | NE | wind direction | |
 | `wind_dirs` | E | E | wind direction | |

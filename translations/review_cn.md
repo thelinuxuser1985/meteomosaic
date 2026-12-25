@@ -37,12 +37,21 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `ago_h` | {n} h ago | {n} 小时前 | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} 天前 | {n} is replaced by a number — keep it | |
 | `settings` | Widget settings… | 小部件设置… |  | |
-| `retry_at` | {site} is not responding. Next attempt after {time}. | {site} 无响应。将在 {time} 后重试。 |  | |
+| `next_at` | Next attempt after {time}. | 将在 {time} 后重试。 | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
+| `err_offline` | No internet connection. The widget will refresh when it is back. | 没有网络连接。恢复连接后小组件会自动刷新。 |  | |
+| `err_timeout` | {site} did not answer in time. | {site} 未及时响应。 |  | |
+| `err_connect` | Could not connect to {site}. | 无法连接到 {site}。 |  | |
+| `err_cert` | Could not verify the certificate of {site}: check the date and time on this computer. | 无法验证 {site} 的证书：请检查此电脑的日期和时间。 |  | |
+| `err_busy` | {site} asks to wait: too many requests. | {site} 要求等待：请求过多。 |  | |
+| `err_denied` | {site} denied access ({code}). | {site} 拒绝访问（{code}）。 |  | |
+| `err_http` | {site} answered with an error ({code}). | {site} 返回错误（{code}）。 | {site} is e.g. rp5, {code} is e.g. 503 — keep them | |
+| `err_parse` | Could not read the answer from {site}: the site may have changed and the widget may need an update. | 无法解析 {site} 的响应：网站可能已更改，小组件可能需要更新。 |  | |
+| `err_script` | Error in the widget itself: {e} | 小组件自身出错：{e} | {e} is replaced by a technical message in English — keep it | |
 | `fresh` | Data is up to date | 数据已是最新 |  | |
 | `refresh` | Refresh now | 立即刷新 | tooltip of the refresh button | |
 | `updating` | Updating… | 正在更新… |  | |
 | `nodata` | No data yet | 暂无数据 |  | |
-| `nodata_hint` | Press “Refresh” or wait a minute |  |  | |
+| `nodata_hint` | Press “Refresh” or wait a minute | 请点击“立即刷新”或稍等一分钟 |  | |
 | `stale` | Could not refresh, showing saved data ({age}) | 无法更新，显示已保存的数据（{age}） | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | 城市未更改 | error message | |
 | `c_city` | City: | 城市： | settings: dropdown label | |
@@ -51,7 +60,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_checking` | Checking… | 正在检查… |  | |
 | `c_found` | Found | 已找到 |  | |
 | `c_unsuitable` | Not suitable | 不适用 |  | |
-| `c_cant` | Could not check |  |  | |
+| `c_cant` | Could not check | 无法检查 |  | |
 | `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | rp5 上全球任何城市都可以：点击“按国家选择…”选取。没找到？请在浏览器中到 rp5 查找（该站搜索仅在浏览器中可用），打开城市页面并把网址粘贴到这里。页面编号也可以。 | settings: help text under the city selector | |
 | `b_browse` | Choose by country… | 按国家选择… | button | |
 | `b_country` | — country — | — 国家 — |  | |
@@ -78,11 +87,11 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_pshow_icon` | Icon only | 仅图标 |  | |
 | `c_font_manual` | Manual | 手动 |  | |
 | `c_font_choose` | Choose font… | 选择字体… |  | |
-| `c_wfont_sys` | System |  |  | |
-| `c_wfont` | Font in the window: |  |  | |
-| `c_pfont` | Font in the panel: |  |  | |
-| `dry` | dry |  |  | |
-| `wet` | wet |  |  | |
+| `c_wfont_sys` | System | 系统 |  | |
+| `c_wfont` | Font in the window: | 窗口字体： |  | |
+| `c_pfont` | Font in the panel: | 面板字体： |  | |
+| `dry` | dry | 无降水 |  | |
+| `wet` | wet | 有降水 |  | |
 | `c_dim_tr` | Dimmed transparency: | 变暗时的透明度： |  | |
 | `c_dim_sat` | Color fade: | 褪色程度： |  | |
 | `c_dim_hover` | Dimmed unless the pointer is over it | 鼠标悬停前保持变暗 |  | |
@@ -134,7 +143,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_om_now` | Selected | 已选择 |  | |
 | `src_om` | Source: Open-Meteo | 来源：Open-Meteo |  | |
 | `om_fb` | Show Open-Meteo weather | 显示 Open-Meteo 天气 |  | |
-| `om_fb_note` | rp5 does not respond. You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | rp5 无响应。可以切换到 Open-Meteo：城市坐标（精确到约 1 公里）将发送到 api.open-meteo.com。 |  | |
+| `om_fb_note` | You can switch to Open-Meteo: your city’s coordinates (rounded to ~1 km) will be sent to api.open-meteo.com. | 可以切换到 Open-Meteo：城市坐标（精确到约 1 公里）将发送到 api.open-meteo.com。 |  | |
 | `v_om_na` | Accuracy check works only with the rp5 source: Open-Meteo has no weather station to compare with. | 准确性检查仅适用于 rp5 来源：Open-Meteo 没有可供比较的气象站。 |  | |
 | `al_src_fc` | rp5 forecast | rp5 预报 |  | |
 | `c_alerts` | Alerts | 预警 | settings: side menu item (short) | |
@@ -171,34 +180,34 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `loc_by_ip` | By IP: {p} | 按 IP：{p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | 在 rp5 上未找到“{n}”（按 IP），显示所选城市 | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | 米/秒 |  | |
-| `u_kmh` | km/h | 公里/时 |  | |
+| `u_kmh` | km/h | km/h |  | |
 | `u_mph` | mph | 英里/时 |  | |
 | `u_kn` | knots | 节 |  | |
 | `u_bft` | Beaufort | 蒲福风级 | wind unit: Beaufort scale | |
 | `u_mmhg` | mmHg | 毫米汞柱 |  | |
-| `u_mmhg_s` | mmHg |  |  | |
+| `u_mmhg_s` | mm | 毫米 |  | |
 | `u_hpa` | hPa | 百帕 |  | |
 | `u_inhg` | inHg | 英寸汞柱 |  | |
-| `hint_t` | Tomorrow {a}…{b}, {p} |  | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
-| `hint_t1` | Tomorrow {a}, {p} |  | the same when the lowest and highest temperature are equal | |
-| `hint_dry` | no precipitation |  | inserted into hint_t, lower case | |
-| `hint_maybe` | precipitation possible |  | inserted into hint_t, lower case | |
-| `hint_rain` | Rain |  | inserted as {p} into hint_doubt | |
-| `hint_snow` | Snow |  | inserted as {p} into hint_doubt | |
-| `hint_mixed` | Precipitation |  | rain and snow; inserted as {p} into hint_doubt | |
-| `hint_ok` | Forecasts agree, you can rely on this |  | tooltip of the forecast card | |
-| `hint_doubt` | {p} uncertain: forecasts differ |  | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
-| `hint_most` | Precipitation likely: most forecasts expect it |  | tooltip of the forecast card | |
-| `hint_wet` | Precipitation possible: forecasts differ |  | tooltip of the forecast card | |
-| `hint_acc` | Temperature: off by about {e} |  | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
-| `hint_acc_pr` | Precipitation: right on {n} of {m} days |  | tooltip, next line; {n} of {m} = numbers of days | |
-| `fog_tip` | Station reading at {t}: visibility {v} km |  | tooltip of “Fog” (current weather) | |
-| `fog_fc` | rp5 forecast: {d} |  | tooltip, next line; {d} = sky description from the forecast | |
-| `nat_range` | {a}…{b} |  | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
-| `c_nat` | National weather service |  | settings, section title | |
-| `c_nat_on` | Show tomorrow’s forecast from {s} |  | settings checkbox; {s} = name of the site, e.g. meteo.md | |
-| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. |  | settings; {p} = name of the district | |
-| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. |  | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `hint_t` | Tomorrow {a}…{b}, {p} | 明天 {a}…{b}，{p} | forecast card: {a}, {b} = temperatures, {p} = precipitation, e.g. “light rain” or hint_dry | |
+| `hint_t1` | Tomorrow {a}, {p} | 明天 {a}，{p} | the same when the lowest and highest temperature are equal | |
+| `hint_dry` | no precipitation | 无降水 | inserted into hint_t, lower case | |
+| `hint_maybe` | precipitation possible | 可能有降水 | inserted into hint_t, lower case | |
+| `hint_rain` | Rain | 雨 | inserted as {p} into hint_doubt | |
+| `hint_snow` | Snow | 雪 | inserted as {p} into hint_doubt | |
+| `hint_mixed` | Precipitation | 降水 | rain and snow; inserted as {p} into hint_doubt | |
+| `hint_ok` | Forecasts agree, you can rely on this | 各预报一致，可以信赖 | tooltip of the forecast card | |
+| `hint_doubt` | {p} uncertain: forecasts differ | {p}不确定：各预报不一致 | tooltip; {p} = hint_rain, hint_snow or hint_mixed | |
+| `hint_most` | Precipitation likely: most forecasts expect it | 很可能有降水：多数预报如此 | tooltip of the forecast card | |
+| `hint_wet` | Precipitation possible: forecasts differ | 可能有降水：各预报不一致 | tooltip of the forecast card | |
+| `hint_acc` | Temperature: off by about {e} | 气温：误差约 {e} | tooltip of the forecast card: rp5 accuracy over the last 30 days | |
+| `hint_acc_pr` | Precipitation: right on {n} of {m} days | 降水：{m} 天中有 {n} 天预报正确 | tooltip, next line; {n} of {m} = numbers of days | |
+| `fog_tip` | Station reading at {t}: visibility {v} km | 气象站 {t} 观测：能见度 {v} 公里 | tooltip of “Fog” (current weather) | |
+| `fog_fc` | rp5 forecast: {d} | rp5 预报：{d} | tooltip, next line; {d} = sky description from the forecast | |
+| `nat_range` | {a}…{b} | {a}…{b} | forecast card, second line: temperatures for tomorrow from the national weather service, after the name of its site | |
+| `c_nat` | National weather service | 国家气象部门 | settings, section title | |
+| `c_nat_on` | Show tomorrow’s forecast from {s} | 显示 {s} 的明天预报 | settings checkbox; {s} = name of the site, e.g. meteo.md | |
+| `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | 地区：{p}。页面每天加载两次；不会发送您的城市。 | settings; {p} = name of the district | |
+| `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | 小组件需要 Python 3：请安装 python3 软件包并重启 Plasma。 | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | 晴 | weather description | |
 | `weather.mainly_clear` | Mostly clear | 大部晴朗 | weather description | |
 | `weather.partly` | Partly cloudy | 局部多云 | weather description | |
@@ -223,7 +232,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `weather.snowsh_h` | Heavy snow showers | 强阵雪 | weather description | |
 | `weather.thunder` | Thunderstorm | 雷暴 | weather description | |
 | `weather.thunder_hail` | Thunderstorm with hail | 雷暴伴有冰雹 | weather description | |
-| `weather.mixed` | Rain and snow |  | weather description | |
+| `weather.mixed` | Rain and snow | 雨夹雪 | weather description | |
 | `wind_dirs` | N | 北 | wind direction | |
 | `wind_dirs` | NE | 东北 | wind direction | |
 | `wind_dirs` | E | 东 | wind direction | |

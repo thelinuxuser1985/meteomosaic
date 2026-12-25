@@ -1313,6 +1313,11 @@ PlasmoidItem {
                    : []
             readonly property real tLo: shown.length ? Math.min.apply(null, shown.map(function (d) { return d.tmin })) : 0
             readonly property real tHi: shown.length ? Math.max.apply(null, shown.map(function (d) { return d.tmax })) : 1
+            // wind column: fits a two-digit speed with the translated unit ("88 km/h"); Beaufort names are too long and get elided
+            readonly property real windW: Math.max(Kirigami.Units.gridUnit * 4, root.units.wind === "bft" ? 0
+                : Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing + Math.ceil(windMetrics.advanceWidth("88 " + root.tr("u_" + root.units.wind))) + 2)
+            WText { id: windFont; visible: false; font.pointSize: Kirigami.Theme.defaultFont.pointSize }
+            FontMetrics { id: windMetrics; font: windFont.font }
             // colour by temperature (°C): frost blue, near zero light blue, warm green/yellow, heat orange/red
             function tempColor(t) {
                 var st = [[-15, 0.62], [0, 0.56], [8, 0.40], [15, 0.17], [25, 0.08], [35, 0.0]]
@@ -1375,7 +1380,7 @@ PlasmoidItem {
                 RowLayout {
                     id: dayWind
                     readonly property bool calm: S.isCalm(modelData.wind_max, modelData.wind_dir, modelData.wind_deg)
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
+                    Layout.preferredWidth: daysView.windW
                     Layout.minimumWidth: Layout.preferredWidth
                     Layout.maximumWidth: Layout.preferredWidth
                     spacing: Kirigami.Units.smallSpacing
