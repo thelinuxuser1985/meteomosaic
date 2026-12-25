@@ -33,7 +33,7 @@ rp5, Open-Meteo or meteo.md. It works for places all over the world; for Moldova
 * **Several sources in one window**: what one site doesn't show is filled in from another, and the source is named. The forecast and the
   amount of precipitation come from rp5, the chance of precipitation from Open-Meteo, and in Moldova tomorrow's official forecast from
   meteo.md. Hover an hour, a day or the cloud in the top card to see it. Everything beyond rp5 is optional and off by default.
-* Hourly strip for the next 24 hours (scroll with the mouse wheel); Arabic is shown right-to-left.
+* Hourly strip for the next 24 hours with precipitation bars (mm, snow in cm; hidden when dry; scroll with the mouse wheel); Arabic is shown right-to-left.
 * **Alerts** (each source can be switched off in the settings): official weather warnings of your country
   (MeteoAlarm in Europe, other countries via the WMO Alert Hub catalog), earthquakes near you (USGS: M4.0+ within 300 km,
   M6.0+ within 1000 km), and sharp changes found in the rp5 forecast (strong wind, big temperature swing, heat, frost,

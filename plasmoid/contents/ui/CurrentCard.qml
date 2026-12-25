@@ -127,13 +127,16 @@ Rectangle {
                     tip: card.line("pressure", S.pressure(card.cur.pressure, card.units.press, card.lang))
                     PressureGauge { anchors.fill: parent; mmhg: typeof card.cur.pressure === "number" ? card.cur.pressure : 760 }
                 }
-                // precipitation: the type is written under the temperature and in the tooltip
+                // precipitation: amount per hour; the type is written under the temperature and in the tooltip
                 DetailTile {
+                    id: rainTile
                     colW: 4.2
-                    value: card.cur.phenomena ? card.tr("wet") : card.tr("dry")
+                    readonly property real amount: card.cur.phenomena && card.hour && card.hour.precip && card.hour.amount || 0
+                    value: !card.cur.phenomena ? card.tr("dry") : amount > 0
+                        ? S.precipShort(amount, card.hour.amount_unit, card.units.temp, card.lang) : card.tr("wet")
                     tip: S.precipTip(card.cur.phenomena || "", card.hour, card.units.temp, card.lang, card.src.chance ? "" : "Open-Meteo")
                          + (card.nationalToday ? "\n" + card.nationalToday : "")
-                    PrecipCloud { anchors.fill: parent; wet: !!card.cur.phenomena }
+                    PrecipCloud { anchors.fill: parent; wet: !!card.cur.phenomena; drops: S.precipLevel(rainTile.amount) || 3 }
                 }
             }
             // update time and link to the source; details in the tooltips

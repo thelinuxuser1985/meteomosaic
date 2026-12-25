@@ -5,12 +5,14 @@ import org.kde.kirigami as Kirigami
 Canvas {
     id: cloud
     property bool wet: false
+    property int drops: 3  // 1-3, by intensity
     property color fill: Kirigami.Theme.highlightColor
     property color line: Kirigami.Theme.textColor
     width: Kirigami.Units.iconSizes.smallMedium
     height: width
     antialiasing: true
     onWetChanged: requestPaint()
+    onDropsChanged: requestPaint()
     onFillChanged: requestPaint()
     onLineChanged: requestPaint()
     onWidthChanged: requestPaint()
@@ -36,10 +38,11 @@ Canvas {
         c.globalAlpha = 1
         c.strokeStyle = fill
         c.lineWidth = Math.max(1.5, w * 0.09)
-        for (var i = 0; i < 3; i++) {
+        for (var i = 0; i < drops; i++) {
+            var x = 0.52 + (i - (drops - 1) / 2) * 0.22
             c.beginPath()
-            c.moveTo(w * (0.3 + i * 0.22), w * 0.79)
-            c.lineTo(w * (0.25 + i * 0.22), w * 0.94)
+            c.moveTo(w * x, w * 0.79)
+            c.lineTo(w * (x - 0.05), w * 0.94)
             c.stroke()
         }
     }

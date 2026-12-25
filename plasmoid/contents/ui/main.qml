@@ -948,7 +948,7 @@ PlasmoidItem {
             id: hourlyView
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 5.2 + ribbonsHeight
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 5.2 + rainHeight + ribbonsHeight
             visible: root.hasData && count > 0 && Plasmoid.configuration.showHourly
             orientation: ListView.Horizontal
             clip: true
@@ -959,6 +959,10 @@ PlasmoidItem {
             readonly property real cellW: width / (fullRep.adaptive
                 ? Math.max(1, Math.min(count, Math.floor(width / fullRep.hourCellW))) : 8)
             readonly property real ribbonH: Math.ceil(ribbonMetrics.height) + 4
+            // precipitation bars with numbers; the row is hidden when no hour of the strip has any
+            readonly property bool rainy: model.some(function (x) { return !!x.precip && x.amount > 0 })
+            readonly property real barH: Math.round(Kirigami.Units.gridUnit * 1.5)
+            readonly property real rainHeight: rainy ? barH + Math.ceil(ribbonMetrics.height) + 4 : 0
             readonly property real ribbonsHeight: ribbonAlerts.length * (ribbonH + 3)
             // first and last hour cells covered by an alert, -1 if it is outside the strip
             function spanOf(alert) {
@@ -1057,6 +1061,37 @@ PlasmoidItem {
                     Layout.alignment: Qt.AlignHCenter
                     text: S.temp(modelData.temp, root.units.temp)
                     font.bold: true
+                }
+                // precipitation per hour: a bar and the number, a dash when dry; nothing if the amount is unknown
+                Item {
+                    visible: hourlyView.rainy
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: Math.round(hourlyView.cellW * 0.5)
+                    Layout.preferredHeight: hourlyView.barH
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: 1
+                        color: Kirigami.Theme.textColor
+                        opacity: 0.15
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: Math.round(parent.height * S.precipBar(modelData.precip ? modelData.amount : 0))
+                        topLeftRadius: Math.min(3, height)
+                        topRightRadius: topLeftRadius
+                        color: Kirigami.Theme.highlightColor
+                    }
+                }
+                WText {
+                    visible: hourlyView.rainy
+                    textFormat: Text.PlainText
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredHeight: Math.ceil(ribbonMetrics.height)
+                    text: modelData.precip ? S.precipNumber(modelData.amount, modelData.amount_unit, root.units.temp, root.lang) : "–"
+                    opacity: modelData.precip ? 0.85 : 0.35
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
                 }
                 // wind: direction arrow (calm: ring with a dot, no direction: "≋"), details in the tooltip
                 Item {

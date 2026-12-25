@@ -113,14 +113,33 @@ function isCalm(ms, dir, deg) {
     return (ms === null || ms === undefined || ms <= 1) && !!dir && typeof deg !== "number"
 }
 
-// Hourly precipitation: mm (snow in cm), or inches where the temperature is in °F. Empty string without data.
-function precipRate(amount, unit, tempUnit, lang) {
+// Hourly precipitation without a unit: mm (snow in cm), or inches where the temperature is in °F. Empty string without data.
+function precipNumber(amount, unit, tempUnit, lang) {
     if (typeof amount !== "number") return ""
     var inch = tempUnit === "f", v = inch ? amount / (unit === "cm" ? 2.54 : 25.4) : amount
     var digits = inch ? 2 : v >= 10 ? 0 : 1, min = inch ? 0.01 : 0.1
     var s = v > 0 && v < min ? "< " + min : v.toFixed(digits).replace(/\.0$/, "")
     if ((T[lang] || T.en).decimal === ",") s = s.replace(".", ",")
-    return s + " " + tr(lang, inch ? "u_inh" : unit === "cm" ? "u_cmh" : "u_mmh")
+    return s
+}
+function precipRate(amount, unit, tempUnit, lang) {
+    var s = precipNumber(amount, unit, tempUnit, lang)
+    return s && s + " " + tr(lang, tempUnit === "f" ? "u_inh" : unit === "cm" ? "u_cmh" : "u_mmh")
+}
+// the same with a plain length unit, for places too narrow for "per hour"
+function precipShort(amount, unit, tempUnit, lang) {
+    var s = precipNumber(amount, unit, tempUnit, lang)
+    return s && s + " " + tr(lang, tempUnit === "f" ? "u_in" : unit === "cm" ? "u_cm" : "u_mm")
+}
+
+// 1 cm of snow is about 1 mm of water, so rain in mm and snow in cm share the scales below.
+// Bar height, 0-1: a square root keeps light rain visible next to a downpour; full height from 10 per hour.
+function precipBar(amount) {
+    return amount > 0 ? Math.max(0.1, Math.min(1, Math.sqrt(amount / 10))) : 0
+}
+// 1 light, 2 moderate, 3 heavy; 0 without data
+function precipLevel(amount) {
+    return !(amount > 0) ? 0 : amount < 2.5 ? 1 : amount < 7.6 ? 2 : 3
 }
 
 // precipitation tooltip: type, amount and chance (chanceSrc names its origin if it is not the weather source)
