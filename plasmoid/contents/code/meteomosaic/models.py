@@ -5,7 +5,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from .common import (
-    SLEEP_GAP, VERIFY_DIR, VERIFY_LEAD, append_jsonl, prune_jsonl, read_jsonl, read_old, suspended_s,
+    SLEEP_GAP, VERIFY_DIR, VERIFY_LEAD, append_jsonl, from_ts, prune_jsonl, read_jsonl, read_old, suspended_s,
     write_atomic)
 from .net import fetch_raw, is_offline, retry_after, short_error
 
@@ -32,7 +32,7 @@ def _om_round(v):
 
 def parse_models(feed, now):
     """Open-Meteo answer → {src: (points, days)}; points within VERIFY_LEAD, days: tomorrow and the day after.
-    Unix times are converted to the computer's clock, as for rp5 (see record_verify)."""
+    Unix times are converted to the city's clock, as for rp5 (see record_verify)."""
     h, dl = feed.get("hourly") or {}, feed.get("daily") or {}
     offset = feed.get("utc_offset_seconds") or 0
     day1 = (now.date() + timedelta(days=1)).isoformat()
@@ -42,11 +42,11 @@ def parse_models(feed, now):
         temps, prs = h.get("temperature_2m_" + model) or [], h.get("precipitation_" + model) or []
         pts = []
         for i, ts in enumerate(h.get("time") or []):
-            t = datetime.fromtimestamp(ts).astimezone()
+            t = from_ts(ts, now)
             lead = (t - now).total_seconds() / 3600
             if not VERIFY_LEAD[0] <= lead <= VERIFY_LEAD[1] or i >= len(temps) or temps[i] is None:
                 continue
-            pts.append({"d": t.date().isoformat(), "h": t.hour, "temp": _om_round(temps[i]),
+            pts.append({"d": t.date().isoformat(), "h": t.hour, "m": t.minute, "temp": _om_round(temps[i]),
                         "pr": _om_round(prs[i]) if i < len(prs) else None})
         days = []
         tmax, tmin = dl.get("temperature_2m_max_" + model) or [], dl.get("temperature_2m_min_" + model) or []

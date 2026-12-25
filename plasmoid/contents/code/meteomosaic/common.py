@@ -6,7 +6,7 @@ import os
 import re
 import tempfile
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from . import __version__
 
@@ -130,6 +130,29 @@ def parse_time(s):
         return datetime.fromisoformat(str(s)).timestamp()
     except ValueError:
         return None
+
+
+def city_now(now, data):
+    """now in the city's time zone (utc_offset of the weather data); unchanged if it is unknown or the same."""
+    off = (data or {}).get("utc_offset")
+    if not isinstance(off, (int, float)) or now.utcoffset() == timedelta(seconds=off):
+        return now
+    return now.astimezone(timezone(timedelta(seconds=off)))
+
+
+def _computer_clock(now):
+    return datetime.fromtimestamp(now.timestamp()).astimezone().utcoffset() == now.utcoffset()
+
+
+def localize(naive, now):
+    """City time without a zone → aware time, now being in the city's zone (city_now). If the computer has the same
+    offset, its zone is used because it knows about daylight saving changes."""
+    return naive.astimezone() if _computer_clock(now) else naive.replace(tzinfo=now.tzinfo)
+
+
+def from_ts(ts, now):
+    """Unix time → city time, by the same rule."""
+    return datetime.fromtimestamp(ts).astimezone() if _computer_clock(now) else datetime.fromtimestamp(ts, now.tzinfo)
 
 
 def haversine(lat1, lon1, lat2, lon2):

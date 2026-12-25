@@ -5,7 +5,7 @@ import time
 from datetime import datetime, timedelta
 
 from .common import (
-    SLEEP_GAP, VERIFY_DIR, VERIFY_LEAD, ParseError, append_jsonl, prune_jsonl, read_jsonl, num, read_old,
+    SLEEP_GAP, VERIFY_DIR, VERIFY_LEAD, ParseError, append_jsonl, localize, prune_jsonl, read_jsonl, num, read_old,
     suspended_s, write_atomic)
 from .dom import parse_html
 from .langs import page_lang
@@ -66,8 +66,7 @@ def parse_archive(text, city, lang, now):
             continue
         if extra == 2:
             nums = {int(n) for n in re.findall(r"(?<!\d)\d{1,2}(?!\d)", cells[0].get_text(" "))}
-            # the city may be in another time zone: the first date is today, yesterday or tomorrow, the following ones
-            # are earlier
+            # the first date is today, or a day off if the city's time zone is unknown; the following ones are earlier
             tries = [now.date() + timedelta(days=k) for k in (0, -1, 1)] if day is None \
                 else [day - timedelta(days=k) for k in range(1, 8)]
             day = next((d for d in tries if d.day in nums), None)
@@ -79,7 +78,8 @@ def parse_archive(text, city, lang, now):
         temp = num(el.get_text()) if el else None
         if day is None or not m or temp is None:
             continue
-        t = datetime(day.year, day.month, day.day, int(m.group(1)), int(m.group(2) or 0)).astimezone()
+        t = datetime(day.year, day.month, day.day, int(m.group(1)), int(m.group(2) or 0))
+        t = localize(t, now)
         rec = {"city": city, "src": "arch", "t": t.isoformat(timespec="minutes"), "ts": int(t.timestamp()),
                "temp": temp, "lang": lang, "got": now.isoformat(timespec="seconds")}
         for k in ("WW", "W1", "W2"):
@@ -124,7 +124,7 @@ def record_archive(extra, data, now):
 
 def record_verify(extra, data, now):
     """Saves one forecast snapshot a day and every new station observation.
-    Uses the computer's clock, since the city's time zone is not known (see README)."""
+    now is in the city's time zone (city_now), so dates and hours are the city's; "got" keeps the offset."""
     if not extra:
         return
     city = data["city"]
@@ -137,7 +137,7 @@ def record_verify(extra, data, now):
                for x in read_jsonl(fpath)):
         pts = []
         for p in extra["points"]:
-            t = datetime.fromisoformat(p["d"]).replace(hour=p["h"]).astimezone()
+            t = localize(datetime.fromisoformat(p["d"]).replace(hour=p["h"], minute=p.get("m") or 0), now)
             lead = (t - now).total_seconds() / 3600
             if VERIFY_LEAD[0] <= lead <= VERIFY_LEAD[1]:
                 pts.append(p)

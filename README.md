@@ -122,8 +122,7 @@ To build the package: `python3 -I tools/build_package.py` (the file appears in `
 * Alerts for the forecast-based source use fixed thresholds (wind ≥ 15 m/s or gusts ≥ 20 m/s, day-to-day change of the
   mean temperature ≥ 8 °C, ≥ 35 °C, ≤ −20 °C, heavy rain/snow). Official alerts are matched to your city by names, so they
   are best-effort outside MeteoAlarm countries; this is not a replacement for official emergency channels.
-* **Time zone.** With rp5, the hourly strip, "today" and the forecast-based alerts use the clock of your computer. If the city you
-  follow is in another time zone, these may be shifted by the difference. With Open-Meteo the hours are in the city's time.
+* **Time zone.** Hours, "today", alert times and the accuracy check use the city's local time, not the clock of your computer.
 * **Forecast accuracy** (tooltip line and settings → Forecast accuracy; `meteomosaic --verify-report`; `~/.cache/meteomosaic/verify.json`): the forecasts for +24 and
   +48 h are compared with the rp5 weather station (which may stand outside the city) over the last 30 days; figures appear
   after 7 days of data. Days when the computer was off are skipped. Precipitation is judged from the station's reports at

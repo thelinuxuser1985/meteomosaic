@@ -4,7 +4,8 @@ import re
 import sys
 from datetime import datetime, timedelta
 
-from .common import CACHE_DIR, OUT_PATH, VERIFY_DIR, VERIFY_LEAD, read_jsonl, read_old, write_atomic
+from .common import (
+    CACHE_DIR, OUT_PATH, VERIFY_DIR, VERIFY_LEAD, city_now, from_ts, localize, read_jsonl, read_old, write_atomic)
 from .history import OBS_COVER, record_archive, record_verify, unique_obs
 from .meteomd import national_state
 from .models import OM_MODELS, record_evening, record_models
@@ -91,8 +92,17 @@ def obs_precip(text, lang):
     return False
 
 
-def point_ts(d, h):
-    return datetime.fromisoformat(d).replace(hour=h).astimezone().timestamp()
+def rec_time(rec):
+    """Time a record was saved, in the city's time zone: its dates and hours refer to the same zone."""
+    try:
+        t = datetime.fromisoformat(rec.get("got") or rec.get("t"))
+    except (TypeError, ValueError):
+        t = None
+    return t if t and t.tzinfo else datetime.fromtimestamp(rec.get("ts") or 0).astimezone()
+
+
+def point_ts(d, h, now, m=0):
+    return localize(datetime.fromisoformat(d).replace(hour=h, minute=m or 0), now).timestamp()
 
 
 def _bucket(lead_h):
@@ -118,12 +128,13 @@ def _wet_hours(fc):
     out = {}
     for rec in fc:
         src = rec.get("src") or "rp5"
-        got = datetime.fromtimestamp(rec.get("ts") or 0).astimezone().date()
+        saved = rec_time(rec)
+        got = saved.date()
         wet = {x["d"] for x in rec.get("days") or [] if x.get("d") and forecast_precip(x, src)
                and (datetime.fromisoformat(x["d"]).date() - got).days in (1, 2)}
         for p in rec.get("points") or []:
             if p.get("d") in wet and (p.get("pr") or (p.get("pt") and p.get("pi"))):
-                out.setdefault(p["d"], set()).add(point_ts(p["d"], p["h"]))
+                out.setdefault(p["d"], set()).add(point_ts(p["d"], p["h"], saved, p.get("m")))
     return out
 
 
@@ -140,7 +151,7 @@ def day_facts(fc, obs):
             if obs_precip(x.get("w1", ""), lang) or obs_precip(x.get("w2", ""), lang):
                 # W1/W2 describe the weather since the previous term: 6 h at 00, 06, 12, 18 UTC, otherwise 3 h
                 start = x["ts"] - (6 if x["ts"] % 21600 == 0 else 3) * 3600
-                first = datetime.fromtimestamp(start).astimezone().date().isoformat()
+                first = from_ts(start, rec_time(x)).date().isoformat()
                 if first == d:
                     p = True
                 else:
@@ -165,7 +176,7 @@ def day_extremes(obs):
     """Day → (min, max) from observations; min needs one at 3-8 h, max one at 12-16 h, otherwise None."""
     days = {}
     for x in obs:
-        t = datetime.fromtimestamp(x["ts"]).astimezone()
+        t = from_ts(x["ts"], rec_time(x))
         days.setdefault(t.date().isoformat(), []).append((t.hour, x["temp"]))
     return {d: (min(v for _, v in xs) if any(3 <= h <= 8 for h, _ in xs) else None,
                 max(v for _, v in xs) if any(12 <= h <= 16 for h, _ in xs) else None) for d, xs in days.items()}
@@ -189,10 +200,11 @@ def compute_verify(city, now):
         got = rec.get("ts")
         if not got:
             continue
+        saved = rec_time(rec)
         b = acc.setdefault(src, {k: {"err": [], "days": set(), "pr": [], "tmin": [], "tmax": []} for k in ("24", "48")})
         for p in rec.get("points") or []:
             try:
-                ts = point_ts(p["d"], p["h"])
+                ts = point_ts(p["d"], p["h"], saved, p.get("m"))
             except (KeyError, ValueError, TypeError):
                 continue
             if ts < edge or ts > nowts or not isinstance(p.get("temp"), (int, float)):
@@ -206,7 +218,7 @@ def compute_verify(city, now):
             seen.add((src, k, ts))
             b[k]["err"].append(p["temp"] - o["temp"])
             b[k]["days"].add(p["d"])
-        got_date = datetime.fromtimestamp(got).astimezone().date()
+        got_date = saved.date()
         for day in rec.get("days") or []:
             d = day.get("d")
             try:
@@ -214,7 +226,7 @@ def compute_verify(city, now):
             except (TypeError, ValueError):
                 continue
             # only past days within the window are compared
-            if (k is None or d >= now.date().isoformat() or point_ts(d, 0) < edge
+            if (k is None or d >= now.date().isoformat() or point_ts(d, 0, saved) < edge
                     or (src, k, "day", d) in seen):
                 continue
             if (src, k, "ext", d) not in seen:
@@ -319,6 +331,7 @@ def try_verify_metrics(cfg, now, data=None):
     try:
         data = data or read_old(OUT_PATH) or {}
         data = data if data.get("city") == city else {}
+        now = city_now(now, data)
         res = {"city": city}
         if not current(cfg).has_station:
             res["unavailable"] = "source"  # no reference station: the check is unavailable

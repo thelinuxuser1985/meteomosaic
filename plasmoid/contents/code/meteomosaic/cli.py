@@ -30,7 +30,7 @@ from datetime import datetime
 from .alerts import try_alerts, update_alerts
 from .browse import browse, home_country
 from .chance import try_chance
-from .common import OUT_PATH, SLEEP_GAP, lock, read_old, suspended_s, write_atomic
+from .common import OUT_PATH, SLEEP_GAP, city_now, lock, read_old, suspended_s, write_atomic
 from .config import ALERT_SOURCES, load_config, save_config
 from .langs import check_lang, page_lang, ui_lang, user_langs
 from .location import LOC_PATH, try_locate
@@ -98,7 +98,8 @@ def main(argv=None):
     cfg = load_config()
     if a.verify_report:
         try_verify_metrics(cfg, now)
-        print(verify_report(compute_verify(cfg["city"], now)))
+        old = read_old(a.out) or {}
+        print(verify_report(compute_verify(cfg["city"], city_now(now, old if old.get("city") == cfg["city"] else {}))))
         return 0
     code = settings_command(a, cfg, now)
     if code is None:
@@ -155,7 +156,7 @@ def settings_command(a, cfg, now):
         save_config(cfg)
         old = read_old(a.out) or {}
         if old.get("current") and old.get("city") == current_city(cfg):
-            try_national(old, cfg, now)
+            try_national(old, cfg, city_now(now, old))
         try_verify_metrics(cfg, now)
         print("national forecast: %s" % ("on" if cfg["national"] else "off"))
         return 0
@@ -323,6 +324,7 @@ def finish(data, cfg, a, now):
     extra = data.pop("_verify", None)
     data["location"] = location_note(cfg)
     write_atomic(a.out, data)
+    now = city_now(now, data)
     if not a.html:  # a parsed local file is not a real observation
         if try_chance(data, cfg, now):  # the weather is already saved and does not wait for this request
             write_atomic(a.out, data)

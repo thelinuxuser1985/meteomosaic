@@ -5,7 +5,7 @@ import urllib.error
 import urllib.parse
 from datetime import datetime, timedelta
 
-from .common import HOST_RE, ParseError, num
+from .common import HOST_RE, ParseError, city_now, num
 from .config import normalize_url
 from .dom import parse_html
 from .langs import page_lang
@@ -128,8 +128,9 @@ def parse_forecast_table(table, first_expected):
     cols = []
     for i in range(1, ncols):
         t = tcells[i].get_text(strip=True)
-        if t.isdigit() and col_date[i] is not None:
-            cols.append({"_i": i, "date": col_date[i], "hour": int(t)})
+        m = re.fullmatch(r"(\d{1,2})(?::(\d\d))?", t)  # "01:30" in zones such as UTC+5:30
+        if m and col_date[i] is not None:
+            cols.append({"_i": i, "date": col_date[i], "hour": int(m.group(1)), "minute": int(m.group(2) or 0)})
     if not cols:
         raise ParseError("empty forecast table")
 
@@ -196,7 +197,7 @@ def rain_by_day(cols):
     is still the evening before; a cell spanning midnight belongs to the day containing most of its hours."""
     out, prev = {}, None
     for c in cols:
-        t = datetime(c["date"].year, c["date"].month, c["date"].day) + timedelta(hours=c["hour"])
+        t = datetime(c["date"].year, c["date"].month, c["date"].day) + timedelta(hours=c["hour"], minutes=c["minute"])
         span = min(max((t - prev).total_seconds() / 3600, 1), 6) if prev else 1
         out.setdefault((t - timedelta(hours=span / 2)).date(), []).append(c)
         prev = t
@@ -292,6 +293,13 @@ def parse_coords(html_text):
         return None, None
     lat, lon = float(m.group(1)), float(m.group(2))
     return (lat, lon) if -90 <= lat <= 90 and -180 <= lon <= 180 else (None, None)
+
+
+def parse_utc_offset(html_text):
+    """The city's UTC offset in seconds from the page's clock script (gmtAdd, milliseconds), or None."""
+    m = re.search(r"\bgmtAdd\s*=\s*(-?\d+)\s*;", html_text)
+    off = int(m.group(1)) // 1000 if m else None
+    return off if off is not None and abs(off) <= 14 * 3600 and off % 900 == 0 else None
 
 
 # The observation time is only relative and in the page language: "42 minutes ago", "Vor 1 Stunde", "1小时前". Contains the
@@ -409,10 +417,17 @@ def build(html_text, now, city, lang, final_url, soup=None):
     t6 = soup.find(id="forecastTable")
     if t13 is None or t6 is None:
         raise ParseError("forecast tables not found (blocked, wrong page or the site markup changed)")
-    sys_today = now.date()
+    offset = parse_utc_offset(html_text)
+    city_clock = city_now(now, {"utc_offset": offset})
+    sys_today = city_clock.date()
     first_expected = [sys_today + timedelta(days=d) for d in (0, -1, 1, -2, 2)]
     hourly_cols = parse_forecast_table(t13, first_expected)
     today = hourly_cols[0]["date"]
+    # the table starts near the city's current hour; an offset that contradicts it is not used
+    start = datetime(today.year, today.month, today.day) + timedelta(
+        hours=hourly_cols[0]["hour"], minutes=hourly_cols[0]["minute"])
+    if abs(start - city_clock.replace(tzinfo=None)) > timedelta(hours=4):
+        offset = None
     six_cols = parse_forecast_table(t6, [today + timedelta(days=k) for k in (1, 0, 2)])
     page = page_lang(lang)
     if page != lang:
@@ -454,7 +469,7 @@ def build(html_text, now, city, lang, final_url, soup=None):
         if c.get("temp") is None:
             continue
         strip.append({
-            "date": c["date"].isoformat(), "hour": c["hour"], "temp": c["temp"],
+            "date": c["date"].isoformat(), "hour": c["hour"], "minute": c["minute"], "temp": c["temp"],
             "icon": icon_for(c.get("cn"), c.get("ptype"), c.get("pint", 0), is_night(c["hour"])),
             "precip": c.get("precip", ""), "amount": c.get("amount"), "amount_unit": c.get("amount_unit", ""),
             "wind": c.get("wind"),
@@ -468,7 +483,7 @@ def build(html_text, now, city, lang, final_url, soup=None):
 
     verify = {
         # all points of the hourly/3-hourly table (it covers a week) and daily summaries
-        "points": [{"d": c["date"].isoformat(), "h": c["hour"], "temp": c.get("temp"),
+        "points": [{"d": c["date"].isoformat(), "h": c["hour"], "m": c["minute"], "temp": c.get("temp"),
                     "pt": c.get("ptype"), "pi": c.get("pint", 0)}
                    for c in hourly_cols if c.get("temp") is not None],
         "days": [{"d": x["date"], "tmax": x["tmax"], "tmin": x["tmin"], "pt": x["ptype"], "pi": x["pint"]}
@@ -487,7 +502,7 @@ def build(html_text, now, city, lang, final_url, soup=None):
         "source": SOURCE_NAME, "source_url": final_url,
         "updated": now.isoformat(timespec="seconds"),
         "updated_ts": int(now.timestamp()),
-        "city_date": today.isoformat(),
+        "city_date": today.isoformat(), "utc_offset": offset,
         "lat": coords[0], "lon": coords[1],
         "current": current,
         "days": days,

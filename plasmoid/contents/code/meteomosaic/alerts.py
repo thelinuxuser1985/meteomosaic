@@ -9,7 +9,7 @@ import urllib.parse
 from datetime import datetime
 
 from .cap import generic_cap_alerts, is_us, nws_alerts
-from .common import CACHE_DIR, clean_text, haversine, read_old, write_atomic
+from .common import CACHE_DIR, clean_text, city_now, haversine, localize, read_old, write_atomic
 from .dwd import dwd_alerts, is_germany
 from .meteoalarm import meteoalarm_alerts
 from .net import fetch_json, set_deadline, short_error
@@ -60,11 +60,12 @@ def forecast_alerts(data, now):
     """Dangerous weather in the rp5 forecast for the next three days. The widget chooses the language of the text."""
     out = []
     days = data.get("days") or []
+    now = city_now(now, data)
     ts = now.timestamp()
 
     def day_span(iso):
         try:
-            d0 = datetime.fromisoformat(iso).replace(tzinfo=now.tzinfo).timestamp()
+            d0 = localize(datetime.fromisoformat(iso), now).timestamp()
         except ValueError:
             return None, None
         return d0, d0 + 86400

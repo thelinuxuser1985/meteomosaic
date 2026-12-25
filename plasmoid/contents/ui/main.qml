@@ -59,7 +59,7 @@ PlasmoidItem {
     // hint for tomorrow from verify.json, only for the current city
     readonly property bool verifyOwn: hasData && !!verifyRaw && verifyRaw.enabled === true && verifyRaw.city === weather.city
     readonly property var tomorrowHint: {
-        var t = new Date(slowTick)
+        var t = cityDate(slowTick)
         t.setDate(t.getDate() + 1)
         var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
         return h && h.day === isoDate(t) ? h : null  // after midnight yesterday's hint is not shown
@@ -67,14 +67,14 @@ PlasmoidItem {
     // national weather service forecast for tomorrow (Moldova only: meteo.md)
     readonly property var tomorrowNational: {
         var n = hasData && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
-        var t = new Date(slowTick)
+        var t = cityDate(slowTick)
         t.setDate(t.getDate() + 1)
         return n && n.day === isoDate(t) ? n : null
     }
     // today's weather in the words of the national service, for the cloud tooltip; available in Russian only
     readonly property string nationalToday: {
         var n = hasData && lang === "ru" && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
-        return n && n.today_text && n.today === isoDate(new Date(slowTick)) ? n.src + ", " + tr("today").toLowerCase() + ": " + n.today_text.toLowerCase() : ""
+        return n && n.today_text && n.today === isoDate(cityDate(slowTick)) ? n.src + ", " + tr("today").toLowerCase() + ": " + n.today_text.toLowerCase() : ""
     }
     // the "Tomorrow" card is shown with the forecast rating or, without the model comparison, for the national forecast
     // alone
@@ -93,6 +93,11 @@ PlasmoidItem {
     property double alertsTick: Date.now()
     // clock with a 5-minute step: hours, days and alerts depend on it and are not rebuilt every minute
     readonly property double slowTick: Math.floor(alertsTick / 300000) * 300000
+    // difference between the city's clock and the computer's in ms: Date objects shifted by it show the city's time;
+    // 0 if the time zone is the same or unknown
+    readonly property double cityShift: weather && typeof weather.utc_offset === "number"
+        ? (weather.utc_offset + new Date(slowTick).getTimezoneOffset() * 60) * 1000 : 0
+    function cityDate(ms) { return new Date(ms + cityShift) }
     readonly property var alerts: {
         var t = slowTick / 1000
         if (!alertsRaw || !weather || alertsRaw.city !== weather.city || !alertsRaw.items) return []
@@ -111,7 +116,7 @@ PlasmoidItem {
     readonly property string skyText: !hasData ? "" : fog ? tr("ev_fog") : weather.current.description
     readonly property string skyIcon: !hasData ? "" : fog && !weather.current.phenomena ? "weather-fog" : weather.current.icon
     readonly property string fogTip: fog ? tr("fog_tip").replace("{v}", S.oneDigit(fog.vis, lang))
-        .replace("{t}", new Date(fog.ts * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm"))
+        .replace("{t}", cityDate(fog.ts * 1000).toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm"))
         + (weather.current.description ? "\n" + tr("fog_fc").replace("{d}", weather.current.description) : "") : ""
 
     Plasmoid.icon: hasData ? skyIcon : "weather-none-available"
@@ -134,7 +139,7 @@ PlasmoidItem {
     // "Today" and "tomorrow" depend on slowTick rather than new Date(): without this dependency the labels would not
     // change at midnight while the data stays the same.
     function dayLabel(iso) {
-        var t = new Date(slowTick)
+        var t = cityDate(slowTick)
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
@@ -144,7 +149,7 @@ PlasmoidItem {
 
     // day heading: "Today" / "Tomorrow" / weekday, with the date below
     function dayTitle(iso) {
-        var t = new Date(slowTick)
+        var t = cityDate(slowTick)
         if (iso === isoDate(t)) return tr("today")
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("tomorrow")
@@ -376,9 +381,9 @@ PlasmoidItem {
     }
     // moment for "from … until …": time only for today, "tomorrow HH:MM", otherwise with the date
     function alertTime(ts) {
-        var d = new Date(ts * 1000)
+        var d = cityDate(ts * 1000)
         var hm = d.toLocaleTimeString(Qt.locale(S.localeOf(lang)), "HH:mm")
-        var iso = isoDate(d), t = new Date(slowTick)
+        var iso = isoDate(d), t = cityDate(slowTick)
         if (iso === isoDate(t)) return hm
         t.setDate(t.getDate() + 1)
         if (iso === isoDate(t)) return tr("al_tomorrow") + " " + hm
@@ -393,12 +398,12 @@ PlasmoidItem {
                          : tr("al_from").replace("{a}", alertTime(a.start))
         return a.end ? tr("al_until").replace("{b}", alertTime(a.end)) : ""
     }
-    // start of the hour in the city's time zone if known, otherwise by the computer's clock
-    function hourTs(date, hour) {
+    // start of the hour in the city's time zone; the computer's own zone also covers daylight saving changes
+    function hourTs(date, hour, minute) {
         var p = date.split("-")
-        if (weather && typeof weather.utc_offset === "number")
-            return Date.UTC(+p[0], +p[1] - 1, +p[2], hour) / 1000 - weather.utc_offset
-        return new Date(+p[0], +p[1] - 1, +p[2], hour).getTime() / 1000
+        if (cityShift !== 0)
+            return Date.UTC(+p[0], +p[1] - 1, +p[2], hour, minute || 0) / 1000 - weather.utc_offset
+        return new Date(+p[0], +p[1] - 1, +p[2], hour, minute || 0).getTime() / 1000
     }
     // alert in one line, as in the window: event type · level (· when)
     function alertLine(a, withTime) {
@@ -986,7 +991,7 @@ PlasmoidItem {
                 var cells = model, a = -1, b = -1
                 var len = 3600 * Math.max(1, Plasmoid.configuration.hourStep || 1)
                 for (var i = 0; i < cells.length; i++) {
-                    var t0 = root.hourTs(cells[i].date, cells[i].hour)
+                    var t0 = root.hourTs(cells[i].date, cells[i].hour, cells[i].minute)
                     if (alert.start < t0 + len && alert.end > t0) {
                         if (a < 0) a = i
                         b = i
@@ -1000,25 +1005,19 @@ PlasmoidItem {
             // hours from now on; next is the current one, since the 16:00 cell contains precipitation from 15 to 16
             readonly property var next: {
                 if (!root.hasData || !root.weather.hourly) return null
-                var c = cityNow(), t = root.isoDate(c), h = c.getHours()
-                return root.weather.hourly.filter(function (x) { return x.date > t || (x.date === t && x.hour > h) })[0] || null
-            }
-            function cityNow() {
-                var now = new Date(root.slowTick)
-                if (typeof root.weather.utc_offset === "number")  // the strip uses the city's time zone
-                    now = new Date(now.getTime() + (root.weather.utc_offset + now.getTimezoneOffset() * 60) * 1000)
-                return now
+                var c = root.cityDate(root.slowTick), t = root.isoDate(c), m = c.getHours() * 60 + c.getMinutes()
+                return root.weather.hourly.filter(function (x) { return x.date > t || (x.date === t && x.hour * 60 + (x.minute || 0) > m) })[0] || null
             }
             model: {
                 if (!root.hasData || !root.weather.hourly) return []
-                var now = cityNow()
+                var now = root.cityDate(root.slowTick)
                 var today = root.isoDate(now), h = now.getHours()
                 var step = Math.max(1, Plasmoid.configuration.hourStep || 1), prev = ""
                 return root.weather.hourly.filter(function (x) {
                     return x.date > today || (x.date === today && x.hour >= h)
                 }).filter(function (x, i) { return i % step === 0 })
                   .map(function (x) {  // newDay: first cell or a new date, labelled with the day
-                      var r = { date: x.date, hour: x.hour, temp: x.temp, icon: x.icon, precip: x.precip,
+                      var r = { date: x.date, hour: x.hour, minute: x.minute || 0, temp: x.temp, icon: x.icon, precip: x.precip,
                                 amount: x.amount, amount_unit: x.amount_unit, chance: x.chance,
                                 wind: x.wind, wind_dir: x.wind_dir, wind_deg: x.wind_deg, newDay: x.date !== prev }
                       prev = x.date
@@ -1063,7 +1062,7 @@ PlasmoidItem {
                 WText {
                     textFormat: Text.PlainText
                     Layout.alignment: Qt.AlignHCenter
-                    text: (modelData.hour < 10 ? "0" : "") + modelData.hour + ":00"
+                    text: (modelData.hour < 10 ? "0" : "") + modelData.hour + (modelData.minute ? ":" + modelData.minute : ":00")
                     opacity: 0.7
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                 }
@@ -1309,7 +1308,7 @@ PlasmoidItem {
             interactive: false
             // displayed days; they share one temperature range so that the bars are comparable between rows
             readonly property var shown: root.hasData
-                   ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(new Date(root.slowTick)) }).slice(0, rows)
+                   ? root.weather.days.filter(function (d) { return d.date >= root.isoDate(root.cityDate(root.slowTick)) }).slice(0, rows)
                    : []
             readonly property real tLo: shown.length ? Math.min.apply(null, shown.map(function (d) { return d.tmin })) : 0
             readonly property real tHi: shown.length ? Math.max.apply(null, shown.map(function (d) { return d.tmax })) : 1
