@@ -26,7 +26,7 @@ PlasmoidItem {
     property int busyCount: 0
     property double lastKick: 0
     property double lastLangKick: 0
-    onExpandedChanged: if (!expanded) showForecast = false
+    onExpandedChanged: expanded => { if (!expanded) showForecast = false }
 
     // language and units from the settings; "auto" follows the system
     readonly property string localeName: Qt.locale().name
