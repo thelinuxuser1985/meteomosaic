@@ -426,7 +426,8 @@ KCM.SimpleKCM {
             }
         }
         QQC2.ComboBox {
-            visible: page.manual && page.srcOm && page.omItems.length > 0
+            enabled: page.manual  // greyed out, not hidden: the page must not jump
+            visible: page.srcOm && page.omItems.length > 0
             Layout.preferredWidth: Kirigami.Units.gridUnit * 18
             model: [page.tr("c_om_pick").replace("{n}", page.omItems.length)]
                    .concat(page.omItems.map(function (it) { return page.omLabel(it) }))
@@ -480,7 +481,8 @@ KCM.SimpleKCM {
             }
         }
         Item {  // the list has a fixed height: the form ignores the preferred size of a ScrollView
-            visible: page.manual && !page.srcOm && page.findOpen && page.findItems.length > 0
+            enabled: page.manual  // greyed out, not hidden: the page must not jump
+            visible: !page.srcOm && page.findOpen && page.findItems.length > 0
             implicitWidth: Kirigami.Units.gridUnit * 24
             implicitHeight: Math.min(page.findItems.length, 7) * findList.rowHeight + Kirigami.Units.smallSpacing * 2
             QQC2.ScrollView {
@@ -534,7 +536,8 @@ KCM.SimpleKCM {
         }
 
         QQC2.Label {  // the city in use, until another one is found
-            visible: page.manual && !page.srcOm && status.text === "" && page.nowPlace !== "" && page.nowCity === page.cfg_cityUrl
+            enabled: page.manual  // greyed out, not hidden: the page must not jump
+            visible: !page.srcOm && status.text === "" && page.nowPlace !== "" && page.nowCity === page.cfg_cityUrl
             textFormat: Text.PlainText
             text: page.tr("c_om_now") + ": " + page.nowPlace
         }
@@ -546,7 +549,8 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 24
             wrapMode: Text.WordWrap
             color: ok ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
-            visible: page.manual && text !== "" && !page.srcOm
+            enabled: page.manual  // greyed out, not hidden: the page must not jump
+            visible: text !== "" && !page.srcOm
         }
 
         QQC2.Button {
@@ -587,10 +591,11 @@ KCM.SimpleKCM {
         QQC2.Label {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 24
             wrapMode: Text.WordWrap
-            opacity: 0.7
+            opacity: enabled ? 0.7 : 1  // a disabled label is already dimmed by the theme
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             text: page.tr("c_hint")
-            visible: page.manual && !page.srcOm
+            enabled: page.manual  // greyed out, not hidden: the page must not jump
+            visible: !page.srcOm
         }
 
         // ---- language and units ----
