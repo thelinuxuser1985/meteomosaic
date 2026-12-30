@@ -16,7 +16,7 @@ Usage:
   meteomosaic --auto-location 1|0    detect the city by IP address (request to free.freeipapi.com)
   meteomosaic --verify 1|0           keep the forecast accuracy history (on by default)
   meteomosaic --verify-models 1|0    compare with Open-Meteo models (sends the city's coordinates)
-  meteomosaic --national 1|0         national weather service forecast (Moldova only: meteo.md)
+  meteomosaic --national 1|0         national weather service forecast (Moldova: meteo.md, elsewhere: WMO)
   --html FILE  parse a local file (debugging);  --force  ignore the 10-minute limit;  --out FILE
 """
 import argparse
@@ -34,7 +34,7 @@ from .common import OUT_PATH, SLEEP_GAP, city_now, lock, read_old, suspended_s, 
 from .config import ALERT_SOURCES, load_config, save_config
 from .langs import check_lang, page_lang, ui_lang, user_langs
 from .location import LOC_PATH, try_locate
-from .meteomd import try_national
+from .national import try_national
 from .metrics import compute_verify, try_verify, try_verify_metrics, verify_report
 from .net import error_kind, is_offline, retry_after, retry_time, short_error
 from .openmeteo import om_search

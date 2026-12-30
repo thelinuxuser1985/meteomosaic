@@ -211,6 +211,7 @@ var data = {
    "c_nat": "National weather service",
    "c_nat_on": "Show tomorrow’s forecast from {s}",
    "c_nat_hint": "District: {p}. The page is loaded twice a day; your city is not sent.",
+   "c_nat_hint_wmo": "{o}, city: {p}. Loaded twice a day; only the number of this city is sent.",
    "no_python": "The widget needs Python 3: install the python3 package and restart Plasma."
   }
  },
@@ -427,6 +428,7 @@ var data = {
    "c_nat": "Прогноз метеослужбы",
    "c_nat_on": "Показывать прогноз на завтра с {s}",
    "c_nat_hint": "Район: {p}. Страница сайта загружается два раза в сутки, ваш город при этом не передаётся.",
+   "c_nat_hint_wmo": "{o}, город: {p}. Загружается два раза в сутки; отправляется только номер этого города.",
    "no_python": "Виджету нужен Python 3: установите пакет python3 и перезапустите Plasma."
   }
  }

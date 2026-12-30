@@ -1,7 +1,6 @@
 """Forecast of the national weather service of Moldova (meteo.md)."""
 import os
 import re
-import sys
 from datetime import datetime, timedelta
 
 from .common import (
@@ -53,16 +52,22 @@ DISTRICTS = {
 }
 
 
+def in_moldova(data, cfg):
+    if data.get("source") == OM_SOURCE:
+        return (cfg.get("om_city") or {}).get("cc") == "MD"
+    return data.get("country") in MD_NAMES
+
+
 def district(data, cfg):
     """meteo.md district for the place: the nearest one in Moldova, None for other countries."""
-    if data.get("source") == OM_SOURCE:
-        ours = (cfg.get("om_city") or {}).get("cc") == "MD"
-    else:
-        ours = data.get("country") in MD_NAMES
     lat, lon = data.get("lat"), data.get("lon")
-    if not ours or lat is None or lon is None:
+    if not in_moldova(data, cfg) or lat is None or lon is None:
         return None
     return min(DISTRICTS, key=lambda i: min(haversine(lat, lon, *p) for p in DISTRICTS[i][2:]))
+
+
+def district_name(pid, lang):
+    return DISTRICTS[pid][1 if lang == "ru" else 0]
 
 
 def parse_amm(text, pid, now):
@@ -142,8 +147,8 @@ def record_amm(city, pid, now, history=True):
             {k: v for k, v in x.items() if k != "text"} for x in res["days"] if x["d"] in want]))
 
 
-def national_hint(city, pid, now):
-    """Tomorrow's forecast for the window: {day, tmin, tmax, text, lang, src}; None if there is no fresh issue."""
+def national_hint(city, pid, now, lang):
+    """Tomorrow's forecast for the window: {day, tmin, tmax, text, lang, src, url}; None if there is no fresh issue."""
     rows = [x for x in read_jsonl(AMM_LOG) if x.get("city") == city and x.get("place") == pid]
     if not rows:
         return None
@@ -155,32 +160,5 @@ def national_hint(city, pid, now):
     x = next((x for x in last.get("days") or [] if x.get("d") == day and x.get("tmax") is not None), None)
     cur = next((x for x in last.get("days") or [] if x.get("d") == today.isoformat()), None) or {}
     return {"day": day, "tmin": x.get("tmin"), "tmax": x["tmax"], "text": x.get("text") or "", "lang": "ru",
-            "today": today.isoformat(), "today_text": cur.get("text") or "", "src": SRC} if x else None
-
-
-def try_national(data, cfg, now):
-    """Loads a new issue when it is time. A failure does not affect the weather."""
-    pid = district(data, cfg) if cfg.get("national") else None
-    if pid is None:
-        return
-    try:
-        record_amm(data["city"], pid, now, history=bool(cfg.get("verify")) and data.get("source") != OM_SOURCE)
-    except Exception as e:
-        print("meteo.md error:", short_error(e), file=sys.stderr)
-
-
-def national_state(data, cfg, now):
-    """For verify.json: whether the national forecast is available for the place, enabled, and what it says about
-    tomorrow."""
-    res, pid = {"national_on": bool(cfg.get("national"))}, district(data, cfg)
-    if pid is not None:
-        res["national_src"] = {"src": SRC, "place": DISTRICTS[pid][1 if data.get("lang") == "ru" else 0]}
-        if cfg.get("national"):
-            try:
-                hint = res["national"] = national_hint(data["city"], pid, now)
-                if hint:
-                    lang = data.get("lang")
-                    hint["url"] = PAGE_URL % (lang if lang in ("ru", "ro") else "en", pid)
-            except Exception as e:
-                print("national hint error:", short_error(e), file=sys.stderr)
-    return res
+            "today": today.isoformat(), "today_text": cur.get("text") or "", "src": SRC,
+            "url": PAGE_URL % (lang if lang in ("ru", "ro") else "en", pid)} if x else None

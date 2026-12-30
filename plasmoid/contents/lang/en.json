@@ -84,6 +84,7 @@
    "c_nat": "settings, section title",
    "c_nat_on": "settings checkbox; {s} = name of the site, e.g. meteo.md",
    "c_nat_hint": "settings; {p} = name of the district",
+   "c_nat_hint_wmo": "settings, for a WMO city; {o} = weather service, {p} = city",
    "no_python": "shown in the window when python3 is missing; keep “python3” unchanged"
   }
  },
@@ -333,6 +334,7 @@
   "c_nat": "National weather service",
   "c_nat_on": "Show tomorrow’s forecast from {s}",
   "c_nat_hint": "District: {p}. The page is loaded twice a day; your city is not sent.",
+  "c_nat_hint_wmo": "{o}, city: {p}. Loaded twice a day; only the number of this city is sent.",
   "no_python": "The widget needs Python 3: install the python3 package and restart Plasma."
  }
 }

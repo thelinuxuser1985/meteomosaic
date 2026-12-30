@@ -64,17 +64,17 @@ PlasmoidItem {
         var h = verifyOwn && Plasmoid.configuration.verifyModels ? verifyRaw.hint : null
         return h && h.day === isoDate(t) ? h : null  // after midnight yesterday's hint is not shown
     }
-    // national weather service forecast for tomorrow (Moldova only: meteo.md)
+    // national weather service forecast for tomorrow (meteo.md or WMO, see national.py)
     readonly property var tomorrowNational: {
         var n = hasData && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
         var t = cityDate(slowTick)
         t.setDate(t.getDate() + 1)
         return n && n.day === isoDate(t) ? n : null
     }
-    // today's weather in the words of the national service, for the cloud tooltip; available in Russian only
+    // today's weather in the words of the national service, for the cloud tooltip; only if it is in the same language
     readonly property string nationalToday: {
-        var n = hasData && lang === "ru" && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
-        return n && n.today_text && n.today === isoDate(cityDate(slowTick)) ? n.src + ", " + tr("today").toLowerCase() + ": " + n.today_text.toLowerCase() : ""
+        var n = hasData && verifyRaw && verifyRaw.city === weather.city ? verifyRaw.national : null
+        return n && n.lang === lang && n.today_text && n.today === isoDate(cityDate(slowTick)) ? n.src + ", " + tr("today").toLowerCase() + ": " + n.today_text.toLowerCase() : ""
     }
     // the "Tomorrow" card is shown with the forecast rating or, without the model comparison, for the national forecast
     // alone

@@ -16,7 +16,7 @@ MeteoMosaic — Ваша погода из Ваших источников. По
 *Chisinau, 25 December 2026. The heavy rain and the alert in the third picture are sample data.*
 
 MeteoMosaic is an independent project. It is not an official app of any weather service and is not affiliated with
-rp5, Open-Meteo or meteo.md. It works for places all over the world; for Moldova it can also show the national forecast (meteo.md).
+rp5, Open-Meteo or meteo.md. It works for places all over the world; it can also show the official forecast of the national weather service (about 95 countries).
 
 * Panel: icon + temperature (under the icon on a vertical panel).
 * Click: current weather; one button expands a 7-day forecast. The popup always fits its content.
@@ -58,6 +58,7 @@ Choose the source that suits your place; the window always says where the data c
 | **rp5** (default) | weather stations, hourly and daily forecast, accuracy check | cities listed on rp5 |
 | **Open-Meteo** | weather models, hourly and daily forecast, chance of precipitation | worldwide |
 | **meteo.md** (extra line, not a main source yet) | official forecast for tomorrow | Moldova |
+| **WMO** (extra line, not a main source) | official forecast for tomorrow from the national weather service, via [World Weather Information Service](https://worldweather.wmo.int) | places within 40 km of one of ~2200 cities in ~95 countries |
 
 **Your national service or a local station is missing?** Each main source is a separate module, so new ones can be added, provided the
 site's terms allow it. [Ask for a source](https://github.com/thelinuxuser1985/meteomosaic/issues) or write one: [CONTRIBUTING.md](CONTRIBUTING.md). There is no field in the settings for
@@ -99,6 +100,9 @@ Parsing is language-independent (CSS classes, not words).
   Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use.
 * **Moldova only, and only if you turn it on** (settings → the page with alerts and accuracy): tomorrow's forecast of the national weather
   service. One page of `www.meteo.md` is loaded twice a day; it contains all districts, yours is picked on your computer.
+* **Other countries, the same checkbox, only if you turn it on**: tomorrow's official forecast from the WMO
+  [World Weather Information Service](https://worldweather.wmo.int). The nearest city is picked on your computer from a bundled list; `worldweather.wmo.int`
+  sees your IP address and the number of that city, twice a day.
 * **Travel mode, only if you turn it on** (settings → City): your IP address is sent to `free.freeipapi.com`, which
   returns the city (the service keeps request logs). At most every 6 hours or after a network change; coordinates are
   not sent anywhere. While it is on, a city chosen by hand is replaced by the detected one.
@@ -138,10 +142,10 @@ To build the package: `python3 -I tools/build_package.py` (the file appears in `
 MeteoMosaic показывает погоду на панели Plasma: сейчас, по часам и на неделю, по данным метеостанций (rp5).
 Главное отличие — виджет каждый день сравнивает свой прогноз на завтра и послезавтра с замером станции и показывает
 точность за 30 дней; по желанию — и моделей ECMWF, ICON, GFS. Проект независимый: это не официальное приложение
-какой-либо метеослужбы, с rp5, Open-Meteo и meteo.md он не связан. Показывает погоду по всему миру, а для Молдовы — ещё и прогноз meteo.md.
+какой-либо метеослужбы, с rp5, Open-Meteo и meteo.md он не связан. Показывает погоду по всему миру, а также официальный прогноз национальной метеослужбы (около 95 стран).
 
 **Несколько источников в одном окне:** чего нет на одном сайте, виджет берёт с другого и подписывает, откуда. Прогноз и количество
-осадков — rp5, вероятность осадков — Open-Meteo, официальный прогноз на завтра для Молдовы — meteo.md. Подробности — при
+осадков — rp5, вероятность осадков — Open-Meteo, официальный прогноз на завтра — meteo.md (Молдова) или служба ВМО worldweather.wmo.int (другие страны). Подробности — при
 наведении на час, на день или на облачко в верхней карточке. Всё, кроме rp5, включается по желанию.
 
 Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → MeteoMosaic. Настройки: ПКМ по виджету →
@@ -158,7 +162,7 @@ MeteoMosaic показывает погоду на панели Plasma: сейч
 времени города, раз в час. Выбор этого источника — согласие на отправку координат города (~1 км) и IP-адреса на
 api.open-meteo.com. Проверка точности работает только с rp5 (у Open-Meteo нет станции).
 
-**Свой источник.** Сейчас основным источником можно выбрать rp5 или Open-Meteo, для Молдовы дополнительно показывается прогноз meteo.md. Каждый
+**Свой источник.** Сейчас основным источником можно выбрать rp5 или Open-Meteo, дополнительно показывается прогноз национальной метеослужбы (meteo.md или ВМО). Каждый
 основной источник — отдельный модуль, поэтому можно добавить и национальную метеослужбу, и сайт местной станции, если его условия
 это разрешают. Попросить источник или написать модуль самому: [CONTRIBUTING.md](CONTRIBUTING.md#по-русски). Вставить любой сайт прямо в настройках нельзя.
 

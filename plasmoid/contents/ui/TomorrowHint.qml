@@ -11,7 +11,7 @@ Rectangle {
     id: card
     property var hint: null
     property var accuracy: null   // verify.json → sources.rp5["24"]: mae, precip_ok, precip_n
-    property var national: null   // verify.json → national: {day, lang, tmin, tmax, text, src, url}
+    property var national: null   // verify.json → national: {day, lang, tmin, tmax, text, src, url, org, place}
     property string lang
     property string tempUnit
     property var tr: k => k
@@ -57,9 +57,12 @@ Rectangle {
         var t = d.tmin === null || d.tmin === undefined || a === b ? b : tr("nat_range").replace("{a}", a.replace("°", "")).replace("{b}", b)
         return t + (d.text && d.lang === lang ? ", " + lower(d.text) : "")
     }
+    // whose forecast it is; the WMO terms require naming their service in full
+    readonly property string natFrom: natText && national.org
+        ? national.src + ": " + national.org + ", " + national.place + "\nWMO World Weather Information Service" : ""
     // did not fit in one line: show the full text in the tooltip
     readonly property string cut: (head.truncated ? headline + "\n" : "") + (nat.truncated ? natLine + "\n" : "")
-    readonly property string tip: [cut.trim(), verdict, usual].filter(function (x) { return x !== "" }).join("\n\n")
+    readonly property string tip: [cut.trim(), verdict, usual, natFrom].filter(function (x) { return x !== "" }).join("\n\n")
 
     implicitHeight: row.implicitHeight + Kirigami.Units.largeSpacing * 2
     radius: Kirigami.Units.cornerRadius

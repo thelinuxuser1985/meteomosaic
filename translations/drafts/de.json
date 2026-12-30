@@ -245,6 +245,7 @@
   "c_nat": "Nationaler Wetterdienst",
   "c_nat_on": "Vorhersage für morgen von {s} anzeigen",
   "c_nat_hint": "Bezirk: {p}. Die Seite wird zweimal täglich geladen; Ihr Ort wird nicht übermittelt.",
+  "c_nat_hint_wmo": "{o}, Stadt: {p}. Wird zweimal täglich geladen; übermittelt wird nur die Nummer dieser Stadt.",
   "no_python": "Das Widget benötigt Python 3: Installieren Sie das Paket python3 und starten Sie Plasma neu."
  }
 }

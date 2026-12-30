@@ -148,7 +148,7 @@ def error_kind(e):
 
 FEED_HOSTS = ("feeds.meteoalarm.org", "earthquake.usgs.gov", "severeweather.wmo.int", "api.weather.gov",
               "api.open-meteo.com", "geocoding-api.open-meteo.com", "www.dwd.de", "www.meteo.md",
-              "free.freeipapi.com")
+              "worldweather.wmo.int", "free.freeipapi.com")
 MAX_FEED = 8 * 1024 * 1024
 
 

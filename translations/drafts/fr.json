@@ -245,6 +245,7 @@
   "c_nat": "Service météorologique national",
   "c_nat_on": "Afficher la prévision pour demain de {s}",
   "c_nat_hint": "District : {p}. La page est chargée deux fois par jour ; votre ville n’est pas transmise.",
+  "c_nat_hint_wmo": "{o}, ville : {p}. Chargé deux fois par jour ; seul le numéro de cette ville est transmis.",
   "no_python": "Le widget a besoin de Python 3 : installez le paquet python3 et redémarrez Plasma."
  }
 }

@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from .common import (
     CACHE_DIR, OUT_PATH, VERIFY_DIR, VERIFY_LEAD, city_now, from_ts, localize, read_jsonl, read_old, write_atomic)
 from .history import OBS_COVER, record_archive, record_verify, unique_obs
-from .meteomd import national_state
+from .national import national_state
 from .models import OM_MODELS, record_evening, record_models
 from .net import short_error
 from .rp5 import WIND_TAIL

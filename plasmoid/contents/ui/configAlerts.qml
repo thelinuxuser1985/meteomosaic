@@ -97,7 +97,7 @@ KCM.SimpleKCM {
         verifyReader.connectSource("cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/verify.json\" 2>/dev/null #" + seq)
     }
 
-    // offered only if a national forecast exists for the chosen city (see meteomd.py)
+    // offered only if a national forecast exists for the chosen city (see national.py)
     readonly property var natSrc: verify && verify.national_src ? verify.national_src : null
 
     Kirigami.FormLayout {
@@ -116,7 +116,8 @@ KCM.SimpleKCM {
             textFormat: Text.PlainText
             opacity: 0.7
             font.pointSize: Kirigami.Theme.smallFont.pointSize
-            text: page.natSrc ? page.tr("c_nat_hint").replace("{p}", page.natSrc.place) : ""
+            text: page.natSrc ? page.tr(page.natSrc.org ? "c_nat_hint_wmo" : "c_nat_hint").replace("{o}", page.natSrc.org || "")
+                                    .replace("{p}", page.natSrc.place) : ""
         }
 
         // ---- alerts ----
