@@ -55,13 +55,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `stale` | Could not refresh, showing saved data ({age}) | Nu s-a putut actualiza, se afișează datele salvate ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Orașul nu a fost schimbat | error message | |
 | `c_city` | City: | Oraș: | settings: dropdown label | |
-| `c_link` | rp5 link: | Link rp5: | settings: text field label | |
-| `c_check` | Check | Verifică |  | |
 | `c_checking` | Checking… | Se verifică… |  | |
 | `c_found` | Found | Găsit |  | |
 | `c_unsuitable` | Not suitable | Nu se potrivește |  | |
 | `c_cant` | Could not check | Nu s-a putut verifica |  | |
-| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Merge orice oraș din lume de pe rp5: alegeți-l cu butonul „Alege după țară…”. Nu l-ați găsit? Căutați-l pe rp5 în browser (căutarea lor funcționează doar acolo), deschideți pagina orașului și lipiți aici adresa. Merge și doar numărul paginii. | settings: help text under the city selector | |
+| `c_hint` | Type a city or a country and press Enter. The name is sent to geocoding-api.open-meteo.com to find the place; the weather comes from rp5. Not found? Open the city on rp5 in a browser and paste its address here. | Scrieți un oraș sau o țară și apăsați Enter. Numele este trimis la geocoding-api.open-meteo.com pentru a găsi locul; vremea vine de la rp5. Nu l-ați găsit? Deschideți orașul pe rp5 în browser și lipiți adresa în același câmp. | settings: help text under the city selector | |
+| `c_f_ph` | City or country | Oraș sau țară | settings: placeholder of the search field | |
+| `c_f_wait` | Looking it up on rp5… | Caut pe rp5… | settings: a chosen place is being looked up on rp5 | |
+| `c_f_none` | rp5 has no such place. Try a larger city nearby or choose Open-Meteo as the source. | rp5 nu are acest loc. Încercați un oraș mai mare din apropiere sau alegeți sursa Open-Meteo. | settings: rp5 has no such place | |
+| `c_f_near` | rp5 has no such place, the main city of the region was taken: {p} ({d} km away) | rp5 nu are acest loc; s-a luat orașul principal al regiunii: {p} (la {d} km) | settings: rp5 has another place nearby; {p} = its name, {d} = distance | |
 | `b_browse` | Choose by country… | Alege după țară… | button | |
 | `b_country` | — country — | — țară — |  | |
 | `b_region` | — region / district — | — regiune / raion — |  | |
@@ -176,7 +178,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `no_city_btn` | Choose city… | Alege orașul… | button: opens the settings | |
 | `c_travel` | Travel: | Călătorii: | settings: section label | |
 | `c_autoloc` | Choose the city automatically by IP address | Alege orașul automat după adresa IP |  | |
-| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | La schimbarea rețelei (sau o dată la 6 ore) adresa IP este trimisă către free.freeipapi.com, care întoarce orașul; widgetul îl caută apoi pe rp5. Serviciul păstrează jurnale ale cererilor. Precizia este la nivel de oraș: prin internet mobil poate arăta orașul operatorului. Cât timp e activat, orașul ales manual este înlocuit. | keep the host name unchanged | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. While this is on, a city cannot be chosen by hand. | La schimbarea rețelei (sau o dată la 6 ore) adresa IP este trimisă către free.freeipapi.com, care întoarce orașul; widgetul îl caută apoi pe rp5. Serviciul păstrează jurnale ale cererilor. Precizia este la nivel de oraș: prin internet mobil poate arăta orașul operatorului. Cât timp e activat, orașul nu poate fi ales manual. | keep the host name unchanged | |
 | `loc_by_ip` | By IP: {p} | După IP: {p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | „{n}” (după IP) nu a fost găsit pe rp5, se arată orașul ales | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | m/s |  | |
@@ -207,6 +209,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat` | National weather service | Serviciul meteorologic național | settings, section title | |
 | `c_nat_on` | Show tomorrow’s forecast from {s} | Afișează prognoza pentru mâine de la {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Raionul: {p}. Pagina se încarcă de două ori pe zi; orașul dvs. nu este transmis. | settings; {p} = name of the district | |
+| `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, orașul: {p}. Se încarcă de două ori pe zi; se transmite doar numărul acestui oraș. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Widgetul are nevoie de Python 3: instalați pachetul python3 și reporniți Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Senin | weather description | |
 | `weather.mainly_clear` | Mostly clear | Predominant senin | weather description | |

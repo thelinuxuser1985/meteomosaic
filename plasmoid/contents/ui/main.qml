@@ -478,13 +478,15 @@ PlasmoidItem {
     readonly property bool autoLocation: Plasmoid.configuration.autoLocation
     onAutoLocationChanged: {
         if (!ready) return
-        run(script + " --auto-location=" + (autoLocation ? "1" : "0") + (autoLocation ? " && " + script : ""))
+        if (autoLocation) Qt.callLater(applyPlace)
+        else run(script + " --auto-location=0")
     }
     // line under the title: where the place was detected, or that nothing was found
     readonly property string locationLine: {
         var l = hasData && autoLocation ? weather.location : null
         if (!l) return ""
-        if (l.found) return "📍 " + tr("loc_by_ip").replace("{p}", weather.place || l.place || "")
+        // another city is open: it was not detected by IP, so the line would be wrong
+        if (l.found) return l.city !== weather.city ? "" : "📍 " + tr("loc_by_ip").replace("{p}", l.place || weather.place || "")
         return "📍 " + tr("loc_nf").replace("{n}", l.name || "?")
     }
 
@@ -525,6 +527,9 @@ PlasmoidItem {
         var age = now / 1000 - (weather.updated_ts || 0)
         // the last failure was "offline", usually after resume: retry more often, this does not load the site
         var retry = weather.offline === true ? 120000 : 600000
+        // travel mode is on but another city is open (e.g. saved by an earlier version): switch without waiting
+        var l = autoLocation ? weather.location : null
+        if (l && l.found && l.city !== weather.city && now - lastKick > retry) { update(); return }
         if (paused) return  // after a site failure wait until the time set by the script
         if ((age >= src.poll || age < -60) && now - lastKick > retry) update()
     }
@@ -541,8 +546,15 @@ PlasmoidItem {
     readonly property string cityUrl: Plasmoid.configuration.cityUrl
     onCityUrlChanged: {
         if (!ready || cityUrl === "" || (weather && cityUrl === weather.city)) return  // already selected in the script
+        Qt.callLater(applyPlace)
+    }
+    // Called once after all the settings are saved, because the city and travel mode may change together. While travel
+    // mode is on, the city always comes from the IP address, and one chosen by hand is not loaded.
+    function applyPlace() {
+        if (autoLocation) run(script + " --auto-location=1 && " + script)
         // the script recognizes the source by the key prefix ("om:…" for Open-Meteo, none for an rp5 page)
-        run(script + " --lang=" + shellQuote(lang) + " --city=" + shellQuote(cityUrl))
+        else if (cityUrl !== "" && !(weather && cityUrl === weather.city))
+            run(script + " --lang=" + shellQuote(lang) + " --city=" + shellQuote(cityUrl))
     }
     // "Refresh" button. The script would not reload fresh data (see "every" in Sources.js), so a note is shown instead
     // of an empty run.

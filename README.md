@@ -26,9 +26,10 @@ rp5, Open-Meteo or meteo.md. It works for places all over the world; it can also
   "Overcast" come from rp5 itself; for other languages they come from the translation file.
 * Units: °C/°F, m/s · km/h · mph · knots · Beaufort, mmHg · hPa · inHg. "Auto" picks by your locale.
 * City: there is no default city — after installation the widget asks you to choose one, and nothing is downloaded until
-  you do. **Choose by country** starts from your country (taken from the system locale, no IP lookup) → region → city;
-  or paste the address of **any rp5 city page** (rp5's own search only works in a browser, so it can't be used from a
-  widget). The "Check" button verifies the link. With a Moldovan locale there is also a quick list of district centres.
+  you do. **Search**: type a city ("Berlin", "Berlin, Germany") or a country, which lists its cities, and press Enter. The address
+  of **any rp5 city page** or its number can be pasted into the same field (rp5's own search only works in a browser, so it can't
+  be used from a widget). **Choose by country** starts from your country (taken from the system locale, no IP lookup) →
+  region → city. With a Moldovan locale there is also a quick list of district centres.
 * **Second weather source — Open-Meteo** (settings → City → Weather source): for places where rp5 has no station or
   forecast, or if rp5 is unreachable. Search any place in the world by name (Open-Meteo geocoder, in the widget's language);
   the forecast comes from the best weather model for the region (`best_match`), in the city's own time zone, refreshed once
@@ -76,6 +77,9 @@ Parsing is language-independent (CSS classes, not words).
 ## Privacy: what is sent where
 
 * **rp5** (the domains in `RP5_DOMAINS`): the city page, every 30 minutes. For alerts, once per city, the English page of the same city.
+* **City search in the settings** (only when you press Enter or "Search"): the typed text is sent to `geocoding-api.open-meteo.com`,
+  unless it is a country from the rp5 list, which is matched on your computer. The chosen place is then looked up in the public
+  city lists of rp5; the closed search of rp5 is not used.
 * **Alerts** (only when the source is enabled): public feeds are downloaded whole and filtered **on your computer**;
   your city's coordinates are not sent. Hosts: `feeds.meteoalarm.org` (the feed is named after your country),
   `earthquake.usgs.gov` (once an hour), `severeweather.wmo.int` (feed catalog) and the alert feed of your country's weather service.
@@ -105,7 +109,7 @@ Parsing is language-independent (CSS classes, not words).
   sees your IP address and the number of that city, twice a day.
 * **Travel mode, only if you turn it on** (settings → City): your IP address is sent to `free.freeipapi.com`, which
   returns the city (the service keeps request logs). At most every 6 hours or after a network change; coordinates are
-  not sent anywhere. While it is on, a city chosen by hand is replaced by the detected one.
+  not sent anywhere. While it is on, the city search in the settings is disabled.
 * Nothing else leaves your machine; there are no accounts, keys or analytics.
 
 ## Install

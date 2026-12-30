@@ -21,6 +21,7 @@ KCM.SimpleKCM {
     property string cfg_cityUrlDefault
     property bool cfg_autoLocation
     property bool cfg_autoLocationDefault
+    readonly property bool manual: !cfg_autoLocation  // the city is chosen by hand, not by IP address
     property string cfg_language
     property string cfg_languageDefault
     property string cfg_tempUnit
@@ -59,6 +60,8 @@ KCM.SimpleKCM {
     }
 
     property string checking: ""
+    property string nowCity: ""   // the city the widget shows now and its name (data.json)
+    property string nowPlace: ""
     Script { id: script }
 
     // ---- source (Sources.js); the place is stored in cityUrl with the source's prefix ----
@@ -77,9 +80,58 @@ KCM.SimpleKCM {
                                + " --lang=" + shellQuote(lang) + " #" + seq)
     }
     function omLabel(it) {
-        return it.name + [it.region, it.country].filter(function (x) { return x && x !== it.name })
+        return it.name + [it.detail, it.region, it.country].filter(function (x) { return x && x !== it.name })
                                                 .map(function (x) { return ", " + x }).join("")
     }
+
+    // ---- rp5 search by typed text: a country gives its cities, other text gives places (see find.py) ----
+    property var findItems: []
+    property bool findOpen: false  // the list is hidden once a place is chosen and returns if it is not suitable
+    property bool findBusy: false
+    property int findToken: 0  // increases with every request; outdated answers are ignored
+    function findRun(arg, value) {
+        checking = ""
+        findToken++
+        findBusy = true
+        status.ok = true
+        status.text = tr(arg === "find-id" ? "c_f_wait" : "b_loading")
+        seq++
+        finder.connectSource("timeout 120 " + script.cmd + " --" + arg + "=" + shellQuote(value)
+                             + " --lang=" + shellQuote(lang) + " #" + findToken + " " + arg + " " + seq)
+    }
+    function findSearch() {
+        var q = findField.text.trim()
+        if (q === "") return
+        findItems = []
+        if (/^\d+$/.test(q) || /(^|[\/.])rp5\.[a-z.]+\//i.test(q)) {  // an rp5 link or page number instead of a name
+            findToken++
+            findBusy = false
+            runCheck(q)
+            return
+        }
+        findRun("find", q)
+    }
+    function findPick(i) {
+        var it = findItems[i]
+        findList.currentIndex = i
+        findOpen = false
+        if (it.path) {
+            findField.text = it.name
+            findItems = []
+            findRun("find-country", it.path)
+        } else if (it.id) {
+            findRun("find-id", it.id)
+        } else {
+            findToken++
+            findBusy = false
+            runCheck(it.city)
+        }
+    }
+    function setCity(u) {
+        cfg_cityUrl = u
+        cityCombo.currentIndex = indexOfCity(u)
+    }
+    function foundText(r) { return tr("c_found") + ": " + r.place + (r.region ? " (" + r.region + ")" : "") + ", " + r.temp + "°" }
 
     // the user's country from the system locale (de_DE → DE): browsing starts there
     readonly property string homeCountry: (Qt.locale().name.split(/[_.@-]/)[1] || "").toUpperCase()
@@ -88,9 +140,10 @@ KCM.SimpleKCM {
     property string homePath: ""
     property bool homeDone: false
     Component.onCompleted: {
+        nowReader.connectSource("cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/data.json\" 2>/dev/null #" + (++seq))
         showPresets = homeCountry === "MD" || indexOfCity(cfg_cityUrl) >= 0
         if (srcOm) placeReader.connectSource("cat \"${XDG_CONFIG_HOME:-$HOME/.config}/meteomosaic/config.json\" #" + (++seq))
-        else if (cfg_cityUrl === "") startBrowse()  // no city yet: start browsing from the user's country
+        else if (cfg_cityUrl === "") findField.forceActiveFocus()  // no city yet: start with the search
     }
 
     function startBrowse() {
@@ -113,9 +166,8 @@ KCM.SimpleKCM {
             if (items[i].path === homePath) { pick(0, i); return }
     }
 
-    function runCheck() {
-        var u = urlField.text.trim()
-        if (u === "") return
+    // loads the page of an rp5 city; the city is selected only if it has a forecast
+    function runCheck(u) {
         checking = u
         status.text = tr("c_checking")
         status.ok = true
@@ -150,10 +202,7 @@ KCM.SimpleKCM {
         if (i === 0) return
         var e = lv[k].items[i]
         if (e.city !== "") {
-            urlField.text = e.city
-            cfg_cityUrl = e.city
-            cityCombo.currentIndex = indexOfCity(e.city)
-            runCheck()
+            runCheck(e.city)
         } else {
             status.text = ""
         }
@@ -211,19 +260,43 @@ KCM.SimpleKCM {
         engine: "executable"
         onNewData: (source, data) => {
             disconnectSource(source)
+            if (source.indexOf(" --check=" + page.shellQuote(page.checking) + " ") < 0) return  // another city was chosen since
             try {
                 var r = JSON.parse(data["stdout"])
                 status.ok = r.ok
-                // replace a name-based address with the page number unless the field has changed since
-                if (r.ok && r.city && r.city !== page.checking && urlField.text.trim() === page.checking) {
-                    urlField.text = r.city
-                    page.cfg_cityUrl = r.city
-                }
-                status.text = r.ok ? page.tr("c_found") + ": " + r.place + (r.region ? " (" + r.region + ")" : "") + ", " + r.temp + "°"
+                if (!r.ok) page.findOpen = true
+                else page.setCity(r.city)
+                status.text = r.ok ? page.foundText(r)
                                    : page.tr("c_unsuitable") + ": " + r.error
             } catch (e) {
                 status.ok = false
                 status.text = page.tr("c_cant")
+            }
+        }
+    }
+
+    P5Support.DataSource {
+        id: finder
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            var m = source.match(/ #(\d+) (\S+) \d+$/)
+            if (!m || Number(m[1]) !== page.findToken) return
+            page.findBusy = false
+            var r = null
+            try { r = JSON.parse(data["stdout"]) } catch (e) { r = null }
+            status.ok = !!r && r.ok
+            if (!r || !r.ok) {
+                page.findOpen = true
+                status.text = r && r.none ? page.tr("c_f_none") : page.tr("c_cant") + (r && r.error ? ": " + r.error : "")
+            } else if (m[2] === "find-id") {
+                page.setCity(r.city)
+                status.text = (r.kind === "region" ? page.tr("c_f_near").replace("{p}", r.place).replace("{d}", r.km) : page.foundText(r))
+            } else {
+                page.findItems = r.items
+                page.findOpen = true
+                status.ok = r.items.length > 0
+                status.text = r.items.length ? "" : page.tr("c_om_none")
             }
         }
     }
@@ -245,6 +318,19 @@ KCM.SimpleKCM {
             page.omItems = r.items
             omStatus.ok = r.items.length > 0
             omStatus.text = r.items.length ? "" : page.tr("c_om_none")
+        }
+    }
+
+    P5Support.DataSource {
+        id: nowReader
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            try {
+                var d = JSON.parse(data["stdout"])
+                page.nowPlace = d.place ? d.place + (d.region && d.region !== d.place ? ", " + d.region : "") : ""
+                page.nowCity = d.city || ""
+            } catch (e) {}
         }
     }
 
@@ -285,14 +371,31 @@ KCM.SimpleKCM {
     }
 
     Kirigami.FormLayout {
+        // ---- travel mode: city by IP address; everything for choosing a city by hand is then disabled ----
+        QQC2.CheckBox {
+            Kirigami.FormData.label: page.tr("c_travel")
+            text: page.tr("c_autoloc")
+            checked: page.cfg_autoLocation
+            onToggled: page.cfg_autoLocation = checked
+        }
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            text: page.tr("c_autoloc_hint")
+        }
+
+        Item { Kirigami.FormData.isSection: true }
+
         // ---- weather source ----
         RadioOptions {
+            enabled: page.manual
             Kirigami.FormData.label: page.tr("c_source")
             items: Src.LIST.map(function (s) { return { value: s.id, text: page.tr(s.option) } })
             value: page.srcId
             onPicked: v => {
                 page.srcId = v  // the source itself changes once a place is chosen
-                if (!page.srcOm && !page.browseStarted && page.cfg_cityUrl === "") page.startBrowse()
             }
         }
 
@@ -306,6 +409,7 @@ KCM.SimpleKCM {
             text: page.tr("c_om_hint")
         }
         RowLayout {
+            enabled: page.manual
             visible: page.srcOm
             Kirigami.FormData.label: page.tr("c_om_place")
             QQC2.TextField {
@@ -322,7 +426,7 @@ KCM.SimpleKCM {
             }
         }
         QQC2.ComboBox {
-            visible: page.srcOm && page.omItems.length > 0
+            visible: page.manual && page.srcOm && page.omItems.length > 0
             Layout.preferredWidth: Kirigami.Units.gridUnit * 18
             model: [page.tr("c_om_pick").replace("{n}", page.omItems.length)]
                    .concat(page.omItems.map(function (it) { return page.omLabel(it) }))
@@ -354,9 +458,62 @@ KCM.SimpleKCM {
             text: page.tr("c_om_now") + ": " + page.omChosen
         }
 
+        // ---- rp5: search ----
+        RowLayout {
+            enabled: page.manual
+            visible: !page.srcOm
+            Kirigami.FormData.label: page.tr("c_om_place")
+            QQC2.TextField {
+                id: findField
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 18
+                placeholderText: page.tr("c_f_ph")
+                // handled here so that Enter does not also press the default button of the dialog
+                Keys.onReturnPressed: page.findSearch()
+                Keys.onEnterPressed: page.findSearch()
+                Keys.onDownPressed: if (findList.count > 0) { findList.currentIndex = 0; findList.forceActiveFocus() }
+            }
+            QQC2.Button {
+                text: page.tr("c_om_find")
+                icon.name: "search"
+                enabled: !page.findBusy && findField.text.trim() !== ""
+                onClicked: page.findSearch()
+            }
+        }
+        Item {  // the list has a fixed height: the form ignores the preferred size of a ScrollView
+            visible: page.manual && !page.srcOm && page.findOpen && page.findItems.length > 0
+            implicitWidth: Kirigami.Units.gridUnit * 24
+            implicitHeight: Math.min(page.findItems.length, 7) * findList.rowHeight + Kirigami.Units.smallSpacing * 2
+            QQC2.ScrollView {
+                anchors.fill: parent
+                clip: true
+                Component.onCompleted: if (background) background.visible = true
+                ListView {
+                    id: findList
+                    readonly property real rowHeight: Math.round(Kirigami.Units.gridUnit * 1.7)
+                    clip: true
+                    model: page.findItems
+                    currentIndex: -1
+                    onModelChanged: currentIndex = -1  // nothing is chosen in a new list
+                    keyNavigationEnabled: true
+                    Keys.onReturnPressed: if (currentIndex >= 0) page.findPick(currentIndex)
+                    Keys.onEnterPressed: if (currentIndex >= 0) page.findPick(currentIndex)
+                    delegate: QQC2.ItemDelegate {
+                        required property int index
+                        required property var modelData
+                        width: ListView.view.width
+                        height: findList.rowHeight
+                        highlighted: ListView.isCurrentItem
+                        text: page.omLabel(modelData) + (modelData.path ? "…" : "")
+                        onClicked: page.findPick(index)
+                    }
+                }
+            }
+        }
+
         // ---- rp5: city ----
         QQC2.ComboBox {
             id: cityCombo
+            enabled: page.manual
             visible: page.showPresets && !page.srcOm
             Kirigami.FormData.label: page.tr("c_city")
             Layout.preferredWidth: Kirigami.Units.gridUnit * 18
@@ -371,29 +528,15 @@ KCM.SimpleKCM {
             displayText: currentIndex >= 0 ? currentText : page.tr("c_custom")
             onActivated: index => {
                 page.cfg_cityUrl = P.CITIES[index].city
-                urlField.text = P.CITIES[index].city
+                page.checking = ""
                 status.text = ""
             }
         }
 
-        RowLayout {
-            visible: !page.srcOm
-            Kirigami.FormData.label: page.tr("c_link")
-            QQC2.TextField {
-                id: urlField
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 18
-                text: Src.byPlace(page.cfg_cityUrl).picker === "rp5" ? page.cfg_cityUrl : ""
-                placeholderText: "https://rp5.ru/…"
-                onTextEdited: {
-                    page.cfg_cityUrl = text.trim()
-                    cityCombo.currentIndex = page.indexOfCity(text.trim())
-                    status.text = ""
-                }
-            }
-            QQC2.Button {
-                text: page.tr("c_check")
-                onClicked: page.runCheck()
-            }
+        QQC2.Label {  // the city in use, until another one is found
+            visible: page.manual && !page.srcOm && status.text === "" && page.nowPlace !== "" && page.nowCity === page.cfg_cityUrl
+            textFormat: Text.PlainText
+            text: page.tr("c_om_now") + ": " + page.nowPlace
         }
 
         QQC2.Label {
@@ -403,16 +546,18 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 24
             wrapMode: Text.WordWrap
             color: ok ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
-            visible: text !== "" && !page.srcOm
+            visible: page.manual && text !== "" && !page.srcOm
         }
 
         QQC2.Button {
+            enabled: page.manual
             visible: !page.browseStarted && !page.srcOm
             text: page.tr("b_browse")
             onClicked: page.startBrowse()
         }
 
         ColumnLayout {
+            enabled: page.manual
             visible: page.browseStarted && !page.srcOm
             Repeater {
                 model: page.levels.length
@@ -445,24 +590,7 @@ KCM.SimpleKCM {
             opacity: 0.7
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             text: page.tr("c_hint")
-            visible: !page.srcOm
-        }
-
-        Item { Kirigami.FormData.isSection: true }
-
-        // travel mode: city by IP address
-        QQC2.CheckBox {
-            Kirigami.FormData.label: page.tr("c_travel")
-            text: page.tr("c_autoloc")
-            checked: page.cfg_autoLocation
-            onToggled: page.cfg_autoLocation = checked
-        }
-        QQC2.Label {
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-            wrapMode: Text.WordWrap
-            opacity: 0.7
-            font.pointSize: Kirigami.Theme.smallFont.pointSize
-            text: page.tr("c_autoloc_hint")
+            visible: page.manual && !page.srcOm
         }
 
         // ---- language and units ----

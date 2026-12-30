@@ -55,13 +55,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `stale` | Could not refresh, showing saved data ({age}) | 无法更新，显示已保存的数据（{age}） | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | 城市未更改 | error message | |
 | `c_city` | City: | 城市： | settings: dropdown label | |
-| `c_link` | rp5 link: | rp5 链接： | settings: text field label | |
-| `c_check` | Check | 检查 |  | |
 | `c_checking` | Checking… | 正在检查… |  | |
 | `c_found` | Found | 已找到 |  | |
 | `c_unsuitable` | Not suitable | 不适用 |  | |
 | `c_cant` | Could not check | 无法检查 |  | |
-| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | rp5 上全球任何城市都可以：点击“按国家选择…”选取。没找到？请在浏览器中到 rp5 查找（该站搜索仅在浏览器中可用），打开城市页面并把网址粘贴到这里。页面编号也可以。 | settings: help text under the city selector | |
+| `c_hint` | Type a city or a country and press Enter. The name is sent to geocoding-api.open-meteo.com to find the place; the weather comes from rp5. Not found? Open the city on rp5 in a browser and paste its address here. | 输入城市或国家并按 Enter。名称会发送到 geocoding-api.open-meteo.com 以查找地点；天气来自 rp5。没找到？请在浏览器中打开 rp5 上的城市页面，并将地址粘贴到同一栏。 | settings: help text under the city selector | |
+| `c_f_ph` | City or country | 城市或国家 | settings: placeholder of the search field | |
+| `c_f_wait` | Looking it up on rp5… | 正在 rp5 上查找… | settings: a chosen place is being looked up on rp5 | |
+| `c_f_none` | rp5 has no such place. Try a larger city nearby or choose Open-Meteo as the source. | rp5 上没有这个地点。请尝试附近较大的城市，或选择 Open-Meteo 作为来源。 | settings: rp5 has no such place | |
+| `c_f_near` | rp5 has no such place, the main city of the region was taken: {p} ({d} km away) | rp5 上没有这个地点，已改用该地区的主要城市：{p}（距离 {d} 公里） | settings: rp5 has another place nearby; {p} = its name, {d} = distance | |
 | `b_browse` | Choose by country… | 按国家选择… | button | |
 | `b_country` | — country — | — 国家 — |  | |
 | `b_region` | — region / district — | — 地区 / 区县 — |  | |
@@ -176,7 +178,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `no_city_btn` | Choose city… | 选择城市… | button: opens the settings | |
 | `c_travel` | Travel: | 旅行： | settings: section label | |
 | `c_autoloc` | Choose the city automatically by IP address | 按 IP 地址自动选择城市 |  | |
-| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | 网络变化时（或每 6 小时一次）会把您的 IP 地址发送到 free.freeipapi.com，由它返回城市名，小部件再在 rp5 上查找。该服务会保留请求日志。精度为城市级：使用移动网络时可能显示运营商所在城市。启用期间，手动选择的城市会被替换。 | keep the host name unchanged | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. While this is on, a city cannot be chosen by hand. | 网络变化时（或每 6 小时一次）会把您的 IP 地址发送到 free.freeipapi.com，由它返回城市名，小部件再在 rp5 上查找。该服务会保留请求日志。精度为城市级：使用移动网络时可能显示运营商所在城市。启用期间无法手动选择城市。 | keep the host name unchanged | |
 | `loc_by_ip` | By IP: {p} | 按 IP：{p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | 在 rp5 上未找到“{n}”（按 IP），显示所选城市 | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | 米/秒 |  | |
@@ -207,6 +209,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat` | National weather service | 国家气象部门 | settings, section title | |
 | `c_nat_on` | Show tomorrow’s forecast from {s} | 显示 {s} 的明天预报 | settings checkbox; {s} = name of the site, e.g. meteo.md | |
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | 地区：{p}。页面每天加载两次；不会发送您的城市。 | settings; {p} = name of the district | |
+| `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}，城市：{p}。每天加载两次；只发送该城市的编号。 | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | 小组件需要 Python 3：请安装 python3 软件包并重启 Plasma。 | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | 晴 | weather description | |
 | `weather.mainly_clear` | Mostly clear | 大部晴朗 | weather description | |

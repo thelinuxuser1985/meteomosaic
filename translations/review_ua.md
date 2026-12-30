@@ -55,13 +55,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `stale` | Could not refresh, showing saved data ({age}) | Не вдалося оновити дані, показано збережені ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Місто не змінено | error message | |
 | `c_city` | City: | Місто: | settings: dropdown label | |
-| `c_link` | rp5 link: | Посилання на rp5: | settings: text field label | |
-| `c_check` | Check | Перевірити |  | |
 | `c_checking` | Checking… | Перевіряю… |  | |
 | `c_found` | Found | Знайдено |  | |
 | `c_unsuitable` | Not suitable | Не підходить |  | |
 | `c_cant` | Could not check | Не вдалося перевірити |  | |
-| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Підійде будь-яке місто світу з rp5: оберіть його кнопкою «Обрати за країнами…». Не знайшли? Знайдіть місто на rp5 у браузері (пошук там працює лише в браузері), відкрийте його сторінку та вставте адресу сюди. Підійде й просто номер сторінки. | settings: help text under the city selector | |
+| `c_hint` | Type a city or a country and press Enter. The name is sent to geocoding-api.open-meteo.com to find the place; the weather comes from rp5. Not found? Open the city on rp5 in a browser and paste its address here. | Введіть місто або країну й натисніть Enter. Назва надсилається на geocoding-api.open-meteo.com, щоб знайти місце; погода береться з rp5. Не знайшли? Відкрийте місто на rp5 у браузері та вставте його адресу в це саме поле. | settings: help text under the city selector | |
+| `c_f_ph` | City or country | Місто або країна | settings: placeholder of the search field | |
+| `c_f_wait` | Looking it up on rp5… | Шукаю на rp5… | settings: a chosen place is being looked up on rp5 | |
+| `c_f_none` | rp5 has no such place. Try a larger city nearby or choose Open-Meteo as the source. | На rp5 такого місця немає. Спробуйте більше місто поруч або виберіть джерело Open-Meteo. | settings: rp5 has no such place | |
+| `c_f_near` | rp5 has no such place, the main city of the region was taken: {p} ({d} km away) | На rp5 такого місця немає, взято головне місто регіону: {p} ({d} км) | settings: rp5 has another place nearby; {p} = its name, {d} = distance | |
 | `b_browse` | Choose by country… | Обрати за країнами… | button | |
 | `b_country` | — country — | — країна — |  | |
 | `b_region` | — region / district — | — регіон / район — |  | |
@@ -176,7 +178,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `no_city_btn` | Choose city… | Вибрати місто… | button: opens the settings | |
 | `c_travel` | Travel: | Подорожі: | settings: section label | |
 | `c_autoloc` | Choose the city automatically by IP address | Визначати місто автоматично за IP-адресою |  | |
-| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | Під час зміни мережі (або раз на 6 год) ваша IP-адреса надсилається на free.freeipapi.com, він повертає місто, а віджет знаходить його на rp5. Сервіс веде журнал запитів. Точність — до міста: через мобільний інтернет може показати місто оператора. Поки увімкнено, вибране вручну місто замінюється. | keep the host name unchanged | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. While this is on, a city cannot be chosen by hand. | Під час зміни мережі (або раз на 6 год) ваша IP-адреса надсилається на free.freeipapi.com, він повертає місто, а віджет знаходить його на rp5. Сервіс веде журнал запитів. Точність — до міста: через мобільний інтернет може показати місто оператора. Поки увімкнено, вибрати місто вручну не можна. | keep the host name unchanged | |
 | `loc_by_ip` | By IP: {p} | За IP: {p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | «{n}» (за IP) не знайдено на rp5, показано вибране місто | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | м/с |  | |
@@ -207,6 +209,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat` | National weather service | Прогноз метеослужби | settings, section title | |
 | `c_nat_on` | Show tomorrow’s forecast from {s} | Показувати прогноз на завтра з {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Район: {p}. Сторінка завантажується двічі на добу; ваше місто не передається. | settings; {p} = name of the district | |
+| `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, місто: {p}. Завантажується двічі на добу; надсилається лише номер цього міста. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Віджету потрібен Python 3: встановіть пакет python3 і перезапустіть Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Ясно | weather description | |
 | `weather.mainly_clear` | Mostly clear | Малохмарно | weather description | |

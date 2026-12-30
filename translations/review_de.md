@@ -55,13 +55,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `stale` | Could not refresh, showing saved data ({age}) | Aktualisierung fehlgeschlagen, gespeicherte Daten ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Ort nicht geändert | error message | |
 | `c_city` | City: | Ort: | settings: dropdown label | |
-| `c_link` | rp5 link: | rp5-Link: | settings: text field label | |
-| `c_check` | Check | Prüfen |  | |
 | `c_checking` | Checking… | Prüfe… |  | |
 | `c_found` | Found | Gefunden |  | |
 | `c_unsuitable` | Not suitable | Ungeeignet |  | |
 | `c_cant` | Could not check | Prüfung nicht möglich |  | |
-| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Jeder Ort der Welt von rp5 ist möglich: Wählen Sie ihn mit „Nach Land wählen…“. Nicht gefunden? Suchen Sie den Ort auf rp5 im Browser (die Suche funktioniert nur dort), öffnen Sie seine Seite und fügen Sie die Adresse hier ein. Die Seitennummer genügt auch. | settings: help text under the city selector | |
+| `c_hint` | Type a city or a country and press Enter. The name is sent to geocoding-api.open-meteo.com to find the place; the weather comes from rp5. Not found? Open the city on rp5 in a browser and paste its address here. | Stadt oder Land eingeben und Enter drücken. Der Name wird an geocoding-api.open-meteo.com gesendet, um den Ort zu finden; das Wetter kommt von rp5. Nicht gefunden? Öffnen Sie die Stadt auf rp5 im Browser und fügen Sie die Adresse in dasselbe Feld ein. | settings: help text under the city selector | |
+| `c_f_ph` | City or country | Stadt oder Land | settings: placeholder of the search field | |
+| `c_f_wait` | Looking it up on rp5… | Suche auf rp5… | settings: a chosen place is being looked up on rp5 | |
+| `c_f_none` | rp5 has no such place. Try a larger city nearby or choose Open-Meteo as the source. | Diesen Ort gibt es auf rp5 nicht. Versuchen Sie eine größere Stadt in der Nähe oder wählen Sie Open-Meteo als Quelle. | settings: rp5 has no such place | |
+| `c_f_near` | rp5 has no such place, the main city of the region was taken: {p} ({d} km away) | Diesen Ort gibt es auf rp5 nicht, stattdessen der Hauptort der Region: {p} ({d} km entfernt) | settings: rp5 has another place nearby; {p} = its name, {d} = distance | |
 | `b_browse` | Choose by country… | Nach Land wählen… | button | |
 | `b_country` | — country — | — Land — |  | |
 | `b_region` | — region / district — | — Region / Bezirk — |  | |
@@ -176,7 +178,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `no_city_btn` | Choose city… | Ort wählen… | button: opens the settings | |
 | `c_travel` | Travel: | Reisen: | settings: section label | |
 | `c_autoloc` | Choose the city automatically by IP address | Ort automatisch über die IP-Adresse bestimmen |  | |
-| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | Beim Netzwechsel (oder alle 6 Stunden) wird Ihre IP-Adresse an free.freeipapi.com gesendet, das den Ort zurückgibt; das Widget sucht ihn dann auf rp5. Der Dienst protokolliert Anfragen. Genauigkeit auf Ortsebene: über mobiles Internet kann der Ort des Anbieters erscheinen. Solange aktiv, wird ein manuell gewählter Ort ersetzt. | keep the host name unchanged | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. While this is on, a city cannot be chosen by hand. | Beim Netzwechsel (oder alle 6 Stunden) wird Ihre IP-Adresse an free.freeipapi.com gesendet, das den Ort zurückgibt; das Widget sucht ihn dann auf rp5. Der Dienst protokolliert Anfragen. Genauigkeit auf Ortsebene: über mobiles Internet kann der Ort des Anbieters erscheinen. Solange dies aktiv ist, kann kein Ort manuell gewählt werden. | keep the host name unchanged | |
 | `loc_by_ip` | By IP: {p} | Per IP: {p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | „{n}“ (per IP) auf rp5 nicht gefunden, gewählter Ort wird angezeigt | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | m/s |  | |
@@ -207,6 +209,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat` | National weather service | Nationaler Wetterdienst | settings, section title | |
 | `c_nat_on` | Show tomorrow’s forecast from {s} | Vorhersage für morgen von {s} anzeigen | settings checkbox; {s} = name of the site, e.g. meteo.md | |
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Bezirk: {p}. Die Seite wird zweimal täglich geladen; Ihr Ort wird nicht übermittelt. | settings; {p} = name of the district | |
+| `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, Stadt: {p}. Wird zweimal täglich geladen; übermittelt wird nur die Nummer dieser Stadt. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Das Widget benötigt Python 3: Installieren Sie das Paket python3 und starten Sie Plasma neu. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Klar | weather description | |
 | `weather.mainly_clear` | Mostly clear | Überwiegend klar | weather description | |

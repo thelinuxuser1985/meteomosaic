@@ -55,13 +55,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `stale` | Could not refresh, showing saved data ({age}) | Güncellenemedi, kayıtlı veriler gösteriliyor ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Şehir değiştirilmedi | error message | |
 | `c_city` | City: | Şehir: | settings: dropdown label | |
-| `c_link` | rp5 link: | rp5 bağlantısı: | settings: text field label | |
-| `c_check` | Check | Denetle |  | |
 | `c_checking` | Checking… | Denetleniyor… |  | |
 | `c_found` | Found | Bulundu |  | |
 | `c_unsuitable` | Not suitable | Uygun değil |  | |
 | `c_cant` | Could not check | Denetlenemedi |  | |
-| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | rp5’teki dünyanın herhangi bir şehri olur: “Ülkeye göre seç…” ile seçin. Bulamadınız mı? Şehri tarayıcıda rp5’te arayın (aramaları yalnızca orada çalışır), sayfasını açın ve adresi buraya yapıştırın. Sayfa numarası da olur. | settings: help text under the city selector | |
+| `c_hint` | Type a city or a country and press Enter. The name is sent to geocoding-api.open-meteo.com to find the place; the weather comes from rp5. Not found? Open the city on rp5 in a browser and paste its address here. | Bir şehir veya ülke yazıp Enter’a basın. Yeri bulmak için ad geocoding-api.open-meteo.com adresine gönderilir; hava durumu rp5’ten gelir. Bulamadınız mı? Şehri tarayıcıda rp5’te açıp adresini aynı alana yapıştırın. | settings: help text under the city selector | |
+| `c_f_ph` | City or country | Şehir veya ülke | settings: placeholder of the search field | |
+| `c_f_wait` | Looking it up on rp5… | rp5’te aranıyor… | settings: a chosen place is being looked up on rp5 | |
+| `c_f_none` | rp5 has no such place. Try a larger city nearby or choose Open-Meteo as the source. | rp5’te böyle bir yer yok. Yakındaki daha büyük bir şehri deneyin veya kaynak olarak Open-Meteo’yu seçin. | settings: rp5 has no such place | |
+| `c_f_near` | rp5 has no such place, the main city of the region was taken: {p} ({d} km away) | rp5’te böyle bir yer yok, bölgenin ana şehri alındı: {p} ({d} km uzakta) | settings: rp5 has another place nearby; {p} = its name, {d} = distance | |
 | `b_browse` | Choose by country… | Ülkeye göre seç… | button | |
 | `b_country` | — country — | — ülke — |  | |
 | `b_region` | — region / district — | — bölge / ilçe — |  | |
@@ -176,7 +178,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `no_city_btn` | Choose city… | Şehir seç… | button: opens the settings | |
 | `c_travel` | Travel: | Seyahat: | settings: section label | |
 | `c_autoloc` | Choose the city automatically by IP address | Şehri IP adresine göre otomatik seç |  | |
-| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | Ağ değiştiğinde (veya 6 saatte bir) IP adresiniz free.freeipapi.com’a gönderilir, o da şehri döndürür; widget şehri rp5’te bulur. Servis istek kayıtları tutar. Doğruluk şehir düzeyindedir: mobil internetle operatörün şehri görünebilir. Açıkken elle seçilen şehir değiştirilir. | keep the host name unchanged | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. While this is on, a city cannot be chosen by hand. | Ağ değiştiğinde (veya 6 saatte bir) IP adresiniz free.freeipapi.com’a gönderilir, o da şehri döndürür; widget şehri rp5’te bulur. Servis istek kayıtları tutar. Doğruluk şehir düzeyindedir: mobil internetle operatörün şehri görünebilir. Açıkken elle şehir seçilemez. | keep the host name unchanged | |
 | `loc_by_ip` | By IP: {p} | IP’ye göre: {p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | “{n}” (IP’ye göre) rp5’te bulunamadı, seçilen şehir gösteriliyor | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | m/sn |  | |
@@ -207,6 +209,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat` | National weather service | Ulusal meteoroloji servisi | settings, section title | |
 | `c_nat_on` | Show tomorrow’s forecast from {s} | Yarının tahminini {s} sitesinden göster | settings checkbox; {s} = name of the site, e.g. meteo.md | |
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | İlçe: {p}. Sayfa günde iki kez yüklenir; şehriniz gönderilmez. | settings; {p} = name of the district | |
+| `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, şehir: {p}. Günde iki kez yüklenir; yalnızca bu şehrin numarası gönderilir. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Widget için Python 3 gerekli: python3 paketini kurun ve Plasma’yı yeniden başlatın. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Açık | weather description | |
 | `weather.mainly_clear` | Mostly clear | Çoğunlukla açık | weather description | |

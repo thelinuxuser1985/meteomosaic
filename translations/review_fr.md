@@ -55,13 +55,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `stale` | Could not refresh, showing saved data ({age}) | Actualisation impossible, données enregistrées affichées ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | Ville non modifiée | error message | |
 | `c_city` | City: | Ville : | settings: dropdown label | |
-| `c_link` | rp5 link: | Lien rp5 : | settings: text field label | |
-| `c_check` | Check | Vérifier |  | |
 | `c_checking` | Checking… | Vérification… |  | |
 | `c_found` | Found | Trouvée |  | |
 | `c_unsuitable` | Not suitable | Non valide |  | |
 | `c_cant` | Could not check | Vérification impossible |  | |
-| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | Toute ville du monde sur rp5 convient : choisissez-la avec « Choisir par pays… ». Introuvable ? Cherchez-la sur rp5 dans le navigateur (leur recherche ne fonctionne que là), ouvrez la page de la ville et collez ici l’adresse. Le numéro de page convient aussi. | settings: help text under the city selector | |
+| `c_hint` | Type a city or a country and press Enter. The name is sent to geocoding-api.open-meteo.com to find the place; the weather comes from rp5. Not found? Open the city on rp5 in a browser and paste its address here. | Saisissez une ville ou un pays et appuyez sur Entrée. Le nom est envoyé à geocoding-api.open-meteo.com pour trouver le lieu ; la météo vient de rp5. Introuvable ? Ouvrez la ville sur rp5 dans un navigateur et collez son adresse dans ce même champ. | settings: help text under the city selector | |
+| `c_f_ph` | City or country | Ville ou pays | settings: placeholder of the search field | |
+| `c_f_wait` | Looking it up on rp5… | Recherche sur rp5… | settings: a chosen place is being looked up on rp5 | |
+| `c_f_none` | rp5 has no such place. Try a larger city nearby or choose Open-Meteo as the source. | Ce lieu n’existe pas sur rp5. Essayez une plus grande ville proche ou choisissez la source Open-Meteo. | settings: rp5 has no such place | |
+| `c_f_near` | rp5 has no such place, the main city of the region was taken: {p} ({d} km away) | Ce lieu n’existe pas sur rp5, la ville principale de la région a été prise : {p} (à {d} km) | settings: rp5 has another place nearby; {p} = its name, {d} = distance | |
 | `b_browse` | Choose by country… | Choisir par pays… | button | |
 | `b_country` | — country — | — pays — |  | |
 | `b_region` | — region / district — | — région / district — |  | |
@@ -176,7 +178,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `no_city_btn` | Choose city… | Choisir la ville… | button: opens the settings | |
 | `c_travel` | Travel: | Voyages : | settings: section label | |
 | `c_autoloc` | Choose the city automatically by IP address | Choisir la ville automatiquement d’après l’adresse IP |  | |
-| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | Au changement de réseau (ou toutes les 6 heures), votre adresse IP est envoyée à free.freeipapi.com, qui renvoie la ville ; le widget la cherche ensuite sur rp5. Le service conserve des journaux de requêtes. Précision au niveau de la ville : via l’internet mobile, la ville de l’opérateur peut s’afficher. Tant que l’option est active, la ville choisie à la main est remplacée. | keep the host name unchanged | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. While this is on, a city cannot be chosen by hand. | Au changement de réseau (ou toutes les 6 heures), votre adresse IP est envoyée à free.freeipapi.com, qui renvoie la ville ; le widget la cherche ensuite sur rp5. Le service conserve des journaux de requêtes. Précision au niveau de la ville : via l’internet mobile, la ville de l’opérateur peut s’afficher. Tant que l’option est active, une ville ne peut pas être choisie à la main. | keep the host name unchanged | |
 | `loc_by_ip` | By IP: {p} | Par IP : {p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | « {n} » (par IP) introuvable sur rp5, la ville choisie est affichée | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | m/s |  | |
@@ -207,6 +209,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat` | National weather service | Service météorologique national | settings, section title | |
 | `c_nat_on` | Show tomorrow’s forecast from {s} | Afficher la prévision pour demain de {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | District : {p}. La page est chargée deux fois par jour ; votre ville n’est pas transmise. | settings; {p} = name of the district | |
+| `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, ville : {p}. Chargé deux fois par jour ; seul le numéro de cette ville est transmis. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Le widget a besoin de Python 3 : installez le paquet python3 et redémarrez Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | Ciel dégagé | weather description | |
 | `weather.mainly_clear` | Mostly clear | Plutôt dégagé | weather description | |

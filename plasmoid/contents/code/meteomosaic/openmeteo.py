@@ -68,11 +68,35 @@ def wmo_icon(code, night, ptype=None, pint=None):
     return icon_for({0: None, 1: 3, 2: 5, 3: 7}[w[3]], ptype or w[1], pint if pint is not None else w[2], night)
 
 
+OM_TWIN_KM = 15  # entries with the same label this close are one town
+
+
 def om_place_fields(item):
     """Geocoder answer → short place fields."""
     return {"name": clean_text(item.get("name"), 80), "region": clean_text(item.get("admin1"), 80),
             "admin2": clean_text(item.get("admin2"), 80),
             "country": clean_text(item.get("country"), 80), "cc": clean_text(item.get("country_code"), 3).upper()}
+
+
+def om_distinct(items):
+    """Makes places with the same label distinguishable. The geocoder often lists one town twice a few kilometres apart:
+    only the larger entry is kept. Real namesakes in one region get a detail: the district or, without it, coordinates."""
+    out = []
+    for x in items:
+        twin = next((y for y in out if (x["name"], x["region"], x["country"]) == (y["name"], y["region"], y["country"])
+                     and haversine(x["lat"], x["lon"], y["lat"], y["lon"]) <= OM_TWIN_KM
+                     and not (x["district"] and y["district"] and x["district"] != y["district"])), None)
+        if twin is None:
+            out.append(x)
+        elif x["population"] > twin["population"]:
+            out[out.index(twin)] = x
+    for x in out:
+        same = [y for y in out if (x["name"], x["region"], x["country"]) == (y["name"], y["region"], y["country"])]
+        x["detail"] = ""
+        if len(same) > 1:
+            unique = x["district"] and sum(y["district"] == x["district"] for y in same) == 1
+            x["detail"] = x["district"] if unique else "%.2f, %.2f" % (x["lat"], x["lon"])
+    return out
 
 
 def om_search(text, lang):
@@ -85,9 +109,11 @@ def om_search(text, lang):
         if it.get("id") is None or it.get("latitude") is None:
             continue
         x = om_place_fields(it)
-        x.update(id=int(it["id"]), lat=round(float(it["latitude"]), 2), lon=round(float(it["longitude"]), 2))
+        x["is_country"] = str(it.get("feature_code") or "").startswith("PCL")
+        x.update(id=int(it["id"]), lat=round(float(it["latitude"]), 2), lon=round(float(it["longitude"]), 2),
+                 district=x["admin2"] or clean_text(it.get("admin3"), 80), population=int(it.get("population") or 0))
         items.append(x)
-    return {"ok": True, "items": items}
+    return {"ok": True, "items": om_distinct(items)}
 
 
 def om_get(pid, lang):

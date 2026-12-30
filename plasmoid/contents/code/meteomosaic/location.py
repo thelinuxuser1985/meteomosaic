@@ -111,7 +111,9 @@ def try_locate(cfg, src, now, force=False):
     if not force:
         if st.get("error_ts") and ts - st["error_ts"] < LOC_RETRY and not new_net:
             return None
-        if not new_net and ts - (st.get("ts") or 0) < LOC_EVERY:
+        # a city set by hand while the mode is on is replaced at once
+        moved = st.get("found") and st.get("city") != src.place(cfg)
+        if not new_net and not moved and ts - (st.get("ts") or 0) < LOC_EVERY:
             return None
     try:
         g = json.loads(fetch_raw(LOC_URL))

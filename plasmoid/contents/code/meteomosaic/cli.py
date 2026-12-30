@@ -32,6 +32,7 @@ from .browse import browse, home_country
 from .chance import try_chance
 from .common import OUT_PATH, SLEEP_GAP, city_now, lock, read_old, suspended_s, write_atomic
 from .config import ALERT_SOURCES, load_config, save_config
+from .find import find, find_country, resolve
 from .langs import check_lang, page_lang, ui_lang, user_langs
 from .location import LOC_PATH, try_locate
 from .national import try_national
@@ -59,6 +60,9 @@ def parse_args(argv=None):
     ap.add_argument("--om-city")  # same as --city om:ID
     ap.add_argument("--out", default=OUT_PATH)
     ap.add_argument("--html")
+    ap.add_argument("--find")  # rp5 place or country by typed text (JSON)
+    ap.add_argument("--find-country")  # cities of a country found by --find
+    ap.add_argument("--find-id")  # rp5 page for a place found by --find
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--retry", action="store_true")  # "Refresh" button: skip the pause after a failure once
     ap.add_argument("--alert-sources")  # ma,quake,fc; none disables all
@@ -120,6 +124,12 @@ def query_command(a, now):
         return lambda cfg: home_country(a.home_country, page_lang(lang(cfg)))
     if a.search is not None:
         return lambda cfg: om_search(a.search, lang(cfg)) if a.search.strip() else {"ok": True, "items": []}
+    if a.find is not None:
+        return lambda cfg: find(a.find, lang(cfg), now)
+    if a.find_country is not None:
+        return lambda cfg: find_country(a.find_country, lang(cfg), now)
+    if a.find_id is not None:
+        return lambda cfg: resolve(a.find_id, by_name("rp5"), dict(cfg, lang=lang(cfg)), now)
     if a.browse is not None:
         return lambda cfg: browse(a.browse, page_lang(lang(cfg)), now)
     return check if a.check is not None else None
@@ -316,7 +326,7 @@ def location_note(cfg):
     loc = read_old(LOC_PATH) or {}
     if not loc.get("ts"):
         return None
-    return {k: loc.get(k) for k in ("name", "cc", "found", "place", "kind", "ts", "error")}
+    return {k: loc.get(k) for k in ("name", "cc", "found", "place", "kind", "ts", "error", "city")}
 
 
 def finish(data, cfg, a, now):

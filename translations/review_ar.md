@@ -55,13 +55,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `stale` | Could not refresh, showing saved data ({age}) | تعذّر التحديث، تُعرض البيانات المحفوظة ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
 | `city_failed` | City not changed | لم تتغير المدينة | error message | |
 | `c_city` | City: | المدينة: | settings: dropdown label | |
-| `c_link` | rp5 link: | رابط rp5: | settings: text field label | |
-| `c_check` | Check | تحقق |  | |
 | `c_checking` | Checking… | جارٍ التحقق… |  | |
 | `c_found` | Found | تم العثور |  | |
 | `c_unsuitable` | Not suitable | غير مناسب |  | |
 | `c_cant` | Could not check | تعذّر التحقق |  | |
-| `c_hint` | Any city in the world from rp5 can be used: pick it with “Choose by country…”. Not found? Find the city on rp5 in a browser (their search works only there), open its page and paste the address here. A page number works too. | يصلح أي مدينة في العالم من rp5: اخترها بزر «اختيار حسب الدولة…». لم تجدها؟ ابحث عنها في rp5 من المتصفح (البحث لديهم يعمل هناك فقط)، افتح صفحة المدينة والصق العنوان هنا. يكفي أيضاً رقم الصفحة. | settings: help text under the city selector | |
+| `c_hint` | Type a city or a country and press Enter. The name is sent to geocoding-api.open-meteo.com to find the place; the weather comes from rp5. Not found? Open the city on rp5 in a browser and paste its address here. | اكتب مدينة أو دولة واضغط Enter. يُرسل الاسم إلى geocoding-api.open-meteo.com للعثور على المكان؛ أما الطقس فمن rp5. لم تجدها؟ افتح المدينة على rp5 في المتصفح والصق عنوانها في الحقل نفسه. | settings: help text under the city selector | |
+| `c_f_ph` | City or country | مدينة أو دولة | settings: placeholder of the search field | |
+| `c_f_wait` | Looking it up on rp5… | جارٍ البحث في rp5… | settings: a chosen place is being looked up on rp5 | |
+| `c_f_none` | rp5 has no such place. Try a larger city nearby or choose Open-Meteo as the source. | لا يوجد هذا المكان في rp5. جرّب مدينة أكبر قريبة أو اختر Open-Meteo مصدرًا. | settings: rp5 has no such place | |
+| `c_f_near` | rp5 has no such place, the main city of the region was taken: {p} ({d} km away) | لا يوجد هذا المكان في rp5، واختيرت المدينة الرئيسية في المنطقة: {p} (على بُعد {d} كم) | settings: rp5 has another place nearby; {p} = its name, {d} = distance | |
 | `b_browse` | Choose by country… | اختيار حسب الدولة… | button | |
 | `b_country` | — country — | — الدولة — |  | |
 | `b_region` | — region / district — | — المنطقة / المحافظة — |  | |
@@ -176,7 +178,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `no_city_btn` | Choose city… | اختيار المدينة… | button: opens the settings | |
 | `c_travel` | Travel: | السفر: | settings: section label | |
 | `c_autoloc` | Choose the city automatically by IP address | اختيار المدينة تلقائيًا حسب عنوان IP |  | |
-| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. A city chosen by hand is replaced while this is on. | عند تغيّر الشبكة (أو كل 6 ساعات) يُرسل عنوان IP الخاص بك إلى free.freeipapi.com فيعيد اسم المدينة، ثم يبحث عنها الودجت في rp5. تحتفظ الخدمة بسجلات الطلبات. الدقة على مستوى المدينة: عبر الإنترنت المحمول قد تظهر مدينة المشغّل. ما دام الخيار مفعّلاً تُستبدل المدينة المختارة يدويًا. | keep the host name unchanged | |
+| `c_autoloc_hint` | When the network changes (or every 6 hours) your IP address is sent to free.freeipapi.com, which returns the city; the widget then finds it on rp5. The service keeps request logs. Accuracy is city-level: through mobile internet it may show the operator’s city. While this is on, a city cannot be chosen by hand. | عند تغيّر الشبكة (أو كل 6 ساعات) يُرسل عنوان IP الخاص بك إلى free.freeipapi.com فيعيد اسم المدينة، ثم يبحث عنها الودجت في rp5. تحتفظ الخدمة بسجلات الطلبات. الدقة على مستوى المدينة: عبر الإنترنت المحمول قد تظهر مدينة المشغّل. ما دام الخيار مفعّلاً لا يمكن اختيار مدينة يدويًا. | keep the host name unchanged | |
 | `loc_by_ip` | By IP: {p} | حسب IP: {p} | popup line, {p} = city name — keep it | |
 | `loc_nf` | “{n}” (by IP) not found on rp5, showing the chosen city | لم يُعثر على «{n}» (حسب IP) في rp5، تُعرض المدينة المختارة | popup line, {n} = city name from the IP service — keep it | |
 | `u_ms` | m/s | م/ث |  | |
@@ -207,6 +209,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat` | National weather service | خدمة الأرصاد الوطنية | settings, section title | |
 | `c_nat_on` | Show tomorrow’s forecast from {s} | إظهار توقعات الغد من {s} | settings checkbox; {s} = name of the site, e.g. meteo.md | |
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | المنطقة: {p}. تُحمَّل الصفحة مرتين يوميًا؛ ولا تُرسل مدينتك. | settings; {p} = name of the district | |
+| `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}، المدينة: {p}. يُحمَّل مرتين يوميًا؛ ولا يُرسل سوى رقم هذه المدينة. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | تحتاج الودجة إلى Python 3: ثبّت الحزمة python3 وأعد تشغيل Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
 | `weather.clear` | Clear | صافٍ | weather description | |
 | `weather.mainly_clear` | Mostly clear | صافٍ غالبًا | weather description | |
