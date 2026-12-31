@@ -212,6 +212,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Район: {p}. Сторінка завантажується двічі на добу; ваше місто не передається. | settings; {p} = name of the district | |
 | `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, місто: {p}. Завантажується двічі на добу; надсилається лише номер цього міста. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Віджету потрібен Python 3: встановіть пакет python3 і перезапустіть Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `c_p_upd` | Updates | Оновлення | settings: side menu item (short) | |
+| `c_ver` | Version: | Версія: | settings: label before the version number | |
+| `c_ver_check` | Check for updates | Перевірити оновлення | settings: button | |
+| `c_ver_ok` | You have the latest version | У вас остання версія | settings: result of the check | |
+| `c_ver_fail` | Could not check, try again later | Не вдалося перевірити, спробуйте пізніше | settings: result of the check | |
+| `c_ver_week` | Check once a week | Перевіряти раз на тиждень | settings: checkbox | |
+| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | Номер останньої версії читається з raw.githubusercontent.com, цей сайт бачить вашу IP-адресу. Сам віджет нічого не завантажує і не встановлює. | keep raw.githubusercontent.com unchanged | |
+| `ver_new` | Version {v} is available | Вийшла версія {v} | {v} is replaced by e.g. 1.3 — keep it | |
+| `ver_open` | open the store page | відкрити сторінку магазину | link to the widget page in the KDE store (short) | |
 | `weather.clear` | Clear | Ясно | weather description | |
 | `weather.mainly_clear` | Mostly clear | Малохмарно | weather description | |
 | `weather.partly` | Partly cloudy | Мінлива хмарність | weather description | |

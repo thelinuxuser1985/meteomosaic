@@ -212,6 +212,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | İlçe: {p}. Sayfa günde iki kez yüklenir; şehriniz gönderilmez. | settings; {p} = name of the district | |
 | `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, şehir: {p}. Günde iki kez yüklenir; yalnızca bu şehrin numarası gönderilir. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Widget için Python 3 gerekli: python3 paketini kurun ve Plasma’yı yeniden başlatın. | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `c_p_upd` | Updates | Güncellemeler | settings: side menu item (short) | |
+| `c_ver` | Version: | Sürüm: | settings: label before the version number | |
+| `c_ver_check` | Check for updates | Güncellemeleri denetle | settings: button | |
+| `c_ver_ok` | You have the latest version | En son sürümü kullanıyorsunuz | settings: result of the check | |
+| `c_ver_fail` | Could not check, try again later | Denetlenemedi, daha sonra yeniden deneyin | settings: result of the check | |
+| `c_ver_week` | Check once a week | Haftada bir denetle | settings: checkbox | |
+| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | Son sürümün numarası raw.githubusercontent.com adresinden okunur; bu site IP adresinizi görür. Araç takımı kendisi hiçbir şey indirmez veya kurmaz. | keep raw.githubusercontent.com unchanged | |
+| `ver_new` | Version {v} is available | Sürüm {v} çıktı | {v} is replaced by e.g. 1.3 — keep it | |
+| `ver_open` | open the store page | mağaza sayfasını aç | link to the widget page in the KDE store (short) | |
 | `weather.clear` | Clear | Açık | weather description | |
 | `weather.mainly_clear` | Mostly clear | Çoğunlukla açık | weather description | |
 | `weather.partly` | Partly cloudy | Parçalı bulutlu | weather description | |

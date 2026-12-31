@@ -212,6 +212,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | 地区：{p}。页面每天加载两次；不会发送您的城市。 | settings; {p} = name of the district | |
 | `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}，城市：{p}。每天加载两次；只发送该城市的编号。 | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | 小组件需要 Python 3：请安装 python3 软件包并重启 Plasma。 | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `c_p_upd` | Updates | 更新 | settings: side menu item (short) | |
+| `c_ver` | Version: | 版本： | settings: label before the version number | |
+| `c_ver_check` | Check for updates | 检查更新 | settings: button | |
+| `c_ver_ok` | You have the latest version | 已是最新版本 | settings: result of the check | |
+| `c_ver_fail` | Could not check, try again later | 无法检查，请稍后再试 | settings: result of the check | |
+| `c_ver_week` | Check once a week | 每周检查一次 | settings: checkbox | |
+| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | 最新版本号从 raw.githubusercontent.com 读取，该网站会看到您的 IP 地址。小部件本身不会下载或安装任何内容。 | keep raw.githubusercontent.com unchanged | |
+| `ver_new` | Version {v} is available | 版本 {v} 已发布 | {v} is replaced by e.g. 1.3 — keep it | |
+| `ver_open` | open the store page | 打开商店页面 | link to the widget page in the KDE store (short) | |
 | `weather.clear` | Clear | 晴 | weather description | |
 | `weather.mainly_clear` | Mostly clear | 大部晴朗 | weather description | |
 | `weather.partly` | Partly cloudy | 局部多云 | weather description | |

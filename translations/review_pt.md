@@ -212,6 +212,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Distrito: {p}. A página é carregada duas vezes por dia; a sua cidade não é enviada. | settings; {p} = name of the district | |
 | `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, cidade: {p}. Carregado duas vezes por dia; só é enviado o número desta cidade. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | O widget precisa do Python 3: instale o pacote python3 e reinicie o Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `c_p_upd` | Updates | Atualizações | settings: side menu item (short) | |
+| `c_ver` | Version: | Versão: | settings: label before the version number | |
+| `c_ver_check` | Check for updates | Procurar atualizações | settings: button | |
+| `c_ver_ok` | You have the latest version | Tem a versão mais recente | settings: result of the check | |
+| `c_ver_fail` | Could not check, try again later | Não foi possível verificar, tente mais tarde | settings: result of the check | |
+| `c_ver_week` | Check once a week | Verificar uma vez por semana | settings: checkbox | |
+| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | O número da versão mais recente é lido de raw.githubusercontent.com, que vê o seu endereço IP. O widget não descarrega nem instala nada sozinho. | keep raw.githubusercontent.com unchanged | |
+| `ver_new` | Version {v} is available | Versão {v} disponível | {v} is replaced by e.g. 1.3 — keep it | |
+| `ver_open` | open the store page | abrir a página da loja | link to the widget page in the KDE store (short) | |
 | `weather.clear` | Clear | Céu limpo | weather description | |
 | `weather.mainly_clear` | Mostly clear | Predominantemente limpo | weather description | |
 | `weather.partly` | Partly cloudy | Parcialmente nublado | weather description | |

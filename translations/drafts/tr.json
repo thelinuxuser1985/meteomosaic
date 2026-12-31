@@ -249,6 +249,15 @@
   "c_nat_on": "Yarının tahminini {s} sitesinden göster",
   "c_nat_hint": "İlçe: {p}. Sayfa günde iki kez yüklenir; şehriniz gönderilmez.",
   "c_nat_hint_wmo": "{o}, şehir: {p}. Günde iki kez yüklenir; yalnızca bu şehrin numarası gönderilir.",
-  "no_python": "Widget için Python 3 gerekli: python3 paketini kurun ve Plasma’yı yeniden başlatın."
+  "no_python": "Widget için Python 3 gerekli: python3 paketini kurun ve Plasma’yı yeniden başlatın.",
+  "c_p_upd": "Güncellemeler",
+  "c_ver": "Sürüm:",
+  "c_ver_check": "Güncellemeleri denetle",
+  "c_ver_ok": "En son sürümü kullanıyorsunuz",
+  "c_ver_fail": "Denetlenemedi, daha sonra yeniden deneyin",
+  "c_ver_week": "Haftada bir denetle",
+  "c_ver_hint": "Son sürümün numarası raw.githubusercontent.com adresinden okunur; bu site IP adresinizi görür. Araç takımı kendisi hiçbir şey indirmez veya kurmaz.",
+  "ver_new": "Sürüm {v} çıktı",
+  "ver_open": "mağaza sayfasını aç"
  }
 }

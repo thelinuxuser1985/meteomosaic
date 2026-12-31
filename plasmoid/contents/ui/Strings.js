@@ -208,3 +208,16 @@ function pressureShort(mmhg, unit, lang) {
     if (unit === "inhg") return (mmhg * 0.0393701).toFixed(2) + "″"
     return unit === "hpa" ? pressure(mmhg, unit, lang) : mmhg + " " + tr(lang, "u_mmhg_s")
 }
+
+// page of the widget in the KDE store
+var STORE_URL = "https://www.opendesktop.org/p/2385299/"
+
+// true if version a ("1.10") is newer than b ("1.9")
+function newerVersion(a, b) {
+    var x = String(a || "").split("."), y = String(b || "").split(".")
+    for (var i = 0; i < Math.max(x.length, y.length); i++) {
+        var d = (parseInt(x[i]) || 0) - (parseInt(y[i]) || 0)
+        if (d !== 0) return d > 0
+    }
+    return false
+}

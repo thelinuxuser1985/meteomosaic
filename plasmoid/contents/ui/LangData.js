@@ -215,7 +215,16 @@ var data = {
    "c_nat_on": "Show tomorrow’s forecast from {s}",
    "c_nat_hint": "District: {p}. The page is loaded twice a day; your city is not sent.",
    "c_nat_hint_wmo": "{o}, city: {p}. Loaded twice a day; only the number of this city is sent.",
-   "no_python": "The widget needs Python 3: install the python3 package and restart Plasma."
+   "no_python": "The widget needs Python 3: install the python3 package and restart Plasma.",
+   "c_p_upd": "Updates",
+   "c_ver": "Version:",
+   "c_ver_check": "Check for updates",
+   "c_ver_ok": "You have the latest version",
+   "c_ver_fail": "Could not check, try again later",
+   "c_ver_week": "Check once a week",
+   "c_ver_hint": "The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself.",
+   "ver_new": "Version {v} is available",
+   "ver_open": "open the store page"
   }
  },
  "ru": {
@@ -435,7 +444,16 @@ var data = {
    "c_nat_on": "Показывать прогноз на завтра с {s}",
    "c_nat_hint": "Район: {p}. Страница сайта загружается два раза в сутки, ваш город при этом не передаётся.",
    "c_nat_hint_wmo": "{o}, город: {p}. Загружается два раза в сутки; отправляется только номер этого города.",
-   "no_python": "Виджету нужен Python 3: установите пакет python3 и перезапустите Plasma."
+   "no_python": "Виджету нужен Python 3: установите пакет python3 и перезапустите Plasma.",
+   "c_p_upd": "Обновления",
+   "c_ver": "Версия:",
+   "c_ver_check": "Проверить обновления",
+   "c_ver_ok": "У вас последняя версия",
+   "c_ver_fail": "Не удалось проверить, попробуйте позже",
+   "c_ver_week": "Проверять раз в неделю",
+   "c_ver_hint": "Номер последней версии читается с raw.githubusercontent.com, этот сайт видит ваш IP-адрес. Сам виджет ничего не скачивает и не устанавливает.",
+   "ver_new": "Вышла версия {v}",
+   "ver_open": "открыть страницу магазина"
   }
  }
 }

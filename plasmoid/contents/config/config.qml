@@ -21,4 +21,9 @@ ConfigModel {
         icon: "dialog-warning"
         source: "configAlerts.qml"
     }
+    ConfigCategory {
+        name: S.tr(model.lang, "c_p_upd")
+        icon: "system-software-update"
+        source: "configUpdates.qml"
+    }
 }

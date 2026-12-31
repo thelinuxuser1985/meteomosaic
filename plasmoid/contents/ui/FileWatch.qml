@@ -11,7 +11,7 @@ FolderListModel {
     property var seen: ({})
 
     folder: StandardPaths.writableLocation(StandardPaths.GenericCacheLocation) + "/meteomosaic"
-    nameFilters: ["data.json", "alerts.json", "verify.json"]
+    nameFilters: ["data.json", "alerts.json", "verify.json", "version.json"]
     showDirs: false
     onStatusChanged: check()
     onDataChanged: check()

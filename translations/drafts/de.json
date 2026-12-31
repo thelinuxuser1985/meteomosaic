@@ -249,6 +249,15 @@
   "c_nat_on": "Vorhersage für morgen von {s} anzeigen",
   "c_nat_hint": "Bezirk: {p}. Die Seite wird zweimal täglich geladen; Ihr Ort wird nicht übermittelt.",
   "c_nat_hint_wmo": "{o}, Stadt: {p}. Wird zweimal täglich geladen; übermittelt wird nur die Nummer dieser Stadt.",
-  "no_python": "Das Widget benötigt Python 3: Installieren Sie das Paket python3 und starten Sie Plasma neu."
+  "no_python": "Das Widget benötigt Python 3: Installieren Sie das Paket python3 und starten Sie Plasma neu.",
+  "c_p_upd": "Aktualisierungen",
+  "c_ver": "Version:",
+  "c_ver_check": "Nach Updates suchen",
+  "c_ver_ok": "Sie haben die neueste Version",
+  "c_ver_fail": "Prüfung fehlgeschlagen, bitte später erneut versuchen",
+  "c_ver_week": "Einmal pro Woche prüfen",
+  "c_ver_hint": "Die Nummer der neuesten Version wird von raw.githubusercontent.com gelesen; diese Seite sieht Ihre IP-Adresse. Das Widget lädt und installiert selbst nichts.",
+  "ver_new": "Version {v} ist verfügbar",
+  "ver_open": "Store-Seite öffnen"
  }
 }

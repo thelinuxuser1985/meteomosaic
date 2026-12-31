@@ -212,6 +212,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | Raionul: {p}. Pagina se încarcă de două ori pe zi; orașul dvs. nu este transmis. | settings; {p} = name of the district | |
 | `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, orașul: {p}. Se încarcă de două ori pe zi; se transmite doar numărul acestui oraș. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Widgetul are nevoie de Python 3: instalați pachetul python3 și reporniți Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `c_p_upd` | Updates | Actualizări | settings: side menu item (short) | |
+| `c_ver` | Version: | Versiune: | settings: label before the version number | |
+| `c_ver_check` | Check for updates | Caută actualizări | settings: button | |
+| `c_ver_ok` | You have the latest version | Aveți cea mai recentă versiune | settings: result of the check | |
+| `c_ver_fail` | Could not check, try again later | Verificarea nu a reușit, încercați mai târziu | settings: result of the check | |
+| `c_ver_week` | Check once a week | Verifică o dată pe săptămână | settings: checkbox | |
+| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | Numărul ultimei versiuni este citit de pe raw.githubusercontent.com, care vede adresa dvs. IP. Widgetul nu descarcă și nu instalează nimic singur. | keep raw.githubusercontent.com unchanged | |
+| `ver_new` | Version {v} is available | Este disponibilă versiunea {v} | {v} is replaced by e.g. 1.3 — keep it | |
+| `ver_open` | open the store page | deschide pagina magazinului | link to the widget page in the KDE store (short) | |
 | `weather.clear` | Clear | Senin | weather description | |
 | `weather.mainly_clear` | Mostly clear | Predominant senin | weather description | |
 | `weather.partly` | Partly cloudy | Parțial noros | weather description | |

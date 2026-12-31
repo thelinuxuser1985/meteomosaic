@@ -249,6 +249,15 @@
   "c_nat_on": "显示 {s} 的明天预报",
   "c_nat_hint": "地区：{p}。页面每天加载两次；不会发送您的城市。",
   "c_nat_hint_wmo": "{o}，城市：{p}。每天加载两次；只发送该城市的编号。",
-  "no_python": "小组件需要 Python 3：请安装 python3 软件包并重启 Plasma。"
+  "no_python": "小组件需要 Python 3：请安装 python3 软件包并重启 Plasma。",
+  "c_p_upd": "更新",
+  "c_ver": "版本：",
+  "c_ver_check": "检查更新",
+  "c_ver_ok": "已是最新版本",
+  "c_ver_fail": "无法检查，请稍后再试",
+  "c_ver_week": "每周检查一次",
+  "c_ver_hint": "最新版本号从 raw.githubusercontent.com 读取，该网站会看到您的 IP 地址。小部件本身不会下载或安装任何内容。",
+  "ver_new": "版本 {v} 已发布",
+  "ver_open": "打开商店页面"
  }
 }

@@ -249,6 +249,15 @@
   "c_nat_on": "Afficher la prévision pour demain de {s}",
   "c_nat_hint": "District : {p}. La page est chargée deux fois par jour ; votre ville n’est pas transmise.",
   "c_nat_hint_wmo": "{o}, ville : {p}. Chargé deux fois par jour ; seul le numéro de cette ville est transmis.",
-  "no_python": "Le widget a besoin de Python 3 : installez le paquet python3 et redémarrez Plasma."
+  "no_python": "Le widget a besoin de Python 3 : installez le paquet python3 et redémarrez Plasma.",
+  "c_p_upd": "Mises à jour",
+  "c_ver": "Version :",
+  "c_ver_check": "Rechercher des mises à jour",
+  "c_ver_ok": "Vous avez la dernière version",
+  "c_ver_fail": "Vérification impossible, réessayez plus tard",
+  "c_ver_week": "Vérifier une fois par semaine",
+  "c_ver_hint": "Le numéro de la dernière version est lu sur raw.githubusercontent.com, qui voit votre adresse IP. Le widget ne télécharge et n’installe rien lui-même.",
+  "ver_new": "Version {v} disponible",
+  "ver_open": "ouvrir la page du magasin"
  }
 }

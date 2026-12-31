@@ -110,6 +110,9 @@ Parsing is language-independent (CSS classes, not words).
 * **Travel mode, only if you turn it on** (settings → City): your IP address is sent to `free.freeipapi.com`, which
   returns the city (the service keeps request logs). At most every 6 hours or after a network change; coordinates are
   not sent anywhere. While it is on, the city search in the settings is disabled.
+* **Check for a new widget version, only if you ask for it** (settings → Updates: the button, or once a week if you tick the box): a file with the
+  number of the latest version is read from `raw.githubusercontent.com` (GitHub), which sees your IP address and the installed version. The widget only
+  shows a link to the store page; it does not download or install anything itself.
 * Nothing else leaves your machine; there are no accounts, keys or analytics.
 
 ## Install
@@ -155,6 +158,9 @@ MeteoMosaic показывает погоду на панели Plasma: сейч
 Установка: `./install.sh` (без sudo), затем ПКМ по панели → «Добавить виджеты» → MeteoMosaic. Настройки: ПКМ по виджету →
 «Настроить»: город (список, выбор по странам или ссылка на страницу rp5 / номер страницы), язык, единицы, предупреждения.
 Нужны Plasma 6 и python3. Данные раз в 30 минут обновляет сам виджет; при сбое показываются последние сохранённые.
+
+Новая версия: настройки → «Обновления». Проверка по кнопке или раз в неделю (по умолчанию выключено); номер версии читается с
+`raw.githubusercontent.com` (GitHub), который видит ваш IP-адрес и установленную версию. Сам виджет ничего не скачивает и не устанавливает.
 
 Предупреждения: официальные (MeteoAlarm в Европе, для других стран каталог Alert Hub ВМО), землетрясения (USGS) и резкие
 изменения по прогнозу rp5; каждый источник отключается в настройках. Ленты скачиваются целиком и отбираются на вашем

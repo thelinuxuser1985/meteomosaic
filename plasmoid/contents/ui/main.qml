@@ -44,6 +44,7 @@ PlasmoidItem {
     readonly property string readCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/data.json\""
     readonly property string alertsCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/alerts.json\" 2>/dev/null"
     readonly property string verifyCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/verify.json\" 2>/dev/null"
+    readonly property string versionCmd: "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/meteomosaic/version.json\" 2>/dev/null"
     // forecast accuracy (verify.json): metrics and the actual state of the script's switches
     property var verifyRaw: null
     property bool verifyAdopted: false
@@ -195,6 +196,7 @@ PlasmoidItem {
         read(reader, readCmd)
         read(alertsReader, alertsCmd)
         read(verifyReader, verifyCmd)
+        read(versionReader, versionCmd)
     }
 
     function run(cmd) {
@@ -211,6 +213,7 @@ PlasmoidItem {
             if (name === "data.json") root.read(reader, root.readCmd)
             else if (name === "alerts.json") root.read(alertsReader, root.alertsCmd)
             else if (name === "verify.json") root.read(verifyReader, root.verifyCmd)
+            else if (name === "version.json") root.read(versionReader, root.versionCmd)
         }
     }
     Timer {
@@ -220,6 +223,7 @@ PlasmoidItem {
         triggeredOnStart: true
         onTriggered: {
             root.alertsTick = Date.now()
+            root.checkVersion()
             if (watch.item && watch.item.working && root.weather !== null) {
                 root.notifyNew()
                 root.maintain()
@@ -334,6 +338,40 @@ PlasmoidItem {
                 if (Plasmoid.configuration.verifyModels !== v.models) Plasmoid.configuration.verifyModels = v.models
                 if (v.national_on !== undefined) Plasmoid.configuration.national = v.national_on
             }
+        }
+    }
+
+    // ---- new widget version (version.json), only a number and a link to the store ----
+    property var versionRaw: null
+    readonly property string newVersion: versionRaw && S.newerVersion(versionRaw.latest, Plasmoid.metaData.version)
+        ? versionRaw.latest : ""
+    property double lastVersionKick: 0
+    // Weekly check, only if enabled. The script decides whether it is due; it is asked once an hour at most.
+    function checkVersion() {
+        var now = Date.now()
+        if (!Plasmoid.configuration.checkUpdates || Math.abs(now - lastVersionKick) < 3600000) return
+        lastVersionKick = now
+        if (versionRaw && now / 1000 < versionRaw.next_ts && versionRaw.next_ts <= now / 1000 + 7 * 86400) return
+        versionChecker.connectSource(unique("timeout 60 nice -n 10 " + runScript.cmd + " --check-version scheduled"))
+    }
+    Connections {
+        target: Plasmoid.configuration
+        function onCheckUpdatesChanged() { root.lastVersionKick = 0; root.checkVersion() }
+    }
+    P5Support.DataSource {
+        id: versionChecker
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            root.read(versionReader, root.versionCmd)
+        }
+    }
+    P5Support.DataSource {
+        id: versionReader
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source)
+            try { root.versionRaw = JSON.parse(data["stdout"] || "null") } catch (e) { root.versionRaw = null }
         }
     }
 
@@ -1513,6 +1551,21 @@ PlasmoidItem {
             }
         }
             }
+        }
+
+        // a new version of the widget: opens the store page
+        WText {
+            visible: root.newVersion !== ""
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: root.tr("ver_new").replace("{v}", root.newVersion) + " · " + root.tr("ver_open")
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            font.underline: versionHover.hovered
+            color: versionHover.hovered ? Kirigami.Theme.linkColor : Kirigami.Theme.textColor
+            opacity: versionHover.hovered ? 1 : 0.6
+            HoverHandler { id: versionHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: Qt.openUrlExternally(S.STORE_URL) }
         }
 
         // takes the extra height while the container is taller than the content, so that the blocks stay together

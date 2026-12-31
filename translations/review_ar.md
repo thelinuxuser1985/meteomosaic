@@ -212,6 +212,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | المنطقة: {p}. تُحمَّل الصفحة مرتين يوميًا؛ ولا تُرسل مدينتك. | settings; {p} = name of the district | |
 | `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}، المدينة: {p}. يُحمَّل مرتين يوميًا؛ ولا يُرسل سوى رقم هذه المدينة. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | تحتاج الودجة إلى Python 3: ثبّت الحزمة python3 وأعد تشغيل Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `c_p_upd` | Updates | التحديثات | settings: side menu item (short) | |
+| `c_ver` | Version: | الإصدار: | settings: label before the version number | |
+| `c_ver_check` | Check for updates | التحقق من التحديثات | settings: button | |
+| `c_ver_ok` | You have the latest version | لديك أحدث إصدار | settings: result of the check | |
+| `c_ver_fail` | Could not check, try again later | تعذّر التحقق، حاول لاحقًا | settings: result of the check | |
+| `c_ver_week` | Check once a week | التحقق مرة في الأسبوع | settings: checkbox | |
+| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | يُقرأ رقم أحدث إصدار من raw.githubusercontent.com، ويرى هذا الموقع عنوان IP الخاص بك. لا تنزّل الأداة أي شيء ولا تثبّته بنفسها. | keep raw.githubusercontent.com unchanged | |
+| `ver_new` | Version {v} is available | الإصدار {v} متاح | {v} is replaced by e.g. 1.3 — keep it | |
+| `ver_open` | open the store page | فتح صفحة المتجر | link to the widget page in the KDE store (short) | |
 | `weather.clear` | Clear | صافٍ | weather description | |
 | `weather.mainly_clear` | Mostly clear | صافٍ غالبًا | weather description | |
 | `weather.partly` | Partly cloudy | غائم جزئيًا | weather description | |

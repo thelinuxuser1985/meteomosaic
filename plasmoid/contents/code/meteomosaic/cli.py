@@ -17,6 +17,7 @@ Usage:
   meteomosaic --verify 1|0           keep the forecast accuracy history (on by default)
   meteomosaic --verify-models 1|0    compare with Open-Meteo models (sends the city's coordinates)
   meteomosaic --national 1|0         national weather service forecast (Moldova: meteo.md, elsewhere: WMO)
+  meteomosaic --check-version now    look for a new widget version (request to raw.githubusercontent.com)
   --html FILE  parse a local file (debugging);  --force  ignore the 10-minute limit;  --out FILE
 """
 import argparse
@@ -40,6 +41,7 @@ from .metrics import compute_verify, try_verify, try_verify_metrics, verify_repo
 from .net import error_kind, is_offline, retry_after, retry_time, short_error
 from .openmeteo import om_search
 from .rp5 import build, load_and_build
+from .version import check_version
 from .sources import by_name, by_place, current, current_city, known
 
 NET_WAIT = 90  # seconds to wait for the network: Wi-Fi takes a while after resume
@@ -73,6 +75,7 @@ def parse_args(argv=None):
     ap.add_argument("--verify-report", action="store_true")  # recalculate the accuracy and print a table
     ap.add_argument("--alerts", action="store_true")  # recalculate alerts from the current data
     ap.add_argument("--user-langs", action="store_true")  # print the user's translations as JSON
+    ap.add_argument("--check-version", choices=("now", "scheduled"))  # number of the newest version (JSON)
     ap.add_argument("--check-lang")  # check a translation file
     return ap.parse_args(argv)
 
@@ -88,6 +91,9 @@ def main(argv=None):
         return 0
     if a.check_lang:
         return check_lang(a.check_lang)
+    if a.check_version:
+        print(json.dumps(check_version(a.check_version == "scheduled")))
+        return 0
     now = datetime.now().astimezone()
     query = query_command(a, now)
     if query:  # read-only, so no lock is needed; prints JSON

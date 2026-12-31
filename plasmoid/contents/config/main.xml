@@ -108,6 +108,10 @@
       <label>Show the forecast of the national weather service (Moldova: meteo.md, elsewhere: worldweather.wmo.int)</label>
       <default>false</default>
     </entry>
+    <entry name="checkUpdates" type="Bool">
+      <label>Look for a new widget version once a week (raw.githubusercontent.com sees your IP)</label>
+      <default>false</default>
+    </entry>
     <entry name="alertsSeen" type="String">
       <label>Identifiers of alerts already notified (JSON list)</label>
       <default>[]</default>

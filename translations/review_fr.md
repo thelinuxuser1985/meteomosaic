@@ -212,6 +212,15 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_nat_hint` | District: {p}. The page is loaded twice a day; your city is not sent. | District : {p}. La page est chargée deux fois par jour ; votre ville n’est pas transmise. | settings; {p} = name of the district | |
 | `c_nat_hint_wmo` | {o}, city: {p}. Loaded twice a day; only the number of this city is sent. | {o}, ville : {p}. Chargé deux fois par jour ; seul le numéro de cette ville est transmis. | settings, for a WMO city; {o} = weather service, {p} = city | |
 | `no_python` | The widget needs Python 3: install the python3 package and restart Plasma. | Le widget a besoin de Python 3 : installez le paquet python3 et redémarrez Plasma. | shown in the window when python3 is missing; keep “python3” unchanged | |
+| `c_p_upd` | Updates | Mises à jour | settings: side menu item (short) | |
+| `c_ver` | Version: | Version : | settings: label before the version number | |
+| `c_ver_check` | Check for updates | Rechercher des mises à jour | settings: button | |
+| `c_ver_ok` | You have the latest version | Vous avez la dernière version | settings: result of the check | |
+| `c_ver_fail` | Could not check, try again later | Vérification impossible, réessayez plus tard | settings: result of the check | |
+| `c_ver_week` | Check once a week | Vérifier une fois par semaine | settings: checkbox | |
+| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | Le numéro de la dernière version est lu sur raw.githubusercontent.com, qui voit votre adresse IP. Le widget ne télécharge et n’installe rien lui-même. | keep raw.githubusercontent.com unchanged | |
+| `ver_new` | Version {v} is available | Version {v} disponible | {v} is replaced by e.g. 1.3 — keep it | |
+| `ver_open` | open the store page | ouvrir la page du magasin | link to the widget page in the KDE store (short) | |
 | `weather.clear` | Clear | Ciel dégagé | weather description | |
 | `weather.mainly_clear` | Mostly clear | Plutôt dégagé | weather description | |
 | `weather.partly` | Partly cloudy | Partiellement nuageux | weather description | |
