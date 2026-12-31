@@ -1,7 +1,7 @@
 # Translation review: Ukrainian (ua)
 
 Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
-The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{time}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
 
 | Key | English original | Current translation | Where it appears | Your correction |
 |---|---|---|---|---|
@@ -31,11 +31,12 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `forecast` | 7-day forecast | Прогноз на 7 днів | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Згорнути | button: collapses the forecast | |
 | `source` | Source: rp5 | Джерело: rp5 | link to the data source | |
-| `updated` | Updated | Оновлено | “Updated 5 min ago” | |
-| `now` | just now | щойно | “Updated just now” | |
+| `updated` | Updated | Оновлено | “Updated 18:25”, “Updated yesterday at 18:25” | |
+| `now` | just now | щойно | age of an earthquake: “just now” | |
 | `ago_min` | {n} min ago | {n} хв тому | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | {n} год тому | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} дн тому | {n} is replaced by a number — keep it | |
+| `yesterday_at` | yesterday at {time} | вчора о {time} | “Updated yesterday at 18:25”; {time} is replaced by the time — keep it | |
 | `settings` | Widget settings… | Налаштування віджета… |  | |
 | `next_at` | Next attempt after {time}. | Наступна спроба — після {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
 | `err_offline` | No internet connection. The widget will refresh when it is back. | Немає підключення до інтернету. Віджет оновиться сам, коли мережа з’явиться. |  | |
@@ -52,7 +53,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `updating` | Updating… | Оновлення… |  | |
 | `nodata` | No data yet | Даних поки немає |  | |
 | `nodata_hint` | Press “Refresh” or wait a minute | Натисніть «Оновити зараз» або зачекайте хвилину |  | |
-| `stale` | Could not refresh, showing saved data ({age}) | Не вдалося оновити дані, показано збережені ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `stale` | Could not refresh, showing saved data ({time}) | Не вдалося оновити дані, показано збережені ({time}) | {time} is replaced by e.g. “18:25” or “yesterday at 18:25” — keep it | |
 | `city_failed` | City not changed | Місто не змінено | error message | |
 | `c_city` | City: | Місто: | settings: dropdown label | |
 | `c_checking` | Checking… | Перевіряю… |  | |

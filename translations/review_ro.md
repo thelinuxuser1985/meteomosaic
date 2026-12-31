@@ -1,7 +1,7 @@
 # Translation review: Romanian (ro)
 
 Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
-The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{time}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
 
 | Key | English original | Current translation | Where it appears | Your correction |
 |---|---|---|---|---|
@@ -31,11 +31,12 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `forecast` | 7-day forecast | Prognoza pe 7 zile | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Restrânge | button: collapses the forecast | |
 | `source` | Source: rp5 | Sursa: rp5 | link to the data source | |
-| `updated` | Updated | Actualizat | “Updated 5 min ago” | |
-| `now` | just now | chiar acum | “Updated just now” | |
+| `updated` | Updated | Actualizat | “Updated 18:25”, “Updated yesterday at 18:25” | |
+| `now` | just now | chiar acum | age of an earthquake: “just now” | |
 | `ago_min` | {n} min ago | acum {n} min | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | acum {n} h | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | acum {n} zile | {n} is replaced by a number — keep it | |
+| `yesterday_at` | yesterday at {time} | ieri la {time} | “Updated yesterday at 18:25”; {time} is replaced by the time — keep it | |
 | `settings` | Widget settings… | Setările widgetului… |  | |
 | `next_at` | Next attempt after {time}. | Următoarea încercare după {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
 | `err_offline` | No internet connection. The widget will refresh when it is back. | Nu există conexiune la internet. Widgetul se va actualiza când aceasta revine. |  | |
@@ -52,7 +53,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `updating` | Updating… | Se actualizează… |  | |
 | `nodata` | No data yet | Încă nu sunt date |  | |
 | `nodata_hint` | Press “Refresh” or wait a minute | Apăsați „Actualizează acum” sau așteptați un minut |  | |
-| `stale` | Could not refresh, showing saved data ({age}) | Nu s-a putut actualiza, se afișează datele salvate ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `stale` | Could not refresh, showing saved data ({time}) | Nu s-a putut actualiza, se afișează datele salvate ({time}) | {time} is replaced by e.g. “18:25” or “yesterday at 18:25” — keep it | |
 | `city_failed` | City not changed | Orașul nu a fost schimbat | error message | |
 | `c_city` | City: | Oraș: | settings: dropdown label | |
 | `c_checking` | Checking… | Se verifică… |  | |

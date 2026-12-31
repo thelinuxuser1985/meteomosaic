@@ -1,7 +1,7 @@
 # Translation review: Belarusian (be)
 
 Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
-The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{time}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
 
 | Key | English original | Current translation | Where it appears | Your correction |
 |---|---|---|---|---|
@@ -31,11 +31,12 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `forecast` | 7-day forecast | Прагноз на 7 дзён | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Згарнуць | button: collapses the forecast | |
 | `source` | Source: rp5 | Крыніца: rp5 | link to the data source | |
-| `updated` | Updated | Абноўлена | “Updated 5 min ago” | |
-| `now` | just now | толькі што | “Updated just now” | |
+| `updated` | Updated | Абноўлена | “Updated 18:25”, “Updated yesterday at 18:25” | |
+| `now` | just now | толькі што | age of an earthquake: “just now” | |
 | `ago_min` | {n} min ago | {n} хв таму | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | {n} гадз таму | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | {n} дн таму | {n} is replaced by a number — keep it | |
+| `yesterday_at` | yesterday at {time} | учора ў {time} | “Updated yesterday at 18:25”; {time} is replaced by the time — keep it | |
 | `settings` | Widget settings… | Налады віджэта… |  | |
 | `next_at` | Next attempt after {time}. | Наступная спроба — пасля {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
 | `err_offline` | No internet connection. The widget will refresh when it is back. | Няма падключэння да інтэрнэту. Віджэт абновіцца сам, калі сетка з’явіцца. |  | |
@@ -52,7 +53,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `updating` | Updating… | Абнаўленне… |  | |
 | `nodata` | No data yet | Даных пакуль няма |  | |
 | `nodata_hint` | Press “Refresh” or wait a minute | Націсніце «Абнавіць зараз» або пачакайце хвіліну |  | |
-| `stale` | Could not refresh, showing saved data ({age}) | Не ўдалося абнавіць даныя, паказаны захаваныя ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `stale` | Could not refresh, showing saved data ({time}) | Не ўдалося абнавіць даныя, паказаны захаваныя ({time}) | {time} is replaced by e.g. “18:25” or “yesterday at 18:25” — keep it | |
 | `city_failed` | City not changed | Горад не зменены | error message | |
 | `c_city` | City: | Горад: | settings: dropdown label | |
 | `c_checking` | Checking… | Правяраю… |  | |

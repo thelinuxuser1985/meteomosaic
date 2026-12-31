@@ -26,7 +26,10 @@ PlasmoidItem {
     property int busyCount: 0
     property double lastKick: 0
     property double lastLangKick: 0
-    onExpandedChanged: expanded => { if (!expanded) showForecast = false }
+    onExpandedChanged: expanded => {
+        if (expanded) alertsTick = Date.now()  // the minute timer stands still during sleep and lags after resume
+        else showForecast = false
+    }
 
     // language and units from the settings; "auto" follows the system
     readonly property string localeName: Qt.locale().name
@@ -160,6 +163,7 @@ PlasmoidItem {
         return new Date(iso + "T12:00:00").toLocaleDateString(Qt.locale(S.localeOf(lang)), "d MMM")
     }
 
+    // How long ago an earthquake happened
     function ageText(ts) {
         if (!ts) return ""
         var m = Math.round((alertsTick / 1000 - ts) / 60)  // alertsTick: refreshes the label every minute
@@ -168,6 +172,17 @@ PlasmoidItem {
         var h = Math.floor(m / 60)
         if (h < 48) return tr("ago_h").replace("{n}", h)
         return tr("ago_d").replace("{n}", Math.floor(h / 24))
+    }
+
+    // When the data was loaded, by the computer's clock: "18:25", "yesterday at 18:25" or "29 Dec 18:25"
+    function updateTime(ts) {
+        if (!ts) return ""
+        var loc = Qt.locale(S.localeOf(lang)), d = new Date(ts * 1000), t = new Date(alertsTick)
+        var hm = d.toLocaleTimeString(loc, "HH:mm")
+        if (isoDate(d) === isoDate(t)) return hm
+        t.setDate(t.getDate() - 1)
+        if (isoDate(d) === isoDate(t)) return tr("yesterday_at").replace("{time}", hm)
+        return d.toLocaleDateString(loc, "d MMM") + " " + hm
     }
 
     // DataSource (engine "executable") caches results by command text, so running the same command again would return
@@ -831,7 +846,7 @@ PlasmoidItem {
             type: Kirigami.MessageType.Warning
             text: root.cityError !== "" ? root.cityError
                   : !root.hasData ? root.tr("nodata") + ". " + (root.failText !== "" ? root.failText : root.tr("nodata_hint"))
-                  : root.stale || root.scriptError !== "" ? root.tr("stale").replace("{age}", root.ageText(root.weather.updated_ts))
+                  : root.stale || root.scriptError !== "" ? root.tr("stale").replace("{time}", root.updateTime(root.weather.updated_ts))
                                  + (root.failText !== "" ? ". " + root.failText : "")
                                  + (root.offerOpenMeteo ? " " + root.tr("om_fb_note") : "")
                   : root.readError
@@ -969,7 +984,7 @@ PlasmoidItem {
             skyText: root.skyText
             skyIcon: root.skyIcon
             fogTip: root.fogTip
-            age: root.hasData ? (root.alertsTick, root.ageText(root.weather.updated_ts)) : ""  // alertsTick: once a minute
+            updated: root.hasData ? root.updateTime(root.weather.updated_ts) : ""
             src: root.src
             hour: hourlyView.next
             nationalToday: root.nationalToday

@@ -52,5 +52,5 @@ windowFont=$1
 [Containments][1][General]
 AppletOrder=2
 C
-XDG_DATA_HOME=$N/data XDG_CONFIG_HOME=$N/config XDG_CACHE_HOME=$N/cache XDG_STATE_HOME=$N/state XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6 KDE_FULL_SESSION=true env -u WAYLAND_DISPLAY -u DISPLAY timeout 60 dbus-run-session kwin_wayland --virtual --no-lockscreen --socket wayland-tctest --exit-with-session $N/session.sh > $N/kwin.log 2>&1
+XDG_DATA_HOME=$N/data XDG_CONFIG_HOME=$N/config XDG_CACHE_HOME=$N/cache XDG_STATE_HOME=$N/state XDG_CURRENT_DESKTOP=KDE KDE_SESSION_VERSION=6 KDE_FULL_SESSION=true env -u WAYLAND_DISPLAY -u DISPLAY timeout 60 dbus-run-session kwin_wayland --virtual --no-lockscreen --socket wayland-snap-$$ --exit-with-session $N/session.sh > $N/kwin.log 2>&1
 echo "$2 exit code $(cat $N/rc)"; grep -iE "meteomosaic|SNAP" $N/shell.log | grep -v '"expanded"' | head

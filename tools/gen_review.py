@@ -16,7 +16,7 @@ for lang, name in NAMES.items():
     out = [f"# Translation review: {name} ({lang})\n",
            "Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).",
            "The **Current translation** was made by a machine. Please correct it in the last column "
-           "(leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. "
+           "(leave it empty if it is fine). Keep `{n}`, `{time}` and commands unchanged. "
            "Short labels must stay short — they appear on buttons and in a small window.\n",
            "| Key | English original | Current translation | Where it appears | Your correction |",
            "|---|---|---|---|---|"]

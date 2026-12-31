@@ -14,7 +14,7 @@ Rectangle {
     property string skyText
     property string skyIcon
     property string fogTip
-    property string age  // "8 min ago"
+    property string updated  // "18:25" or "yesterday at 18:25"
     property var src: ({})  // entry of Sources.js
     property var hour: null  // nearest hour of the strip: amount and chance of precipitation
     property string nationalToday  // "meteo.md: light rain"
@@ -144,13 +144,9 @@ Rectangle {
                 spacing: Kirigami.Units.smallSpacing
                 WText {
                     textFormat: Text.PlainText
-                    text: card.age + " ·"
+                    text: card.tr("updated") + " " + card.updated + " ·"
                     opacity: 0.6
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    HoverHandler { id: ageHover }
-                    QQC2.ToolTip.visible: ageHover.hovered
-                    QQC2.ToolTip.delay: 400
-                    QQC2.ToolTip.text: card.tr("updated") + " " + card.age
                 }
                 WText {
                     textFormat: Text.PlainText

@@ -1,7 +1,7 @@
 # Translation review: Portuguese (pt)
 
 Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
-The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{time}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
 
 | Key | English original | Current translation | Where it appears | Your correction |
 |---|---|---|---|---|
@@ -31,11 +31,12 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `forecast` | 7-day forecast | Previsão a 7 dias | button: expands the 7-day forecast | |
 | `collapse` | Collapse | Recolher | button: collapses the forecast | |
 | `source` | Source: rp5 | Fonte: rp5 | link to the data source | |
-| `updated` | Updated | Atualizado | “Updated 5 min ago” | |
-| `now` | just now | agora mesmo | “Updated just now” | |
+| `updated` | Updated | Atualizado | “Updated 18:25”, “Updated yesterday at 18:25” | |
+| `now` | just now | agora mesmo | age of an earthquake: “just now” | |
 | `ago_min` | {n} min ago | há {n} min | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | há {n} h | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | há {n} d | {n} is replaced by a number — keep it | |
+| `yesterday_at` | yesterday at {time} | ontem às {time} | “Updated yesterday at 18:25”; {time} is replaced by the time — keep it | |
 | `settings` | Widget settings… | Definições do widget… |  | |
 | `next_at` | Next attempt after {time}. | Próxima tentativa após as {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
 | `err_offline` | No internet connection. The widget will refresh when it is back. | Sem ligação à internet. O widget será atualizado quando a ligação voltar. |  | |
@@ -52,7 +53,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `updating` | Updating… | A atualizar… |  | |
 | `nodata` | No data yet | Ainda sem dados |  | |
 | `nodata_hint` | Press “Refresh” or wait a minute | Clique em «Atualizar agora» ou aguarde um minuto |  | |
-| `stale` | Could not refresh, showing saved data ({age}) | Não foi possível atualizar, a mostrar dados guardados ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `stale` | Could not refresh, showing saved data ({time}) | Não foi possível atualizar, a mostrar dados guardados ({time}) | {time} is replaced by e.g. “18:25” or “yesterday at 18:25” — keep it | |
 | `city_failed` | City not changed | Cidade não alterada | error message | |
 | `c_city` | City: | Cidade: | settings: dropdown label | |
 | `c_checking` | Checking… | A verificar… |  | |

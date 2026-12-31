@@ -1,7 +1,7 @@
 # Translation review: Arabic (ar)
 
 Thank you for helping! This is the interface of a KDE Plasma weather widget (data from rp5).
-The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{age}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
+The **Current translation** was made by a machine. Please correct it in the last column (leave it empty if it is fine). Keep `{n}`, `{time}` and commands unchanged. Short labels must stay short — they appear on buttons and in a small window.
 
 | Key | English original | Current translation | Where it appears | Your correction |
 |---|---|---|---|---|
@@ -31,11 +31,12 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `forecast` | 7-day forecast | توقعات 7 أيام | button: expands the 7-day forecast | |
 | `collapse` | Collapse | طي | button: collapses the forecast | |
 | `source` | Source: rp5 | المصدر: rp5 | link to the data source | |
-| `updated` | Updated | آخر تحديث | “Updated 5 min ago” | |
-| `now` | just now | الآن | “Updated just now” | |
+| `updated` | Updated | آخر تحديث | “Updated 18:25”, “Updated yesterday at 18:25” | |
+| `now` | just now | الآن | age of an earthquake: “just now” | |
 | `ago_min` | {n} min ago | قبل {n} د | {n} is replaced by a number — keep it | |
 | `ago_h` | {n} h ago | قبل {n} س | {n} is replaced by a number — keep it | |
 | `ago_d` | {n} d ago | قبل {n} يوم | {n} is replaced by a number — keep it | |
+| `yesterday_at` | yesterday at {time} | أمس {time} | “Updated yesterday at 18:25”; {time} is replaced by the time — keep it | |
 | `settings` | Widget settings… | إعدادات الأداة… |  | |
 | `next_at` | Next attempt after {time}. | المحاولة التالية بعد {time}. | {time} is replaced by e.g. 18:40 — keep it; shown after one of the err_… texts | |
 | `err_offline` | No internet connection. The widget will refresh when it is back. | لا يوجد اتصال بالإنترنت. ستُحدَّث الودجة عند عودته. |  | |
@@ -52,7 +53,7 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `updating` | Updating… | جارٍ التحديث… |  | |
 | `nodata` | No data yet | لا توجد بيانات بعد |  | |
 | `nodata_hint` | Press “Refresh” or wait a minute | اضغط «تحديث الآن» أو انتظر دقيقة |  | |
-| `stale` | Could not refresh, showing saved data ({age}) | تعذّر التحديث، تُعرض البيانات المحفوظة ({age}) | {age} is replaced by e.g. “5 min ago” — keep it | |
+| `stale` | Could not refresh, showing saved data ({time}) | تعذّر التحديث، تُعرض البيانات المحفوظة ({time}) | {time} is replaced by e.g. “18:25” or “yesterday at 18:25” — keep it | |
 | `city_failed` | City not changed | لم تتغير المدينة | error message | |
 | `c_city` | City: | المدينة: | settings: dropdown label | |
 | `c_checking` | Checking… | جارٍ التحقق… |  | |
