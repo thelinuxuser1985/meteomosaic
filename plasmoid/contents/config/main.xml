@@ -112,6 +112,14 @@
       <label>Look for a new widget version once a week (raw.githubusercontent.com sees your IP)</label>
       <default>false</default>
     </entry>
+    <entry name="updatesAsk" type="Int">
+      <label>Question about the weekly check: 0 not asked, 1 notification sent, 2 answered</label>
+      <default>0</default>
+    </entry>
+    <entry name="versionSeen" type="String">
+      <label>Widget version already announced by a notification</label>
+      <default></default>
+    </entry>
     <entry name="alertsSeen" type="String">
       <label>Identifiers of alerts already notified (JSON list)</label>
       <default>[]</default>

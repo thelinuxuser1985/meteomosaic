@@ -218,9 +218,20 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_ver_ok` | You have the latest version | لديك أحدث إصدار | settings: result of the check | |
 | `c_ver_fail` | Could not check, try again later | تعذّر التحقق، حاول لاحقًا | settings: result of the check | |
 | `c_ver_week` | Check once a week | التحقق مرة في الأسبوع | settings: checkbox | |
-| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | يُقرأ رقم أحدث إصدار من raw.githubusercontent.com، ويرى هذا الموقع عنوان IP الخاص بك. لا تنزّل الأداة أي شيء ولا تثبّته بنفسها. | keep raw.githubusercontent.com unchanged | |
+| `c_ver_hint` | Once a week the number of the latest version is read from raw.githubusercontent.com, which sees your IP address. A new version is downloaded from GitHub and installed only when you press the button. | مرة في الأسبوع يُقرأ رقم أحدث إصدار من raw.githubusercontent.com، ويرى هذا الموقع عنوان IP الخاص بك. لا يُنزَّل الإصدار الجديد من GitHub ولا يُثبَّت إلا عند الضغط على الزر. | keep raw.githubusercontent.com unchanged | |
 | `ver_new` | Version {v} is available | الإصدار {v} متاح | {v} is replaced by e.g. 1.3 — keep it | |
 | `ver_open` | open the store page | فتح صفحة المتجر | link to the widget page in the KDE store (short) | |
+| `ver_get` | Update | تحديث | button: download and install the new version (short) | |
+| `ver_busy` | Installing… | جارٍ التثبيت… | shown while the new version is being installed | |
+| `ver_done` | Version {v} is installed | تم تثبيت الإصدار {v} | {v} is replaced by e.g. 1.4 — keep it | |
+| `ver_restart` | Restart the panel | إعادة تشغيل اللوحة | button: restarts the Plasma panel so that the new version starts working | |
+| `ver_fail` | Could not install the update | تعذّر تثبيت التحديث | the installation failed | |
+| `ver_show` | Open | فتح | button of the notification: opens the widget window (short) | |
+| `c_ver_system` | Installed from a system package and updated together with the system. | مثبّتة من حزمة النظام وتُحدَّث معه. | settings: shown instead of the update check if the widget came with a system package | |
+| `upd_ask` | Tell you about new versions? | هل تريد إشعارك بالإصدارات الجديدة؟ | question after installation: title of a notification and a line in the small window (short) | |
+| `upd_ask_text` | Once a week the widget will check its version number on GitHub, which sees your IP address. Nothing is installed without your permission. | ستتحقق الأداة مرة في الأسبوع من رقم الإصدار على GitHub، وسيرى هذا الموقع عنوان IP الخاص بك. لا يُثبَّت أي شيء دون موافقتك. | explanation of the question; keep GitHub unchanged | |
+| `upd_yes` | Yes | نعم | button: answer to the question | |
+| `upd_no` | No | لا | button: answer to the question | |
 | `weather.clear` | Clear | صافٍ | weather description | |
 | `weather.mainly_clear` | Mostly clear | صافٍ غالبًا | weather description | |
 | `weather.partly` | Partly cloudy | غائم جزئيًا | weather description | |

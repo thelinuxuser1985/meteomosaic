@@ -110,9 +110,10 @@ Parsing is language-independent (CSS classes, not words).
 * **Travel mode, only if you turn it on** (settings → City): your IP address is sent to `free.freeipapi.com`, which
   returns the city (the service keeps request logs). At most every 6 hours or after a network change; coordinates are
   not sent anywhere. While it is on, the city search in the settings is disabled.
-* **Check for a new widget version, only if you ask for it** (settings → Updates: the button, or once a week if you tick the box): a file with the
-  number of the latest version is read from `raw.githubusercontent.com` (GitHub), which sees your IP address and the installed version. The widget only
-  shows a link to the store page; it does not download or install anything itself.
+* **Check for a new widget version, only if you agree** (the widget asks once after installation; settings → Updates): once a week a file with the number of the latest
+  version is read from `raw.githubusercontent.com` (GitHub), which sees your IP address and the installed version. You get one notification per version.
+  Only when you press *Update* is the package downloaded from the GitHub release, compared with its SHA-256 checksum and installed with
+  `kpackagetool6`. A copy installed by a system package makes no such requests: the package manager updates it.
 * Nothing else leaves your machine; there are no accounts, keys or analytics.
 
 ## Install
@@ -122,7 +123,8 @@ Needs Plasma 6 and `python3` (no extra Python packages). Any of these, no sudo:
     kpackagetool6 -t Plasma/Applet -i meteomosaic-1.3.plasmoid   # a ready package
     ./install.sh                                              # from this folder; also adds the `meteomosaic` console command
 
-Then: right-click panel → *Add Widgets* → "MeteoMosaic". To update, use `-u` instead of `-i` (or run `./install.sh` again) and
+Then: right-click panel → *Add Widgets* → "MeteoMosaic". Updates: press *Update* in the widget window when a new version is out, then
+*Restart the panel*. By hand, use `-u` instead of `-i` (or run `./install.sh` again) and
 restart the shell: `systemctl --user restart plasma-plasmashell`. To remove: `./uninstall.sh`.
 To build the package: `python3 -I tools/build_package.py` (the file appears in `dist/`).
 
@@ -159,8 +161,9 @@ MeteoMosaic показывает погоду на панели Plasma: сейч
 «Настроить»: город (список, выбор по странам или ссылка на страницу rp5 / номер страницы), язык, единицы, предупреждения.
 Нужны Plasma 6 и python3. Данные раз в 30 минут обновляет сам виджет; при сбое показываются последние сохранённые.
 
-Новая версия: настройки → «Обновления». Проверка по кнопке или раз в неделю (по умолчанию выключено); номер версии читается с
-`raw.githubusercontent.com` (GitHub), который видит ваш IP-адрес и установленную версию. Сам виджет ничего не скачивает и не устанавливает.
+Новая версия: раз в неделю виджет читает её номер с `raw.githubusercontent.com` (GitHub), который видит ваш IP-адрес и установленную версию
+(только с вашего согласия: виджет один раз спросит после установки; изменить можно в настройках → «Обновления»). О новой версии приходит одно уведомление. Скачивание с GitHub, сверка контрольной
+суммы и установка — только по кнопке «Обновить» в окне виджета, затем «Перезапустить панель». Если виджет стоит из системного пакета, проверки нет.
 
 Предупреждения: официальные (MeteoAlarm в Европе, для других стран каталог Alert Hub ВМО), землетрясения (USGS) и резкие
 изменения по прогнозу rp5; каждый источник отключается в настройках. Ленты скачиваются целиком и отбираются на вашем

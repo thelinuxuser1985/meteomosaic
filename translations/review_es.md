@@ -218,9 +218,20 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_ver_ok` | You have the latest version | Tiene la última versión | settings: result of the check | |
 | `c_ver_fail` | Could not check, try again later | No se pudo comprobar, inténtelo más tarde | settings: result of the check | |
 | `c_ver_week` | Check once a week | Comprobar una vez por semana | settings: checkbox | |
-| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | El número de la última versión se lee de raw.githubusercontent.com, que ve su dirección IP. El widget no descarga ni instala nada por sí mismo. | keep raw.githubusercontent.com unchanged | |
+| `c_ver_hint` | Once a week the number of the latest version is read from raw.githubusercontent.com, which sees your IP address. A new version is downloaded from GitHub and installed only when you press the button. | Una vez por semana se lee el número de la última versión de raw.githubusercontent.com, que ve su dirección IP. La nueva versión se descarga de GitHub y se instala solo cuando pulsa el botón. | keep raw.githubusercontent.com unchanged | |
 | `ver_new` | Version {v} is available | Versión {v} disponible | {v} is replaced by e.g. 1.3 — keep it | |
 | `ver_open` | open the store page | abrir la página de la tienda | link to the widget page in the KDE store (short) | |
+| `ver_get` | Update | Actualizar | button: download and install the new version (short) | |
+| `ver_busy` | Installing… | Instalando… | shown while the new version is being installed | |
+| `ver_done` | Version {v} is installed | Versión {v} instalada | {v} is replaced by e.g. 1.4 — keep it | |
+| `ver_restart` | Restart the panel | Reiniciar el panel | button: restarts the Plasma panel so that the new version starts working | |
+| `ver_fail` | Could not install the update | No se pudo instalar la actualización | the installation failed | |
+| `ver_show` | Open | Abrir | button of the notification: opens the widget window (short) | |
+| `c_ver_system` | Installed from a system package and updated together with the system. | Instalado desde un paquete del sistema y se actualiza junto con él. | settings: shown instead of the update check if the widget came with a system package | |
+| `upd_ask` | Tell you about new versions? | ¿Avisar de nuevas versiones? | question after installation: title of a notification and a line in the small window (short) | |
+| `upd_ask_text` | Once a week the widget will check its version number on GitHub, which sees your IP address. Nothing is installed without your permission. | Una vez por semana el widget comprobará el número de versión en GitHub, que verá su dirección IP. No se instala nada sin su permiso. | explanation of the question; keep GitHub unchanged | |
+| `upd_yes` | Yes | Sí | button: answer to the question | |
+| `upd_no` | No | No | button: answer to the question | |
 | `weather.clear` | Clear | Despejado | weather description | |
 | `weather.mainly_clear` | Mostly clear | Mayormente despejado | weather description | |
 | `weather.partly` | Partly cloudy | Parcialmente nublado | weather description | |

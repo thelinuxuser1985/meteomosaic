@@ -256,8 +256,19 @@
   "c_ver_ok": "Vous avez la dernière version",
   "c_ver_fail": "Vérification impossible, réessayez plus tard",
   "c_ver_week": "Vérifier une fois par semaine",
-  "c_ver_hint": "Le numéro de la dernière version est lu sur raw.githubusercontent.com, qui voit votre adresse IP. Le widget ne télécharge et n’installe rien lui-même.",
+  "c_ver_hint": "Une fois par semaine, le numéro de la dernière version est lu sur raw.githubusercontent.com, qui voit votre adresse IP. La nouvelle version n’est téléchargée depuis GitHub et installée que lorsque vous appuyez sur le bouton.",
   "ver_new": "Version {v} disponible",
-  "ver_open": "ouvrir la page du magasin"
+  "ver_open": "ouvrir la page du magasin",
+  "ver_get": "Mettre à jour",
+  "ver_busy": "Installation…",
+  "ver_done": "Version {v} installée",
+  "ver_restart": "Redémarrer le panneau",
+  "ver_fail": "Impossible d’installer la mise à jour",
+  "ver_show": "Ouvrir",
+  "c_ver_system": "Installé depuis un paquet système et mis à jour avec le système.",
+  "upd_ask": "Signaler les nouvelles versions ?",
+  "upd_ask_text": "Une fois par semaine, le widget vérifiera le numéro de version sur GitHub, qui verra votre adresse IP. Rien n’est installé sans votre accord.",
+  "upd_yes": "Oui",
+  "upd_no": "Non"
  }
 }

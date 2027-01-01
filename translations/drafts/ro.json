@@ -256,8 +256,19 @@
   "c_ver_ok": "Aveți cea mai recentă versiune",
   "c_ver_fail": "Verificarea nu a reușit, încercați mai târziu",
   "c_ver_week": "Verifică o dată pe săptămână",
-  "c_ver_hint": "Numărul ultimei versiuni este citit de pe raw.githubusercontent.com, care vede adresa dvs. IP. Widgetul nu descarcă și nu instalează nimic singur.",
+  "c_ver_hint": "O dată pe săptămână, numărul ultimei versiuni este citit de pe raw.githubusercontent.com, care vede adresa dvs. IP. Versiunea nouă este descărcată de pe GitHub și instalată numai când apăsați butonul.",
   "ver_new": "Este disponibilă versiunea {v}",
-  "ver_open": "deschide pagina magazinului"
+  "ver_open": "deschide pagina magazinului",
+  "ver_get": "Actualizează",
+  "ver_busy": "Se instalează…",
+  "ver_done": "Versiunea {v} este instalată",
+  "ver_restart": "Repornește panoul",
+  "ver_fail": "Actualizarea nu a putut fi instalată",
+  "ver_show": "Deschide",
+  "c_ver_system": "Instalat dintr-un pachet de sistem și actualizat odată cu sistemul.",
+  "upd_ask": "Să vă anunțăm despre versiunile noi?",
+  "upd_ask_text": "O dată pe săptămână, widgetul va verifica numărul versiunii pe GitHub, care va vedea adresa dvs. IP. Nimic nu se instalează fără acordul dvs.",
+  "upd_yes": "Da",
+  "upd_no": "Nu"
  }
 }

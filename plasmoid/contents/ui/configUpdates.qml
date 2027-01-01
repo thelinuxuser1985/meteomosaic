@@ -55,6 +55,7 @@ KCM.SimpleKCM {
             text: page.version
         }
         RowLayout {
+            visible: runScript.inHome
             QQC2.Button {
                 text: page.tr("c_ver_check")
                 icon.name: "view-refresh"
@@ -67,16 +68,17 @@ KCM.SimpleKCM {
                 text: page.checking ? page.tr("c_checking")
                     : page.result === null ? ""
                     : page.result.ok !== true ? page.tr("c_ver_fail")
-                    : page.isNew ? page.tr("ver_new").replace("{v}", page.result.latest) : page.tr("c_ver_ok")
+                    : page.isNew ? "" : page.tr("c_ver_ok")
             }
         }
-        QQC2.Button {
-            visible: page.isNew
-            text: { var t = page.tr("ver_open"); return t.charAt(0).toUpperCase() + t.slice(1) }
-            icon.name: "internet-services"
-            onClicked: Qt.openUrlExternally(S.STORE_URL)
+        UpdateRow {
+            stretch: false
+            info: page.result
+            current: page.version
+            tr: page.tr
         }
         QQC2.CheckBox {
+            visible: runScript.inHome
             text: page.tr("c_ver_week")
             checked: page.cfg_checkUpdates
             onToggled: page.cfg_checkUpdates = checked
@@ -87,7 +89,7 @@ KCM.SimpleKCM {
             textFormat: Text.PlainText
             opacity: 0.7
             font.pointSize: Kirigami.Theme.smallFont.pointSize
-            text: page.tr("c_ver_hint")
+            text: page.tr(runScript.inHome ? "c_ver_hint" : "c_ver_system")
         }
     }
 }

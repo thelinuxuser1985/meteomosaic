@@ -218,9 +218,20 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_ver_ok` | You have the latest version | 已是最新版本 | settings: result of the check | |
 | `c_ver_fail` | Could not check, try again later | 无法检查，请稍后再试 | settings: result of the check | |
 | `c_ver_week` | Check once a week | 每周检查一次 | settings: checkbox | |
-| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | 最新版本号从 raw.githubusercontent.com 读取，该网站会看到您的 IP 地址。小部件本身不会下载或安装任何内容。 | keep raw.githubusercontent.com unchanged | |
+| `c_ver_hint` | Once a week the number of the latest version is read from raw.githubusercontent.com, which sees your IP address. A new version is downloaded from GitHub and installed only when you press the button. | 每周从 raw.githubusercontent.com 读取一次最新版本号，该网站会看到您的 IP 地址。只有在您按下按钮后，才会从 GitHub 下载并安装新版本。 | keep raw.githubusercontent.com unchanged | |
 | `ver_new` | Version {v} is available | 版本 {v} 已发布 | {v} is replaced by e.g. 1.3 — keep it | |
 | `ver_open` | open the store page | 打开商店页面 | link to the widget page in the KDE store (short) | |
+| `ver_get` | Update | 更新 | button: download and install the new version (short) | |
+| `ver_busy` | Installing… | 正在安装… | shown while the new version is being installed | |
+| `ver_done` | Version {v} is installed | 版本 {v} 已安装 | {v} is replaced by e.g. 1.4 — keep it | |
+| `ver_restart` | Restart the panel | 重启面板 | button: restarts the Plasma panel so that the new version starts working | |
+| `ver_fail` | Could not install the update | 无法安装更新 | the installation failed | |
+| `ver_show` | Open | 打开 | button of the notification: opens the widget window (short) | |
+| `c_ver_system` | Installed from a system package and updated together with the system. | 通过系统软件包安装，随系统一起更新。 | settings: shown instead of the update check if the widget came with a system package | |
+| `upd_ask` | Tell you about new versions? | 有新版本时通知您吗？ | question after installation: title of a notification and a line in the small window (short) | |
+| `upd_ask_text` | Once a week the widget will check its version number on GitHub, which sees your IP address. Nothing is installed without your permission. | 小部件每周会在 GitHub 上检查一次版本号，该网站会看到您的 IP 地址。未经您同意，不会安装任何内容。 | explanation of the question; keep GitHub unchanged | |
+| `upd_yes` | Yes | 是 | button: answer to the question | |
+| `upd_no` | No | 否 | button: answer to the question | |
 | `weather.clear` | Clear | 晴 | weather description | |
 | `weather.mainly_clear` | Mostly clear | 大部晴朗 | weather description | |
 | `weather.partly` | Partly cloudy | 局部多云 | weather description | |

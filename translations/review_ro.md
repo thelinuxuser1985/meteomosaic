@@ -218,9 +218,20 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_ver_ok` | You have the latest version | Aveți cea mai recentă versiune | settings: result of the check | |
 | `c_ver_fail` | Could not check, try again later | Verificarea nu a reușit, încercați mai târziu | settings: result of the check | |
 | `c_ver_week` | Check once a week | Verifică o dată pe săptămână | settings: checkbox | |
-| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | Numărul ultimei versiuni este citit de pe raw.githubusercontent.com, care vede adresa dvs. IP. Widgetul nu descarcă și nu instalează nimic singur. | keep raw.githubusercontent.com unchanged | |
+| `c_ver_hint` | Once a week the number of the latest version is read from raw.githubusercontent.com, which sees your IP address. A new version is downloaded from GitHub and installed only when you press the button. | O dată pe săptămână, numărul ultimei versiuni este citit de pe raw.githubusercontent.com, care vede adresa dvs. IP. Versiunea nouă este descărcată de pe GitHub și instalată numai când apăsați butonul. | keep raw.githubusercontent.com unchanged | |
 | `ver_new` | Version {v} is available | Este disponibilă versiunea {v} | {v} is replaced by e.g. 1.3 — keep it | |
 | `ver_open` | open the store page | deschide pagina magazinului | link to the widget page in the KDE store (short) | |
+| `ver_get` | Update | Actualizează | button: download and install the new version (short) | |
+| `ver_busy` | Installing… | Se instalează… | shown while the new version is being installed | |
+| `ver_done` | Version {v} is installed | Versiunea {v} este instalată | {v} is replaced by e.g. 1.4 — keep it | |
+| `ver_restart` | Restart the panel | Repornește panoul | button: restarts the Plasma panel so that the new version starts working | |
+| `ver_fail` | Could not install the update | Actualizarea nu a putut fi instalată | the installation failed | |
+| `ver_show` | Open | Deschide | button of the notification: opens the widget window (short) | |
+| `c_ver_system` | Installed from a system package and updated together with the system. | Instalat dintr-un pachet de sistem și actualizat odată cu sistemul. | settings: shown instead of the update check if the widget came with a system package | |
+| `upd_ask` | Tell you about new versions? | Să vă anunțăm despre versiunile noi? | question after installation: title of a notification and a line in the small window (short) | |
+| `upd_ask_text` | Once a week the widget will check its version number on GitHub, which sees your IP address. Nothing is installed without your permission. | O dată pe săptămână, widgetul va verifica numărul versiunii pe GitHub, care va vedea adresa dvs. IP. Nimic nu se instalează fără acordul dvs. | explanation of the question; keep GitHub unchanged | |
+| `upd_yes` | Yes | Da | button: answer to the question | |
+| `upd_no` | No | Nu | button: answer to the question | |
 | `weather.clear` | Clear | Senin | weather description | |
 | `weather.mainly_clear` | Mostly clear | Predominant senin | weather description | |
 | `weather.partly` | Partly cloudy | Parțial noros | weather description | |

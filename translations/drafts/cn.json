@@ -256,8 +256,19 @@
   "c_ver_ok": "已是最新版本",
   "c_ver_fail": "无法检查，请稍后再试",
   "c_ver_week": "每周检查一次",
-  "c_ver_hint": "最新版本号从 raw.githubusercontent.com 读取，该网站会看到您的 IP 地址。小部件本身不会下载或安装任何内容。",
+  "c_ver_hint": "每周从 raw.githubusercontent.com 读取一次最新版本号，该网站会看到您的 IP 地址。只有在您按下按钮后，才会从 GitHub 下载并安装新版本。",
   "ver_new": "版本 {v} 已发布",
-  "ver_open": "打开商店页面"
+  "ver_open": "打开商店页面",
+  "ver_get": "更新",
+  "ver_busy": "正在安装…",
+  "ver_done": "版本 {v} 已安装",
+  "ver_restart": "重启面板",
+  "ver_fail": "无法安装更新",
+  "ver_show": "打开",
+  "c_ver_system": "通过系统软件包安装，随系统一起更新。",
+  "upd_ask": "有新版本时通知您吗？",
+  "upd_ask_text": "小部件每周会在 GitHub 上检查一次版本号，该网站会看到您的 IP 地址。未经您同意，不会安装任何内容。",
+  "upd_yes": "是",
+  "upd_no": "否"
  }
 }

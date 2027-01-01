@@ -256,8 +256,19 @@
   "c_ver_ok": "Sie haben die neueste Version",
   "c_ver_fail": "Prüfung fehlgeschlagen, bitte später erneut versuchen",
   "c_ver_week": "Einmal pro Woche prüfen",
-  "c_ver_hint": "Die Nummer der neuesten Version wird von raw.githubusercontent.com gelesen; diese Seite sieht Ihre IP-Adresse. Das Widget lädt und installiert selbst nichts.",
+  "c_ver_hint": "Einmal pro Woche wird die Nummer der neuesten Version von raw.githubusercontent.com gelesen; diese Seite sieht Ihre IP-Adresse. Eine neue Version wird nur dann von GitHub geladen und installiert, wenn Sie auf die Schaltfläche klicken.",
   "ver_new": "Version {v} ist verfügbar",
-  "ver_open": "Store-Seite öffnen"
+  "ver_open": "Store-Seite öffnen",
+  "ver_get": "Aktualisieren",
+  "ver_busy": "Wird installiert…",
+  "ver_done": "Version {v} ist installiert",
+  "ver_restart": "Leiste neu starten",
+  "ver_fail": "Update konnte nicht installiert werden",
+  "ver_show": "Öffnen",
+  "c_ver_system": "Aus einem Systempaket installiert und wird mit dem System aktualisiert.",
+  "upd_ask": "Über neue Versionen informieren?",
+  "upd_ask_text": "Einmal pro Woche prüft das Widget die Versionsnummer auf GitHub; diese Seite sieht Ihre IP-Adresse. Ohne Ihre Zustimmung wird nichts installiert.",
+  "upd_yes": "Ja",
+  "upd_no": "Nein"
  }
 }

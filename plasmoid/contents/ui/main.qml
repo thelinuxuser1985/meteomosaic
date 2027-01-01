@@ -341,22 +341,78 @@ PlasmoidItem {
         }
     }
 
-    // ---- new widget version (version.json), only a number and a link to the store ----
+    // ---- new widget version (version.json): a notification, then the button in the window (UpdateRow.qml) ----
     property var versionRaw: null
-    readonly property string newVersion: versionRaw && S.newerVersion(versionRaw.latest, Plasmoid.metaData.version)
+    readonly property bool offerUpdates: Plasmoid.configuration.checkUpdates && runScript.inHome
+    readonly property string newVersion: offerUpdates && versionRaw && !S.newerVersion(versionRaw.installed, Plasmoid.metaData.version)
+        && S.newerVersion(versionRaw.latest, Plasmoid.metaData.version)
         ? versionRaw.latest : ""
     property double lastVersionKick: 0
     // Weekly check, only if enabled. The script decides whether it is due; it is asked once an hour at most.
     function checkVersion() {
         var now = Date.now()
-        if (!Plasmoid.configuration.checkUpdates || Math.abs(now - lastVersionKick) < 3600000) return
+        if (!offerUpdates || Math.abs(now - lastVersionKick) < 3600000) return
         lastVersionKick = now
         if (versionRaw && now / 1000 < versionRaw.next_ts && versionRaw.next_ts <= now / 1000 + 7 * 86400) return
         versionChecker.connectSource(unique("timeout 60 nice -n 10 " + runScript.cmd + " --check-version scheduled"))
     }
+    // The weekly check is off until the user agrees. The question comes once as a notification, after the first weather
+    // data; if it is missed, it stays in the widget window until answered.
+    readonly property bool askUpdates: runScript.inHome && !Plasmoid.configuration.checkUpdates
+        && Plasmoid.configuration.updatesAsk < 2 && weather !== null && !weather.no_city
+    function answerUpdates(yes) {
+        Plasmoid.configuration.updatesAsk = 2
+        Plasmoid.configuration.checkUpdates = yes
+    }
+    onAskUpdatesChanged: Qt.callLater(notifyAsk)  // later: it changes a setting that askUpdates depends on
+    function notifyAsk() {
+        if (!askUpdates || Plasmoid.configuration.updatesAsk !== 0) return
+        Plasmoid.configuration.updatesAsk = 1
+        var n = askNotif.createObject(root, { text: esc(tr("upd_ask_text")) })
+        if (n) n.sendEvent()
+    }
+    Component {
+        id: askNotif
+        Notification {
+            componentName: "plasma_workspace"
+            eventId: "notification"
+            title: root.tr("upd_ask")
+            iconName: "system-software-update"
+            autoDelete: true
+            defaultAction: NotificationAction { label: root.tr("ver_show"); onActivated: root.expanded = true }
+            actions: [
+                NotificationAction { label: root.tr("upd_yes"); onActivated: root.answerUpdates(true) },
+                NotificationAction { label: root.tr("upd_no"); onActivated: root.answerUpdates(false) }
+            ]
+        }
+    }
+    // one notification per version; installing is always up to the user
+    function notifyVersion() {
+        if (newVersion === "" || Plasmoid.configuration.versionSeen === newVersion) return
+        Plasmoid.configuration.versionSeen = newVersion
+        var n = versionNotif.createObject(root, { text: esc(tr("ver_new").replace("{v}", newVersion)) })
+        if (n) n.sendEvent()
+    }
+    Component {
+        id: versionNotif
+        Notification {
+            componentName: "plasma_workspace"
+            eventId: "notification"
+            title: "MeteoMosaic"
+            iconName: "system-software-update"
+            autoDelete: true
+            defaultAction: NotificationAction { label: root.tr("ver_show"); onActivated: root.expanded = true }
+            actions: [NotificationAction { label: root.tr("ver_show"); onActivated: root.expanded = true }]
+        }
+    }
     Connections {
         target: Plasmoid.configuration
-        function onCheckUpdatesChanged() { root.lastVersionKick = 0; root.checkVersion() }
+        function onCheckUpdatesChanged() {
+            Plasmoid.configuration.updatesAsk = 2  // the checkbox in the settings is an answer too
+            root.lastVersionKick = 0
+            root.checkVersion()
+            root.notifyVersion()
+        }
     }
     P5Support.DataSource {
         id: versionChecker
@@ -372,6 +428,7 @@ PlasmoidItem {
         onNewData: (source, data) => {
             disconnectSource(source)
             try { root.versionRaw = JSON.parse(data["stdout"] || "null") } catch (e) { root.versionRaw = null }
+            root.notifyVersion()
         }
     }
 
@@ -1553,19 +1610,29 @@ PlasmoidItem {
             }
         }
 
-        // a new version of the widget: opens the store page
-        WText {
-            visible: root.newVersion !== ""
+        RowLayout {
+            visible: root.askUpdates
             Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight
-            text: root.tr("ver_new").replace("{v}", root.newVersion) + " · " + root.tr("ver_open")
-            font.pointSize: Kirigami.Theme.smallFont.pointSize
-            font.underline: versionHover.hovered
-            color: versionHover.hovered ? Kirigami.Theme.linkColor : Kirigami.Theme.textColor
-            opacity: versionHover.hovered ? 1 : 0.6
-            HoverHandler { id: versionHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: Qt.openUrlExternally(S.STORE_URL) }
+            spacing: Kirigami.Units.smallSpacing
+            QQC2.Label {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+                text: root.tr("upd_ask")
+                HoverHandler { id: askHover }
+                QQC2.ToolTip.visible: askHover.hovered
+                QQC2.ToolTip.text: root.tr("upd_ask_text")
+            }
+            QQC2.Button { text: root.tr("upd_yes"); onClicked: root.answerUpdates(true) }
+            QQC2.Button { text: root.tr("upd_no"); onClicked: root.answerUpdates(false) }
+        }
+
+        UpdateRow {
+            Layout.fillWidth: true
+            info: root.versionRaw
+            current: Plasmoid.metaData.version
+            offer: root.offerUpdates
+            tr: root.tr
         }
 
         // takes the extra height while the container is taller than the content, so that the blocks stay together

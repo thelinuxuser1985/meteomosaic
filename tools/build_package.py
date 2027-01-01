@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds dist/meteomosaic-<version>.plasmoid for the KDE store or for installing with
 kpackagetool6 -t Plasma/Applet -i FILE. Run: python3 -I tools/build_package.py"""
+import hashlib
 import json
 import os
 import re
@@ -29,4 +30,9 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for p in sorted(files):
         z.write(p, os.path.relpath(p, PKG))
     z.write(os.path.join(ROOT, "LICENSE"), "LICENSE")
+# Copy it over latest.json in the project root only after the package is in the GitHub release v<version>.
+with open(out, "rb") as f:
+    sha = hashlib.sha256(f.read()).hexdigest()
+with open(os.path.join(ROOT, "dist", "latest.json"), "w", encoding="utf-8") as f:
+    f.write(json.dumps({"version": version, "sha256": sha}) + "\n")
 print("%s: %d files, %d KB" % (os.path.relpath(out, ROOT), len(files) + 1, os.path.getsize(out) // 1024))

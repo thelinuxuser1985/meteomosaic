@@ -256,8 +256,19 @@
   "c_ver_ok": "En son sürümü kullanıyorsunuz",
   "c_ver_fail": "Denetlenemedi, daha sonra yeniden deneyin",
   "c_ver_week": "Haftada bir denetle",
-  "c_ver_hint": "Son sürümün numarası raw.githubusercontent.com adresinden okunur; bu site IP adresinizi görür. Araç takımı kendisi hiçbir şey indirmez veya kurmaz.",
+  "c_ver_hint": "Haftada bir son sürümün numarası raw.githubusercontent.com adresinden okunur; bu site IP adresinizi görür. Yeni sürüm yalnızca düğmeye bastığınızda GitHub’dan indirilir ve kurulur.",
   "ver_new": "Sürüm {v} çıktı",
-  "ver_open": "mağaza sayfasını aç"
+  "ver_open": "mağaza sayfasını aç",
+  "ver_get": "Güncelle",
+  "ver_busy": "Kuruluyor…",
+  "ver_done": "Sürüm {v} kuruldu",
+  "ver_restart": "Paneli yeniden başlat",
+  "ver_fail": "Güncelleme kurulamadı",
+  "ver_show": "Aç",
+  "c_ver_system": "Sistem paketinden kuruldu ve sistemle birlikte güncellenir.",
+  "upd_ask": "Yeni sürümler bildirilsin mi?",
+  "upd_ask_text": "Araç takımı haftada bir GitHub’da sürüm numarasını denetler; bu site IP adresinizi görür. İzniniz olmadan hiçbir şey kurulmaz.",
+  "upd_yes": "Evet",
+  "upd_no": "Hayır"
  }
 }

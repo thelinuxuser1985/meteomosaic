@@ -222,9 +222,20 @@ var data = {
    "c_ver_ok": "You have the latest version",
    "c_ver_fail": "Could not check, try again later",
    "c_ver_week": "Check once a week",
-   "c_ver_hint": "The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself.",
+   "c_ver_hint": "Once a week the number of the latest version is read from raw.githubusercontent.com, which sees your IP address. A new version is downloaded from GitHub and installed only when you press the button.",
    "ver_new": "Version {v} is available",
-   "ver_open": "open the store page"
+   "ver_open": "open the store page",
+   "ver_get": "Update",
+   "ver_busy": "Installing…",
+   "ver_done": "Version {v} is installed",
+   "ver_restart": "Restart the panel",
+   "ver_fail": "Could not install the update",
+   "ver_show": "Open",
+   "c_ver_system": "Installed from a system package and updated together with the system.",
+   "upd_ask": "Tell you about new versions?",
+   "upd_ask_text": "Once a week the widget will check its version number on GitHub, which sees your IP address. Nothing is installed without your permission.",
+   "upd_yes": "Yes",
+   "upd_no": "No"
   }
  },
  "ru": {
@@ -451,9 +462,20 @@ var data = {
    "c_ver_ok": "У вас последняя версия",
    "c_ver_fail": "Не удалось проверить, попробуйте позже",
    "c_ver_week": "Проверять раз в неделю",
-   "c_ver_hint": "Номер последней версии читается с raw.githubusercontent.com, этот сайт видит ваш IP-адрес. Сам виджет ничего не скачивает и не устанавливает.",
+   "c_ver_hint": "Раз в неделю номер последней версии читается с raw.githubusercontent.com, этот сайт видит ваш IP-адрес. Новая версия скачивается с GitHub и устанавливается, только когда вы нажмёте кнопку.",
    "ver_new": "Вышла версия {v}",
-   "ver_open": "открыть страницу магазина"
+   "ver_open": "открыть страницу магазина",
+   "ver_get": "Обновить",
+   "ver_busy": "Устанавливаю…",
+   "ver_done": "Версия {v} установлена",
+   "ver_restart": "Перезапустить панель",
+   "ver_fail": "Не удалось установить обновление",
+   "ver_show": "Открыть",
+   "c_ver_system": "Установлен из системного пакета и обновляется вместе с системой.",
+   "upd_ask": "Сообщать о новых версиях?",
+   "upd_ask_text": "Раз в неделю виджет будет проверять номер версии на GitHub, этот сайт увидит ваш IP-адрес. Без вашего согласия ничего не устанавливается.",
+   "upd_yes": "Да",
+   "upd_no": "Нет"
   }
  }
 }

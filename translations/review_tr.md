@@ -218,9 +218,20 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_ver_ok` | You have the latest version | En son sürümü kullanıyorsunuz | settings: result of the check | |
 | `c_ver_fail` | Could not check, try again later | Denetlenemedi, daha sonra yeniden deneyin | settings: result of the check | |
 | `c_ver_week` | Check once a week | Haftada bir denetle | settings: checkbox | |
-| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | Son sürümün numarası raw.githubusercontent.com adresinden okunur; bu site IP adresinizi görür. Araç takımı kendisi hiçbir şey indirmez veya kurmaz. | keep raw.githubusercontent.com unchanged | |
+| `c_ver_hint` | Once a week the number of the latest version is read from raw.githubusercontent.com, which sees your IP address. A new version is downloaded from GitHub and installed only when you press the button. | Haftada bir son sürümün numarası raw.githubusercontent.com adresinden okunur; bu site IP adresinizi görür. Yeni sürüm yalnızca düğmeye bastığınızda GitHub’dan indirilir ve kurulur. | keep raw.githubusercontent.com unchanged | |
 | `ver_new` | Version {v} is available | Sürüm {v} çıktı | {v} is replaced by e.g. 1.3 — keep it | |
 | `ver_open` | open the store page | mağaza sayfasını aç | link to the widget page in the KDE store (short) | |
+| `ver_get` | Update | Güncelle | button: download and install the new version (short) | |
+| `ver_busy` | Installing… | Kuruluyor… | shown while the new version is being installed | |
+| `ver_done` | Version {v} is installed | Sürüm {v} kuruldu | {v} is replaced by e.g. 1.4 — keep it | |
+| `ver_restart` | Restart the panel | Paneli yeniden başlat | button: restarts the Plasma panel so that the new version starts working | |
+| `ver_fail` | Could not install the update | Güncelleme kurulamadı | the installation failed | |
+| `ver_show` | Open | Aç | button of the notification: opens the widget window (short) | |
+| `c_ver_system` | Installed from a system package and updated together with the system. | Sistem paketinden kuruldu ve sistemle birlikte güncellenir. | settings: shown instead of the update check if the widget came with a system package | |
+| `upd_ask` | Tell you about new versions? | Yeni sürümler bildirilsin mi? | question after installation: title of a notification and a line in the small window (short) | |
+| `upd_ask_text` | Once a week the widget will check its version number on GitHub, which sees your IP address. Nothing is installed without your permission. | Araç takımı haftada bir GitHub’da sürüm numarasını denetler; bu site IP adresinizi görür. İzniniz olmadan hiçbir şey kurulmaz. | explanation of the question; keep GitHub unchanged | |
+| `upd_yes` | Yes | Evet | button: answer to the question | |
+| `upd_no` | No | Hayır | button: answer to the question | |
 | `weather.clear` | Clear | Açık | weather description | |
 | `weather.mainly_clear` | Mostly clear | Çoğunlukla açık | weather description | |
 | `weather.partly` | Partly cloudy | Parçalı bulutlu | weather description | |

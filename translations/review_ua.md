@@ -218,9 +218,20 @@ The **Current translation** was made by a machine. Please correct it in the last
 | `c_ver_ok` | You have the latest version | У вас остання версія | settings: result of the check | |
 | `c_ver_fail` | Could not check, try again later | Не вдалося перевірити, спробуйте пізніше | settings: result of the check | |
 | `c_ver_week` | Check once a week | Перевіряти раз на тиждень | settings: checkbox | |
-| `c_ver_hint` | The number of the latest version is read from raw.githubusercontent.com, which sees your IP address. The widget does not download or install anything itself. | Номер останньої версії читається з raw.githubusercontent.com, цей сайт бачить вашу IP-адресу. Сам віджет нічого не завантажує і не встановлює. | keep raw.githubusercontent.com unchanged | |
+| `c_ver_hint` | Once a week the number of the latest version is read from raw.githubusercontent.com, which sees your IP address. A new version is downloaded from GitHub and installed only when you press the button. | Раз на тиждень номер останньої версії читається з raw.githubusercontent.com, цей сайт бачить вашу IP-адресу. Нова версія завантажується з GitHub і встановлюється, лише коли ви натиснете кнопку. | keep raw.githubusercontent.com unchanged | |
 | `ver_new` | Version {v} is available | Вийшла версія {v} | {v} is replaced by e.g. 1.3 — keep it | |
 | `ver_open` | open the store page | відкрити сторінку магазину | link to the widget page in the KDE store (short) | |
+| `ver_get` | Update | Оновити | button: download and install the new version (short) | |
+| `ver_busy` | Installing… | Встановлюю… | shown while the new version is being installed | |
+| `ver_done` | Version {v} is installed | Версію {v} встановлено | {v} is replaced by e.g. 1.4 — keep it | |
+| `ver_restart` | Restart the panel | Перезапустити панель | button: restarts the Plasma panel so that the new version starts working | |
+| `ver_fail` | Could not install the update | Не вдалося встановити оновлення | the installation failed | |
+| `ver_show` | Open | Відкрити | button of the notification: opens the widget window (short) | |
+| `c_ver_system` | Installed from a system package and updated together with the system. | Встановлено із системного пакета й оновлюється разом із системою. | settings: shown instead of the update check if the widget came with a system package | |
+| `upd_ask` | Tell you about new versions? | Повідомляти про нові версії? | question after installation: title of a notification and a line in the small window (short) | |
+| `upd_ask_text` | Once a week the widget will check its version number on GitHub, which sees your IP address. Nothing is installed without your permission. | Раз на тиждень віджет перевірятиме номер версії на GitHub, цей сайт побачить вашу IP-адресу. Без вашої згоди нічого не встановлюється. | explanation of the question; keep GitHub unchanged | |
+| `upd_yes` | Yes | Так | button: answer to the question | |
+| `upd_no` | No | Ні | button: answer to the question | |
 | `weather.clear` | Clear | Ясно | weather description | |
 | `weather.mainly_clear` | Mostly clear | Малохмарно | weather description | |
 | `weather.partly` | Partly cloudy | Мінлива хмарність | weather description | |
